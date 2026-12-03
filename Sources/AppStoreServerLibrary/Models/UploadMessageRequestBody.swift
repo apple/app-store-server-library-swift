@@ -1,6 +1,6 @@
 // Copyright (c) 2025 Apple Inc. Licensed under MIT License.
 
-///The request body for uploading a message, which includes the message text and an optional image reference and bullet points.
+///The request body for uploading a retention message, which includes the message text and an optional image reference and bullet points.
 ///
 ///[UploadMessageRequestBody](https://developer.apple.com/documentation/retentionmessaging/uploadmessagerequestbody)
 public struct UploadMessageRequestBody: Decodable, Encodable, Hashable, Sendable {

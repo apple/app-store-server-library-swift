@@ -5,12 +5,13 @@
 ///[SubscriptionMigrateRequest](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionmigraterequest)
 public struct AdvancedCommerceSubscriptionMigrateRequest: Decodable, Encodable, Hashable, Sendable {
 
-    public init(requestInfo: AdvancedCommerceRequestInfo, descriptors: AdvancedCommerceSubscriptionMigrateDescriptors, items: [AdvancedCommerceSubscriptionMigrateItem], targetProductId: String, taxCode: String, renewalItems: [AdvancedCommerceSubscriptionMigrateRenewalItem]? = nil, storefront: String? = nil) throws {
+    public init(requestInfo: AdvancedCommerceRequestInfo, items: [AdvancedCommerceSubscriptionMigrateItem], targetProductId: String, taxCode: String, description: String? = nil, displayName: String? = nil, renewalItems: [AdvancedCommerceSubscriptionMigrateItem]? = nil, storefront: String? = nil) throws {
         self.requestInfo = requestInfo
-        self.descriptors = descriptors
         self.items = try HelperValidationUtils.validateItems(items)
         self.targetProductId = targetProductId
         self.taxCode = taxCode
+        self.description = try description.map(HelperValidationUtils.validateDescription)
+        self.displayName = try displayName.map(HelperValidationUtils.validateDisplayName)
         self.renewalItems = try renewalItems.map { try HelperValidationUtils.validateItems($0, fieldName: "renewalItems") }
         self.storefront = storefront
     }
@@ -20,10 +21,15 @@ public struct AdvancedCommerceSubscriptionMigrateRequest: Decodable, Encodable, 
     ///[RequestInfo](https://developer.apple.com/documentation/advancedcommerceapi/requestinfo)
     public var requestInfo: AdvancedCommerceRequestInfo
 
-    ///The description and display name of the subscription to migrate to that you manage.
+    ///A string you provide that describes a SKU.
     ///
-    ///[SubscriptionMigrateDescriptors](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionmigratedescriptors)
-    public var descriptors: AdvancedCommerceSubscriptionMigrateDescriptors
+    ///[description](https://developer.apple.com/documentation/advancedcommerceapi/description)
+    public var description: String?
+
+    ///A string with a product name that you can localize and is suitable for display to customers.
+    ///
+    ///[displayName](https://developer.apple.com/documentation/advancedcommerceapi/displayname)
+    public var displayName: String?
 
     ///An array of one or more SKUs, along with descriptions and display names, that are included in the subscription.
     ///
@@ -32,8 +38,8 @@ public struct AdvancedCommerceSubscriptionMigrateRequest: Decodable, Encodable, 
 
     ///An optional array of subscription items that represents the items that renew at the next renewal period, if they differ from items.
     ///
-    ///[SubscriptionMigrateRenewalItem](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionmigraterenewalitem)
-    public var renewalItems: [AdvancedCommerceSubscriptionMigrateRenewalItem]?
+    ///[SubscriptionMigrateItem](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionmigrateitem)
+    public var renewalItems: [AdvancedCommerceSubscriptionMigrateItem]?
 
     ///A three-letter code that represents the country or region associated with the App Store storefront.
     ///
@@ -52,7 +58,8 @@ public struct AdvancedCommerceSubscriptionMigrateRequest: Decodable, Encodable, 
 
     public enum CodingKeys: CodingKey {
         case requestInfo
-        case descriptors
+        case description
+        case displayName
         case items
         case renewalItems
         case storefront
@@ -63,7 +70,8 @@ public struct AdvancedCommerceSubscriptionMigrateRequest: Decodable, Encodable, 
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(self.requestInfo, forKey: .requestInfo)
-        try container.encode(self.descriptors, forKey: .descriptors)
+        try container.encodeIfPresent(self.description.map(HelperValidationUtils.validateDescription), forKey: .description)
+        try container.encodeIfPresent(self.displayName.map(HelperValidationUtils.validateDisplayName), forKey: .displayName)
         try container.encode(HelperValidationUtils.validateItems(self.items), forKey: .items)
         try container.encodeIfPresent(self.renewalItems.map { try HelperValidationUtils.validateItems($0, fieldName: "renewalItems") }, forKey: .renewalItems)
         try container.encodeIfPresent(self.storefront, forKey: .storefront)

@@ -5,11 +5,13 @@
 ///[OneTimeChargeItem](https://developer.apple.com/documentation/advancedcommerceapi/onetimechargeitem)
 public struct AdvancedCommerceOneTimeChargeItem: Decodable, Encodable, Hashable, Sendable {
 
-    public init(sku: String, description: String, displayName: String, price: Int64) throws {
+    public init(sku: String, description: String, displayName: String, price: Int64, partners: [AdvancedCommercePartner]? = nil, taxCode: String? = nil) throws {
         self.sku = try HelperValidationUtils.validateSku(sku)
         self.description = try HelperValidationUtils.validateDescription(description)
         self.displayName = try HelperValidationUtils.validateDisplayName(displayName)
         self.price = price
+        self.partners = try partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }
+        self.taxCode = taxCode
     }
 
     ///The product identifier.
@@ -32,11 +34,23 @@ public struct AdvancedCommerceOneTimeChargeItem: Decodable, Encodable, Hashable,
     ///[price](https://developer.apple.com/documentation/advancedcommerceapi/price)
     public var price: Int64
 
+    ///The identifier and name of a mini app partner associated with a purchase.
+    ///
+    ///[Partner](https://developer.apple.com/documentation/advancedcommerceapi/partner)
+    public var partners: [AdvancedCommercePartner]?
+
+    ///A tax code that applies to a SKU.
+    ///
+    ///[taxCode](https://developer.apple.com/documentation/advancedcommerceapi/taxcode)
+    public var taxCode: String?
+
     public enum CodingKeys: String, CodingKey {
         case sku = "SKU"
         case description = "description"
         case displayName = "displayName"
         case price = "price"
+        case partners = "partners"
+        case taxCode = "taxCode"
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -45,5 +59,7 @@ public struct AdvancedCommerceOneTimeChargeItem: Decodable, Encodable, Hashable,
         try container.encode(HelperValidationUtils.validateDescription(self.description), forKey: .description)
         try container.encode(HelperValidationUtils.validateDisplayName(self.displayName), forKey: .displayName)
         try container.encode(self.price, forKey: .price)
+        try container.encodeIfPresent(self.partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }, forKey: .partners)
+        try container.encodeIfPresent(self.taxCode, forKey: .taxCode)
     }
 }

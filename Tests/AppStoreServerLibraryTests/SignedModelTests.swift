@@ -307,6 +307,13 @@ final class SignedModelTests: XCTestCase {
         XCTAssertEqual(119880, txnCommitment.commitmentPrice)
         XCTAssertEqual(12, txnCommitment.totalBillingPeriods)
         XCTAssertEqual("11111", transaction.previousOriginalTransactionId)
+        XCTAssertEqual(AdditionalTransactionReason.seatAddition, transaction.additionalTransactionReason)
+        XCTAssertEqual("SEAT_ADDITION", transaction.rawAdditionalTransactionReason)
+        XCTAssertNotNil(transaction.multiSeatInfo)
+        XCTAssertEqual(InvitationManagement.developer, transaction.multiSeatInfo!.invitationManagement)
+        XCTAssertEqual("DEVELOPER", transaction.multiSeatInfo!.rawInvitationManagement)
+        XCTAssertEqual([MultiSeatPriceTier(price: 4990, quantity: 5)], transaction.multiSeatInfo!.priceTiers)
+        XCTAssertEqual(1, transaction.multiSeatInfo!.revokedSeatQuantity)
         TestingUtility.confirmCodableInternallyConsistent(transaction)
     }
 
@@ -449,6 +456,82 @@ final class SignedModelTests: XCTestCase {
         TestingUtility.confirmCodableInternallyConsistent(transaction)
     }
 
+    private static var advancedCommerceBundleItem: [String: Any] { [
+        "SKU": "com.example.sku.news", "description": "Daily news", "displayName": "News", "price": 4990, "taxCode": "C003-00-1",
+        "appAppleId": 1234567890, "appleProductId": "com.example.news", "previousTransactionId": "2000000000000001"] }
+    private static var advancedCommercePartners: [[String: Any]] { [["id": "partner-1", "name": "Partner One"]] }
+    private static var advancedCommerceSeatPriceTiers: [[String: Any]] { [["maximumSeatQuantity": 5, "price": 9990], ["price": 7990]] }
+
+    private func advancedCommerceItemPayload(_ path: String, setting values: [String: Any], refund: [String: Any]? = nil) throws -> String {
+        var payload = TestingUtility.readJsonObject(path)
+        var advancedCommerceInfo = payload["advancedCommerceInfo"] as! [String: Any]
+        var items = advancedCommerceInfo["items"] as! [[String: Any]]
+        for (key, value) in values {
+            items[0][key] = value
+        }
+        if let refund = refund {
+            var refunds = items[0]["refunds"] as! [[String: Any]]
+            for (key, value) in refund {
+                refunds[0][key] = value
+            }
+            items[0]["refunds"] = refunds
+        }
+        advancedCommerceInfo["items"] = items
+        payload["advancedCommerceInfo"] = advancedCommerceInfo
+        return String(decoding: try JSONSerialization.data(withJSONObject: payload), as: UTF8.self)
+    }
+
+    private func assertAdvancedCommerceBundleItemAndPartners(_ bundleItem: AdvancedCommerceBundleItem?, _ partners: [AdvancedCommercePartner]?, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertEqual(try AdvancedCommerceBundleItem(sku: "com.example.sku.news", description: "Daily news", displayName: "News", price: 4990, appAppleId: 1234567890, appleProductId: "com.example.news", previousTransactionId: "2000000000000001", taxCode: "C003-00-1"), bundleItem, file: file, line: line)
+        XCTAssertEqual([AdvancedCommercePartner(id: "partner-1", name: "Partner One")], partners, file: file, line: line)
+    }
+
+    public func testAdvancedCommerceTransactionBundleItemPartnersSeatPriceTiersAndRevokedSeatQuantityDecode() async throws {
+        let payload = try advancedCommerceItemPayload("resources/models/signedTransaction.json", setting: [
+            "bundleItem": Self.advancedCommerceBundleItem, "partners": Self.advancedCommercePartners, "seatPriceTiers": Self.advancedCommerceSeatPriceTiers,
+        ], refund: ["revokedSeatQuantity": 2])
+
+        let verifiedTransaction = await TestingUtility.getSignedDataVerifier().verifyAndDecodeTransaction(signedTransaction: TestingUtility.createSignedDataFromJsonString(payload))
+
+        guard case .valid(let transaction) = verifiedTransaction else {
+            XCTFail()
+            return
+        }
+        let item = transaction.advancedCommerceInfo!.items![0]
+        assertAdvancedCommerceBundleItemAndPartners(item.bundleItem, item.partners)
+        XCTAssertEqual([try AdvancedCommerceSeatPriceTier(price: 9990, maximumSeatQuantity: 5), try AdvancedCommerceSeatPriceTier(price: 7990)], item.seatPriceTiers)
+        XCTAssertEqual(2, item.refunds![0].revokedSeatQuantity)
+        TestingUtility.confirmCodableInternallyConsistent(transaction)
+    }
+
+    public func testAdvancedCommerceRenewalInfoBundleItemPartnersAndSeatRenewalPriceTiersDecode() async throws {
+        let payload = try advancedCommerceItemPayload("resources/models/signedRenewalInfo.json", setting: [
+            "bundleItem": Self.advancedCommerceBundleItem, "partners": Self.advancedCommercePartners, "seatRenewalPriceTiers": Self.advancedCommerceSeatPriceTiers,
+        ])
+
+        let verifiedRenewalInfo = await TestingUtility.getSignedDataVerifier().verifyAndDecodeRenewalInfo(signedRenewalInfo: TestingUtility.createSignedDataFromJsonString(payload))
+
+        guard case .valid(let renewalInfo) = verifiedRenewalInfo else {
+            XCTFail()
+            return
+        }
+        let item = renewalInfo.advancedCommerceInfo!.items![0]
+        assertAdvancedCommerceBundleItemAndPartners(item.bundleItem, item.partners)
+        XCTAssertEqual([try AdvancedCommerceSeatPriceTier(price: 9990, maximumSeatQuantity: 5), try AdvancedCommerceSeatPriceTier(price: 7990)], item.seatRenewalPriceTiers)
+        TestingUtility.confirmCodableInternallyConsistent(renewalInfo)
+    }
+
+    public func testAdvancedCommerceSeatPriceTiersOutsideTheLimitsAreInvalid() async throws {
+        let tooManyTiers = Array(repeating: ["price": 7990], count: 6)
+        let transaction = try advancedCommerceItemPayload("resources/models/signedTransaction.json", setting: ["seatPriceTiers": tooManyTiers])
+        let verifiedTransaction = await TestingUtility.getSignedDataVerifier().verifyAndDecodeTransaction(signedTransaction: TestingUtility.createSignedDataFromJsonString(transaction))
+        XCTAssertEqual(VerificationResult.invalid(VerificationError.INVALID_JWT_FORMAT), verifiedTransaction)
+
+        let renewalInfo = try advancedCommerceItemPayload("resources/models/signedRenewalInfo.json", setting: ["seatRenewalPriceTiers": tooManyTiers])
+        let verifiedRenewalInfo = await TestingUtility.getSignedDataVerifier().verifyAndDecodeRenewalInfo(signedRenewalInfo: TestingUtility.createSignedDataFromJsonString(renewalInfo))
+        XCTAssertEqual(VerificationResult.invalid(VerificationError.INVALID_JWT_FORMAT), verifiedRenewalInfo)
+    }
+
     public func testAdvancedCommerceOfferOrDescriptorsOutsideTheRequestLimitsIsInvalidInTransaction() async throws {
         for (object, key, value) in Self.advancedCommerceValuesOutsideTheLimits {
             let signedTransaction = TestingUtility.createSignedDataFromJsonString(try advancedCommercePayload("resources/models/signedTransaction.json", setting: [key: value], in: object))
@@ -516,7 +599,7 @@ final class SignedModelTests: XCTestCase {
     }
 
     private static let advancedCommerceRequiredKeys = [("descriptors", "displayName"), ("descriptors", "description"),
-                                                       ("offer", "price"), ("offer", "period"), ("offer", "periodCount"), ("offer", "reason")]
+                                                       ("offer", "price"), ("offer", "period"), ("offer", "periodCount")]
 
     private func advancedCommercePayload(_ path: String, removing key: String, from object: String) throws -> String {
         return try advancedCommercePayload(TestingUtility.readJsonObject(path), setting: [key: nil], in: object)
@@ -625,6 +708,9 @@ final class SignedModelTests: XCTestCase {
         XCTAssertEqual(Date(timeIntervalSince1970: 1698149500), commitment.commitmentRenewalDate)
         XCTAssertEqual(9990, commitment.commitmentRenewalPrice)
         XCTAssertEqual(RenewalBillingPlanType.monthly, renewalInfo.renewalBillingPlanType)
+        XCTAssertEqual(6, renewalInfo.renewalQuantity)
+        XCTAssertNotNil(renewalInfo.multiSeatInfo)
+        XCTAssertEqual([MultiSeatPriceTier(price: 4490, quantity: 6)], renewalInfo.multiSeatInfo!.renewalPriceTiers)
         XCTAssertEqual("MONTHLY", renewalInfo.rawRenewalBillingPlanType)
         TestingUtility.confirmCodableInternallyConsistent(renewalInfo)
     }
@@ -709,6 +795,34 @@ final class SignedModelTests: XCTestCase {
         TestingUtility.confirmCodableInternallyConsistent(notification)
     }
 
+    public func testUnclaimSeatsNotificationDecoding() async throws {
+        let signedNotification = TestingUtility.createSignedDataFromJson("resources/models/signedUnclaimSeatsNotification.json")
+
+        let verifiedNotification = await TestingUtility.getSignedDataVerifier().verifyAndDecodeNotification(signedPayload: signedNotification)
+
+        guard case .valid(let notification) = verifiedNotification else {
+            XCTAssertTrue(false)
+            return
+        }
+
+        XCTAssertEqual(NotificationTypeV2.unclaimSeats, notification.notificationType)
+        XCTAssertEqual("UNCLAIM_SEATS", notification.rawNotificationType)
+        XCTAssertNil(notification.subtype)
+        XCTAssertEqual("002e14d5-51f5-4503-b5a8-c3a1af68eb20", notification.notificationUUID)
+        XCTAssertEqual("2.0", notification.version)
+        XCTAssertEqual(Date(timeIntervalSince1970: 1698148900), notification.signedDate)
+        XCTAssertNil(notification.data)
+        XCTAssertNil(notification.appData)
+        XCTAssertNotNil(notification.unclaimInfo)
+        XCTAssertEqual(41234, notification.unclaimInfo!.appAppleId)
+        XCTAssertEqual("com.example", notification.unclaimInfo!.bundleId)
+        XCTAssertEqual(AppStoreEnvironment.localTesting, notification.unclaimInfo!.environment)
+        XCTAssertEqual("LocalTesting", notification.unclaimInfo!.rawEnvironment)
+        XCTAssertEqual("12345", notification.unclaimInfo!.originalTransactionId)
+        XCTAssertEqual([UUID(uuidString: "8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e")!, UUID(uuidString: "1f0e2d3c-4b5a-4968-8776-655443322110")!], notification.unclaimInfo!.unclaimSeatIds)
+        TestingUtility.confirmCodableInternallyConsistent(notification)
+    }
+
     public func testAppData() throws {
         let json = TestingUtility.readFile("resources/models/appData.json")
         let jsonDecoder = getJsonDecoder()
@@ -728,9 +842,9 @@ final class SignedModelTests: XCTestCase {
         XCTAssertEqual("CONSUMER", appTransaction.rawStoreType)
         XCTAssertEqual("CONSUMER", AppTransaction(rawReceiptType: "Sandbox", rawStoreType: "CONSUMER").rawStoreType)
 
-        let transaction = try JWSTransactionDecodedPayload(type: .consumable, previousOriginalTransactionId: "11111")
+        let transaction = try JWSTransactionDecodedPayload(previousOriginalTransactionId: "11111", type: .consumable)
         XCTAssertEqual("11111", transaction.previousOriginalTransactionId)
-        XCTAssertEqual("11111", try JWSTransactionDecodedPayload(rawType: "Consumable", previousOriginalTransactionId: "11111").previousOriginalTransactionId)
+        XCTAssertEqual("11111", try JWSTransactionDecodedPayload(previousOriginalTransactionId: "11111", rawType: "Consumable").previousOriginalTransactionId)
     }
 
     // Xcode-generated dates are not well formed, therefore we only compare to ms precision

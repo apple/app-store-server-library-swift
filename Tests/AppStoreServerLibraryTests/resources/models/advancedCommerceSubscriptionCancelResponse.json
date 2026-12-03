@@ -1,4 +1,10 @@
 {
   "signedRenewalInfo": "signed_renewal_info",
-  "signedTransactionInfo": "signed_transaction_info"
+  "signedTransactionInfo": "signed_transaction_info",
+  "transactions": [
+    {
+      "signedRenewalInfo": "signed_renewal_info_1",
+      "signedTransactionInfo": "signed_transaction_info_1"
+    }
+  ]
 }

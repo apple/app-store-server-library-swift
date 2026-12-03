@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "SKU": "BUNDLE_1M",
+      "isUnbundleable": true,
+      "bundleItems": [
+        {
+          "SKU": "NEWS_1M",
+          "displayName": "News",
+          "description": "Daily news.",
+          "price": 4990,
+          "taxCode": "C003-00-1",
+          "appAppleId": 1234567890,
+          "appleProductId": "com.example.news"
+        },
+        {
+          "SKU": "SPORTS_1M",
+          "displayName": "Sports",
+          "description": "Live sports.",
+          "price": 5990,
+          "taxCode": "C003-00-2"
+        }
+      ]
+    }
+  ]
+}

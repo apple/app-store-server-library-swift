@@ -39,6 +39,8 @@ public struct AdvancedCommerceRenewalInfo: Decodable, Encodable, Hashable, Senda
     ///See ``period``
     public var rawPeriod: String?
 
+    ///The request reference identifier from the most recent Advanced Commerce API request that applies to the transaction.
+    ///
     ///[advancedCommerceRequestReferenceId](https://developer.apple.com/documentation/appstoreserverapi/advancedcommercerequestreferenceid)
     public var requestReferenceId: String?
 

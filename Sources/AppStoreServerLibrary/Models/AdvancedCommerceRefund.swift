@@ -5,16 +5,17 @@ import Foundation
 ///[advancedCommerceRefund](https://developer.apple.com/documentation/appstoreserverapi/advancedcommercerefund)
 public struct AdvancedCommerceRefund: Decodable, Encodable, Hashable, Sendable {
 
-    public init(refundAmount: Int64? = nil, refundDate: Date? = nil, refundReason: AdvancedCommerceRefundReason? = nil, refundType: AdvancedCommerceRefundType? = nil) {
-        self.init(refundAmount: refundAmount, refundDate: refundDate, rawRefundReason: refundReason?.rawValue, rawRefundType: refundType?.rawValue)
+    public init(refundAmount: Int64? = nil, refundDate: Date? = nil, refundReason: AdvancedCommerceRefundReason? = nil, refundType: AdvancedCommerceRefundType? = nil, revokedSeatQuantity: Int32? = nil) {
+        self.init(refundAmount: refundAmount, refundDate: refundDate, rawRefundReason: refundReason?.rawValue, rawRefundType: refundType?.rawValue, revokedSeatQuantity: revokedSeatQuantity)
     }
 
     @_disfavoredOverload
-    public init(refundAmount: Int64? = nil, refundDate: Date? = nil, rawRefundReason: String? = nil, rawRefundType: String? = nil) {
+    public init(refundAmount: Int64? = nil, refundDate: Date? = nil, rawRefundReason: String? = nil, rawRefundType: String? = nil, revokedSeatQuantity: Int32? = nil) {
         self.refundAmount = refundAmount
         self.refundDate = refundDate
         self.rawRefundReason = rawRefundReason
         self.rawRefundType = rawRefundType
+        self.revokedSeatQuantity = revokedSeatQuantity
     }
 
     ///[advancedCommerceRefundAmount](https://developer.apple.com/documentation/appstoreserverapi/advancedcommercerefundamount)
@@ -49,11 +50,17 @@ public struct AdvancedCommerceRefund: Decodable, Encodable, Hashable, Sendable {
     ///See ``refundType``
     public var rawRefundType: String?
 
+    ///The number of seats that a refund revoked from an Advanced Commerce subscription.
+    ///
+    ///[advancedCommerceRevokedSeatQuantity](https://developer.apple.com/documentation/appstoreserverapi/advancedcommercerevokedseatquantity)
+    public var revokedSeatQuantity: Int32?
+
     public enum CodingKeys: CodingKey {
         case refundAmount
         case refundDate
         case refundReason
         case refundType
+        case revokedSeatQuantity
     }
 
     public init(from decoder: any Decoder) throws {
@@ -62,6 +69,7 @@ public struct AdvancedCommerceRefund: Decodable, Encodable, Hashable, Sendable {
         self.refundDate = try container.decodeIfPresent(Double.self, forKey: .refundDate).map { Date(timeIntervalSince1970: $0 / 1000.0) }
         self.rawRefundReason = try container.decodeIfPresent(String.self, forKey: .refundReason)
         self.rawRefundType = try container.decodeIfPresent(String.self, forKey: .refundType)
+        self.revokedSeatQuantity = try container.decodeIfPresent(Int32.self, forKey: .revokedSeatQuantity)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -70,5 +78,6 @@ public struct AdvancedCommerceRefund: Decodable, Encodable, Hashable, Sendable {
         try container.encodeIfPresent(self.refundDate.map { ($0.timeIntervalSince1970 * 1000.0).rounded(.towardZero) }, forKey: .refundDate)
         try container.encodeIfPresent(self.rawRefundReason, forKey: .refundReason)
         try container.encodeIfPresent(self.rawRefundType, forKey: .refundType)
+        try container.encodeIfPresent(self.revokedSeatQuantity, forKey: .revokedSeatQuantity)
     }
 }

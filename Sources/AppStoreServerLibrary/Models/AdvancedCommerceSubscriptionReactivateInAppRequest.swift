@@ -5,10 +5,9 @@
 ///[SubscriptionReactivateInAppRequest](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionreactivateinapprequest)
 public struct AdvancedCommerceSubscriptionReactivateInAppRequest: AdvancedCommerceInAppRequest, Decodable, Hashable, Sendable {
 
-    public init(requestInfo: AdvancedCommerceRequestInfo, transactionId: String, items: [AdvancedCommerceSubscriptionReactivateItem]? = nil, storefront: String? = nil) throws {
+    public init(requestInfo: AdvancedCommerceRequestInfo, transactionId: String, storefront: String? = nil) {
         self.requestInfo = requestInfo
         self.transactionId = transactionId
-        self.items = try items.map { try HelperValidationUtils.validateItems($0) }
         self.storefront = storefront
     }
 
@@ -26,13 +25,8 @@ public struct AdvancedCommerceSubscriptionReactivateInAppRequest: AdvancedCommer
     ///
     ///[version](https://developer.apple.com/documentation/advancedcommerceapi/version)
     private var version: String {
-        return "1"
+        return "2"
     }
-
-    ///An item in a subscription to reactivate.
-    ///
-    ///[SubscriptionReactivateItem](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionreactivateitem)
-    public var items: [AdvancedCommerceSubscriptionReactivateItem]?
 
     ///A three-letter code that represents the country or region associated with the App Store storefront.
     ///
@@ -48,7 +42,6 @@ public struct AdvancedCommerceSubscriptionReactivateInAppRequest: AdvancedCommer
         case requestInfo
         case operation
         case version
-        case items
         case storefront
         case transactionId
     }
@@ -56,7 +49,6 @@ public struct AdvancedCommerceSubscriptionReactivateInAppRequest: AdvancedCommer
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.requestInfo = try container.decode(AdvancedCommerceRequestInfo.self, forKey: .requestInfo)
-        self.items = try container.decodeIfPresent([AdvancedCommerceSubscriptionReactivateItem].self, forKey: .items)
         self.storefront = try container.decodeIfPresent(String.self, forKey: .storefront)
         self.transactionId = try container.decode(String.self, forKey: .transactionId)
     }
@@ -66,7 +58,6 @@ public struct AdvancedCommerceSubscriptionReactivateInAppRequest: AdvancedCommer
         try container.encode(self.requestInfo, forKey: .requestInfo)
         try container.encode(self.operation, forKey: .operation)
         try container.encode(self.version, forKey: .version)
-        try container.encodeIfPresent(self.items.map { try HelperValidationUtils.validateItems($0) }, forKey: .items)
         try container.encodeIfPresent(self.storefront, forKey: .storefront)
         try container.encode(self.transactionId, forKey: .transactionId)
     }

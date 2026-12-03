@@ -5,9 +5,10 @@
 ///[SubscriptionRevokeResponse](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionrevokeresponse)
 public struct AdvancedCommerceSubscriptionRevokeResponse: Decodable, Encodable, Hashable, Sendable {
 
-    public init(signedRenewalInfo: String, signedTransactionInfo: String) {
+    public init(signedRenewalInfo: String, signedTransactionInfo: String, transactions: [AdvancedCommerceBundleTransaction]? = nil) {
         self.signedRenewalInfo = signedRenewalInfo
         self.signedTransactionInfo = signedTransactionInfo
+        self.transactions = transactions
     }
 
     ///Subscription renewal information signed by the App Store, in JSON Web Signature (JWS) format.
@@ -19,4 +20,7 @@ public struct AdvancedCommerceSubscriptionRevokeResponse: Decodable, Encodable, 
     ///
     ///[JWSTransaction](https://developer.apple.com/documentation/advancedcommerceapi/jwstransaction)
     public var signedTransactionInfo: String
+
+    ///[BundleTransaction](https://developer.apple.com/documentation/advancedcommerceapi/bundletransaction)
+    public var transactions: [AdvancedCommerceBundleTransaction]?
 }

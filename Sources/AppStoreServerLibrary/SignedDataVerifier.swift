@@ -106,6 +106,10 @@ public struct SignedDataVerifier: Sendable {
                 appAppleId = appData.appAppleId
                 bundleId = appData.bundleId
                 environment = appData.environment
+            } else if let unclaimInfo = notification.unclaimInfo {
+                appAppleId = unclaimInfo.appAppleId
+                bundleId = unclaimInfo.bundleId
+                environment = unclaimInfo.environment
             } else {
                 appAppleId = nil
                 bundleId = nil

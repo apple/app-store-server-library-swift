@@ -5,11 +5,11 @@
 ///[Offer](https://developer.apple.com/documentation/advancedcommerceapi/offer)
 public struct AdvancedCommerceOffer: Decodable, Encodable, Hashable, Sendable {
 
-    public init(period: AdvancedCommerceOfferPeriod, periodCount: Int32, price: Int64, reason: AdvancedCommerceOfferReason) throws {
-        try self.init(rawPeriod: period.rawValue, periodCount: periodCount, price: price, rawReason: reason.rawValue)
+    public init(period: AdvancedCommerceOfferPeriod, periodCount: Int32, price: Int64, reason: AdvancedCommerceOfferReason? = nil) throws {
+        try self.init(rawPeriod: period.rawValue, periodCount: periodCount, price: price, rawReason: reason?.rawValue)
     }
 
-    public init(rawPeriod: String, periodCount: Int32, price: Int64, rawReason: String) throws {
+    public init(rawPeriod: String, periodCount: Int32, price: Int64, rawReason: String? = nil) throws {
         self.rawPeriod = rawPeriod
         self.periodCount = try HelperValidationUtils.validatePeriodCount(periodCount)
         self.price = price
@@ -41,20 +41,18 @@ public struct AdvancedCommerceOffer: Decodable, Encodable, Hashable, Sendable {
     ///[price](https://developer.apple.com/documentation/advancedcommerceapi/price)
     public var price: Int64
 
-    ///The reason for the offer.
-    ///
-    ///[Offer](https://developer.apple.com/documentation/advancedcommerceapi/offer)
+    ///[advancedCommerceReason](https://developer.apple.com/documentation/appstoreserverapi/advancedcommercereason)
     public var reason: AdvancedCommerceOfferReason? {
         get {
-            return AdvancedCommerceOfferReason(rawValue: rawReason)
+            return rawReason.flatMap { AdvancedCommerceOfferReason(rawValue: $0) }
         }
         set {
-            self.rawReason = newValue.map { $0.rawValue } ?? rawReason
+            self.rawReason = newValue.map { $0.rawValue }
         }
     }
 
     ///See ``reason``
-    public var rawReason: String
+    public var rawReason: String?
 
     public enum CodingKeys: CodingKey {
         case period
@@ -68,7 +66,7 @@ public struct AdvancedCommerceOffer: Decodable, Encodable, Hashable, Sendable {
         self.rawPeriod = try container.decode(String.self, forKey: .period)
         self.periodCount = try HelperValidationUtils.validatePeriodCount(container.decode(Int32.self, forKey: .periodCount))
         self.price = try container.decode(Int64.self, forKey: .price)
-        self.rawReason = try container.decode(String.self, forKey: .reason)
+        self.rawReason = try container.decodeIfPresent(String.self, forKey: .reason)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -76,6 +74,6 @@ public struct AdvancedCommerceOffer: Decodable, Encodable, Hashable, Sendable {
         try container.encode(self.rawPeriod, forKey: .period)
         try container.encode(HelperValidationUtils.validatePeriodCount(self.periodCount), forKey: .periodCount)
         try container.encode(self.price, forKey: .price)
-        try container.encode(self.rawReason, forKey: .reason)
+        try container.encodeIfPresent(self.rawReason, forKey: .reason)
     }
 }

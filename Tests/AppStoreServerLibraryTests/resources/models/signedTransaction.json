@@ -69,5 +69,16 @@
     "commitmentPrice": 119880,
     "totalBillingPeriods": 12
   },
-  "previousOriginalTransactionId": "11111"
+  "previousOriginalTransactionId": "11111",
+  "additionalTransactionReason": "SEAT_ADDITION",
+  "multiSeatInfo": {
+    "invitationManagement": "DEVELOPER",
+    "priceTiers": [
+      {
+        "price": 4990,
+        "quantity": 5
+      }
+    ],
+    "revokedSeatQuantity": 1
+  }
 }

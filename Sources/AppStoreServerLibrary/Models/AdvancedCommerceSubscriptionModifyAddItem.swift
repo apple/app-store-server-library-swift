@@ -5,12 +5,13 @@
 ///[SubscriptionModifyAddItem](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionmodifyadditem)
 public struct AdvancedCommerceSubscriptionModifyAddItem: Decodable, Encodable, Hashable, Sendable {
 
-    public init(sku: String, description: String, displayName: String, price: Int64, offer: AdvancedCommerceOffer? = nil, proratedPrice: Int64? = nil) throws {
+    public init(sku: String, description: String, displayName: String, price: Int64, offer: AdvancedCommerceOfferV1? = nil, partners: [AdvancedCommercePartner]? = nil, proratedPrice: Int64? = nil) throws {
         self.sku = try HelperValidationUtils.validateSku(sku)
         self.description = try HelperValidationUtils.validateDescription(description)
         self.displayName = try HelperValidationUtils.validateDisplayName(displayName)
         self.price = price
         self.offer = offer
+        self.partners = try partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }
         self.proratedPrice = proratedPrice
     }
 
@@ -29,10 +30,13 @@ public struct AdvancedCommerceSubscriptionModifyAddItem: Decodable, Encodable, H
     ///[displayName](https://developer.apple.com/documentation/advancedcommerceapi/displayname)
     public var displayName: String
 
-    ///A discount offer for an auto-renewable subscription.
+    ///[OfferV1](https://developer.apple.com/documentation/advancedcommerceapi/offerv1)
+    public var offer: AdvancedCommerceOfferV1?
+
+    ///The identifier and name of a mini app partner associated with a purchase.
     ///
-    ///[Offer](https://developer.apple.com/documentation/advancedcommerceapi/offer)
-    public var offer: AdvancedCommerceOffer?
+    ///[Partner](https://developer.apple.com/documentation/advancedcommerceapi/partner)
+    public var partners: [AdvancedCommercePartner]?
 
     ///A price, in milliunits of a currency, for an Advanced Commerce API SKU.
     ///
@@ -49,6 +53,7 @@ public struct AdvancedCommerceSubscriptionModifyAddItem: Decodable, Encodable, H
         case description = "description"
         case displayName = "displayName"
         case offer = "offer"
+        case partners = "partners"
         case price = "price"
         case proratedPrice = "proratedPrice"
     }
@@ -59,6 +64,7 @@ public struct AdvancedCommerceSubscriptionModifyAddItem: Decodable, Encodable, H
         try container.encode(HelperValidationUtils.validateDescription(self.description), forKey: .description)
         try container.encode(HelperValidationUtils.validateDisplayName(self.displayName), forKey: .displayName)
         try container.encodeIfPresent(self.offer, forKey: .offer)
+        try container.encodeIfPresent(self.partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }, forKey: .partners)
         try container.encode(self.price, forKey: .price)
         try container.encodeIfPresent(self.proratedPrice, forKey: .proratedPrice)
     }

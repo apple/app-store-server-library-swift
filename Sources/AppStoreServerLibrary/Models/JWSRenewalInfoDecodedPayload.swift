@@ -7,22 +7,24 @@ import Foundation
 ///[JWSRenewalInfoDecodedPayload](https://developer.apple.com/documentation/appstoreserverapi/jwsrenewalinfodecodedpayload)
 public struct JWSRenewalInfoDecodedPayload: DecodedSignedData, Decodable, Encodable, Hashable, Sendable {
 
-    public init(appAccountToken: UUID? = nil, appTransactionId: String? = nil, autoRenewProductId: String? = nil, autoRenewStatus: AutoRenewStatus? = nil, currency: String? = nil, eligibleWinBackOfferIds: [String]? = nil, environment: AppStoreEnvironment? = nil, expirationIntent: ExpirationIntent? = nil, gracePeriodExpiresDate: Date? = nil, isInBillingRetryPeriod: Bool? = nil, offerDiscountType: OfferDiscountType? = nil, offerIdentifier: String? = nil, offerPeriod: String? = nil, offerType: OfferType? = nil, originalTransactionId: String? = nil, priceIncreaseStatus: PriceIncreaseStatus? = nil, productId: String? = nil, recentSubscriptionStartDate: Date? = nil, renewalDate: Date? = nil, renewalPrice: Int64? = nil, signedDate: Date? = nil, advancedCommerceInfo: AdvancedCommerceRenewalInfo? = nil, commitmentInfo: RenewalCommitmentInfo? = nil, renewalBillingPlanType: RenewalBillingPlanType? = nil) {
-        self.init(appAccountToken: appAccountToken, appTransactionId: appTransactionId, autoRenewProductId: autoRenewProductId, rawAutoRenewStatus: autoRenewStatus?.rawValue, currency: currency, eligibleWinBackOfferIds: eligibleWinBackOfferIds, rawEnvironment: environment?.rawValue, rawExpirationIntent: expirationIntent?.rawValue, gracePeriodExpiresDate: gracePeriodExpiresDate, isInBillingRetryPeriod: isInBillingRetryPeriod, rawOfferDiscountType: offerDiscountType?.rawValue, offerIdentifier: offerIdentifier, offerPeriod: offerPeriod, rawOfferType: offerType?.rawValue, originalTransactionId: originalTransactionId, rawPriceIncreaseStatus: priceIncreaseStatus?.rawValue, productId: productId, recentSubscriptionStartDate: recentSubscriptionStartDate, renewalDate: renewalDate, renewalPrice: renewalPrice, signedDate: signedDate, advancedCommerceInfo: advancedCommerceInfo, commitmentInfo: commitmentInfo, rawRenewalBillingPlanType: renewalBillingPlanType?.rawValue)
+    public init(appAccountToken: UUID? = nil, appTransactionId: String? = nil, autoRenewProductId: String? = nil, autoRenewStatus: AutoRenewStatus? = nil, currency: String? = nil, commitmentInfo: RenewalCommitmentInfo? = nil, eligibleWinBackOfferIds: [String]? = nil, environment: AppStoreEnvironment? = nil, expirationIntent: ExpirationIntent? = nil, gracePeriodExpiresDate: Date? = nil, isInBillingRetryPeriod: Bool? = nil, multiSeatInfo: RenewalMultiSeatInfo? = nil, offerDiscountType: OfferDiscountType? = nil, offerIdentifier: String? = nil, offerPeriod: String? = nil, offerType: OfferType? = nil, originalTransactionId: String? = nil, priceIncreaseStatus: PriceIncreaseStatus? = nil, productId: String? = nil, recentSubscriptionStartDate: Date? = nil, renewalBillingPlanType: RenewalBillingPlanType? = nil, renewalDate: Date? = nil, renewalPrice: Int64? = nil, renewalQuantity: Int32? = nil, signedDate: Date? = nil, advancedCommerceInfo: AdvancedCommerceRenewalInfo? = nil) {
+        self.init(appAccountToken: appAccountToken, appTransactionId: appTransactionId, autoRenewProductId: autoRenewProductId, rawAutoRenewStatus: autoRenewStatus?.rawValue, currency: currency, commitmentInfo: commitmentInfo, eligibleWinBackOfferIds: eligibleWinBackOfferIds, rawEnvironment: environment?.rawValue, rawExpirationIntent: expirationIntent?.rawValue, gracePeriodExpiresDate: gracePeriodExpiresDate, isInBillingRetryPeriod: isInBillingRetryPeriod, multiSeatInfo: multiSeatInfo, rawOfferDiscountType: offerDiscountType?.rawValue, offerIdentifier: offerIdentifier, offerPeriod: offerPeriod, rawOfferType: offerType?.rawValue, originalTransactionId: originalTransactionId, rawPriceIncreaseStatus: priceIncreaseStatus?.rawValue, productId: productId, recentSubscriptionStartDate: recentSubscriptionStartDate, rawRenewalBillingPlanType: renewalBillingPlanType?.rawValue, renewalDate: renewalDate, renewalPrice: renewalPrice, renewalQuantity: renewalQuantity, signedDate: signedDate, advancedCommerceInfo: advancedCommerceInfo)
     }
 
     @_disfavoredOverload
-    public init(appAccountToken: UUID? = nil, appTransactionId: String? = nil, autoRenewProductId: String? = nil, rawAutoRenewStatus: Int32? = nil, currency: String? = nil, eligibleWinBackOfferIds: [String]? = nil, rawEnvironment: String? = nil, rawExpirationIntent: Int32? = nil, gracePeriodExpiresDate: Date? = nil, isInBillingRetryPeriod: Bool? = nil, rawOfferDiscountType: String? = nil, offerIdentifier: String? = nil, offerPeriod: String? = nil, rawOfferType: Int32? = nil, originalTransactionId: String? = nil, rawPriceIncreaseStatus: Int32? = nil, productId: String? = nil, recentSubscriptionStartDate: Date? = nil, renewalDate: Date? = nil, renewalPrice: Int64? = nil, signedDate: Date? = nil, advancedCommerceInfo: AdvancedCommerceRenewalInfo? = nil, commitmentInfo: RenewalCommitmentInfo? = nil, rawRenewalBillingPlanType: String? = nil) {
+    public init(appAccountToken: UUID? = nil, appTransactionId: String? = nil, autoRenewProductId: String? = nil, rawAutoRenewStatus: Int32? = nil, currency: String? = nil, commitmentInfo: RenewalCommitmentInfo? = nil, eligibleWinBackOfferIds: [String]? = nil, rawEnvironment: String? = nil, rawExpirationIntent: Int32? = nil, gracePeriodExpiresDate: Date? = nil, isInBillingRetryPeriod: Bool? = nil, multiSeatInfo: RenewalMultiSeatInfo? = nil, rawOfferDiscountType: String? = nil, offerIdentifier: String? = nil, offerPeriod: String? = nil, rawOfferType: Int32? = nil, originalTransactionId: String? = nil, rawPriceIncreaseStatus: Int32? = nil, productId: String? = nil, recentSubscriptionStartDate: Date? = nil, rawRenewalBillingPlanType: String? = nil, renewalDate: Date? = nil, renewalPrice: Int64? = nil, renewalQuantity: Int32? = nil, signedDate: Date? = nil, advancedCommerceInfo: AdvancedCommerceRenewalInfo? = nil) {
         self.appAccountToken = appAccountToken
         self.appTransactionId = appTransactionId
         self.autoRenewProductId = autoRenewProductId
         self.rawAutoRenewStatus = rawAutoRenewStatus
         self.currency = currency
+        self.commitmentInfo = commitmentInfo
         self.eligibleWinBackOfferIds = eligibleWinBackOfferIds
         self.rawEnvironment = rawEnvironment
         self.rawExpirationIntent = rawExpirationIntent
         self.gracePeriodExpiresDate = gracePeriodExpiresDate
         self.isInBillingRetryPeriod = isInBillingRetryPeriod
+        self.multiSeatInfo = multiSeatInfo
         self.rawOfferDiscountType = rawOfferDiscountType
         self.offerIdentifier = offerIdentifier
         self.offerPeriod = offerPeriod
@@ -31,12 +33,12 @@ public struct JWSRenewalInfoDecodedPayload: DecodedSignedData, Decodable, Encoda
         self.rawPriceIncreaseStatus = rawPriceIncreaseStatus
         self.productId = productId
         self.recentSubscriptionStartDate = recentSubscriptionStartDate
+        self.rawRenewalBillingPlanType = rawRenewalBillingPlanType
         self.renewalDate = renewalDate
         self.renewalPrice = renewalPrice
+        self.renewalQuantity = renewalQuantity
         self.signedDate = signedDate
         self.advancedCommerceInfo = advancedCommerceInfo
-        self.commitmentInfo = commitmentInfo
-        self.rawRenewalBillingPlanType = rawRenewalBillingPlanType
     }
 
     ///A UUID you create at the time of purchase that associates the transaction with a customer on your own service.
@@ -73,6 +75,11 @@ public struct JWSRenewalInfoDecodedPayload: DecodedSignedData, Decodable, Encoda
     ///
     ///[currency](https://developer.apple.com/documentation/appstoreserverapi/currency)
     public var currency: String?
+
+    ///Information about the renewal of the commitment, such as whether it renews and its renewal price, for a monthly subscription with a 12-month commitment.
+    ///
+    ///[RenewalCommitmentInfo](https://developer.apple.com/documentation/appstoreserverapi/renewalcommitmentinfo)
+    public var commitmentInfo: RenewalCommitmentInfo?
 
     ///The list of win-back offer IDs that the customer is eligible for.
     ///
@@ -118,6 +125,11 @@ public struct JWSRenewalInfoDecodedPayload: DecodedSignedData, Decodable, Encoda
     ///
     ///[isInBillingRetryPeriod](https://developer.apple.com/documentation/appstoreserverapi/isinbillingretryperiod)
     public var isInBillingRetryPeriod: Bool?
+
+    ///Information about the seats in the next renewal.
+    ///
+    ///[RenewalMultiSeatInfo](https://developer.apple.com/documentation/appstoreserverapi/renewalmultiseatinfo)
+    public var multiSeatInfo: RenewalMultiSeatInfo?
 
     ///The payment mode you configure for the offer.
     ///
@@ -189,6 +201,21 @@ public struct JWSRenewalInfoDecodedPayload: DecodedSignedData, Decodable, Encoda
     ///[recentSubscriptionStartDate](https://developer.apple.com/documentation/appstoreserverapi/recentsubscriptionstartdate)
     public var recentSubscriptionStartDate: Date?
 
+    ///The billing plan of the subscription’s next renewal, either billed up front or billed monthly with a 12-month commitment.
+    ///
+    ///[renewalBillingPlanType](https://developer.apple.com/documentation/appstoreserverapi/renewalbillingplantype)
+    public var renewalBillingPlanType: RenewalBillingPlanType? {
+        get {
+            return rawRenewalBillingPlanType.flatMap { RenewalBillingPlanType(rawValue: $0) }
+        }
+        set {
+            self.rawRenewalBillingPlanType = newValue.map { $0.rawValue }
+        }
+    }
+
+    ///See ``renewalBillingPlanType``
+    public var rawRenewalBillingPlanType: String?
+
     ///The UNIX time, in milliseconds, when the most recent auto-renewable subscription purchase expires.
     ///
     ///[renewalDate](https://developer.apple.com/documentation/appstoreserverapi/renewaldate)
@@ -198,6 +225,11 @@ public struct JWSRenewalInfoDecodedPayload: DecodedSignedData, Decodable, Encoda
     ///
     ///[renewalPrice](https://developer.apple.com/documentation/appstoreserverapi/renewalprice)
     public var renewalPrice: Int64?
+
+    ///The number of seats that renew at the next renewal date.
+    ///
+    ///[renewalQuantity](https://developer.apple.com/documentation/appstoreserverapi/renewalquantity)
+    public var renewalQuantity: Int32?
 
     ///The UNIX time, in milliseconds, that the App Store signed the JSON Web Signature (JWS) data.
     ///
@@ -216,33 +248,19 @@ public struct JWSRenewalInfoDecodedPayload: DecodedSignedData, Decodable, Encoda
     ///[advancedCommerceRenewalInfo](https://developer.apple.com/documentation/appstoreserverapi/advancedcommercerenewalinfo)
     public var advancedCommerceInfo: AdvancedCommerceRenewalInfo?
 
-    ///[RenewalCommitmentInfo](https://developer.apple.com/documentation/appstoreserverapi/renewalcommitmentinfo)
-    public var commitmentInfo: RenewalCommitmentInfo?
-
-    ///[renewalBillingPlanType](https://developer.apple.com/documentation/appstoreserverapi/renewalbillingplantype)
-    public var renewalBillingPlanType: RenewalBillingPlanType? {
-        get {
-            return rawRenewalBillingPlanType.flatMap { RenewalBillingPlanType(rawValue: $0) }
-        }
-        set {
-            self.rawRenewalBillingPlanType = newValue.map { $0.rawValue }
-        }
-    }
-
-    ///See ``renewalBillingPlanType``
-    public var rawRenewalBillingPlanType: String?
-
     public enum CodingKeys: CodingKey {
         case appAccountToken
         case appTransactionId
         case autoRenewProductId
         case autoRenewStatus
         case currency
+        case commitmentInfo
         case eligibleWinBackOfferIds
         case environment
         case expirationIntent
         case gracePeriodExpiresDate
         case isInBillingRetryPeriod
+        case multiSeatInfo
         case offerDiscountType
         case offerIdentifier
         case offerPeriod
@@ -251,12 +269,12 @@ public struct JWSRenewalInfoDecodedPayload: DecodedSignedData, Decodable, Encoda
         case priceIncreaseStatus
         case productId
         case recentSubscriptionStartDate
+        case renewalBillingPlanType
         case renewalDate
         case renewalPrice
+        case renewalQuantity
         case signedDate
         case advancedCommerceInfo
-        case commitmentInfo
-        case renewalBillingPlanType
     }
 
     public init(from decoder: any Decoder) throws {
@@ -266,11 +284,13 @@ public struct JWSRenewalInfoDecodedPayload: DecodedSignedData, Decodable, Encoda
         self.autoRenewProductId = try container.decodeIfPresent(String.self, forKey: .autoRenewProductId)
         self.rawAutoRenewStatus = try container.decodeIfPresent(Int32.self, forKey: .autoRenewStatus)
         self.currency = try container.decodeIfPresent(String.self, forKey: .currency)
+        self.commitmentInfo = try container.decodeIfPresent(RenewalCommitmentInfo.self, forKey: .commitmentInfo)
         self.eligibleWinBackOfferIds = try container.decodeIfPresent([String].self, forKey: .eligibleWinBackOfferIds)
         self.rawEnvironment = try container.decodeIfPresent(String.self, forKey: .environment)
         self.rawExpirationIntent = try container.decodeIfPresent(Int32.self, forKey: .expirationIntent)
         self.gracePeriodExpiresDate = try container.decodeIfPresent(Double.self, forKey: .gracePeriodExpiresDate).map { Date(timeIntervalSince1970: $0 / 1000.0) }
         self.isInBillingRetryPeriod = try container.decodeIfPresent(Bool.self, forKey: .isInBillingRetryPeriod)
+        self.multiSeatInfo = try container.decodeIfPresent(RenewalMultiSeatInfo.self, forKey: .multiSeatInfo)
         self.rawOfferDiscountType = try container.decodeIfPresent(String.self, forKey: .offerDiscountType)
         self.offerIdentifier = try container.decodeIfPresent(String.self, forKey: .offerIdentifier)
         self.offerPeriod = try container.decodeIfPresent(String.self, forKey: .offerPeriod)
@@ -279,12 +299,12 @@ public struct JWSRenewalInfoDecodedPayload: DecodedSignedData, Decodable, Encoda
         self.rawPriceIncreaseStatus = try container.decodeIfPresent(Int32.self, forKey: .priceIncreaseStatus)
         self.productId = try container.decodeIfPresent(String.self, forKey: .productId)
         self.recentSubscriptionStartDate = try container.decodeIfPresent(Double.self, forKey: .recentSubscriptionStartDate).map { Date(timeIntervalSince1970: $0 / 1000.0) }
+        self.rawRenewalBillingPlanType = try container.decodeIfPresent(String.self, forKey: .renewalBillingPlanType)
         self.renewalDate = try container.decodeIfPresent(Double.self, forKey: .renewalDate).map { Date(timeIntervalSince1970: $0 / 1000.0) }
         self.renewalPrice = try container.decodeIfPresent(Int64.self, forKey: .renewalPrice)
+        self.renewalQuantity = try container.decodeIfPresent(Int32.self, forKey: .renewalQuantity)
         self.signedDate = try container.decodeIfPresent(Double.self, forKey: .signedDate).map { Date(timeIntervalSince1970: $0 / 1000.0) }
         self.advancedCommerceInfo = try container.decodeIfPresent(AdvancedCommerceRenewalInfo.self, forKey: .advancedCommerceInfo)
-        self.commitmentInfo = try container.decodeIfPresent(RenewalCommitmentInfo.self, forKey: .commitmentInfo)
-        self.rawRenewalBillingPlanType = try container.decodeIfPresent(String.self, forKey: .renewalBillingPlanType)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -294,11 +314,13 @@ public struct JWSRenewalInfoDecodedPayload: DecodedSignedData, Decodable, Encoda
         try container.encodeIfPresent(self.autoRenewProductId, forKey: .autoRenewProductId)
         try container.encodeIfPresent(self.rawAutoRenewStatus, forKey: .autoRenewStatus)
         try container.encodeIfPresent(self.currency, forKey: .currency)
+        try container.encodeIfPresent(self.commitmentInfo, forKey: .commitmentInfo)
         try container.encodeIfPresent(self.eligibleWinBackOfferIds, forKey: .eligibleWinBackOfferIds)
         try container.encodeIfPresent(self.rawEnvironment, forKey: .environment)
         try container.encodeIfPresent(self.rawExpirationIntent, forKey: .expirationIntent)
         try container.encodeIfPresent(self.gracePeriodExpiresDate.map { ($0.timeIntervalSince1970 * 1000.0).rounded(.towardZero) }, forKey: .gracePeriodExpiresDate)
         try container.encodeIfPresent(self.isInBillingRetryPeriod, forKey: .isInBillingRetryPeriod)
+        try container.encodeIfPresent(self.multiSeatInfo, forKey: .multiSeatInfo)
         try container.encodeIfPresent(self.rawOfferDiscountType, forKey: .offerDiscountType)
         try container.encodeIfPresent(self.offerIdentifier, forKey: .offerIdentifier)
         try container.encodeIfPresent(self.offerPeriod, forKey: .offerPeriod)
@@ -307,11 +329,11 @@ public struct JWSRenewalInfoDecodedPayload: DecodedSignedData, Decodable, Encoda
         try container.encodeIfPresent(self.rawPriceIncreaseStatus, forKey: .priceIncreaseStatus)
         try container.encodeIfPresent(self.productId, forKey: .productId)
         try container.encodeIfPresent(self.recentSubscriptionStartDate.map { ($0.timeIntervalSince1970 * 1000.0).rounded(.towardZero) }, forKey: .recentSubscriptionStartDate)
+        try container.encodeIfPresent(self.rawRenewalBillingPlanType, forKey: .renewalBillingPlanType)
         try container.encodeIfPresent(self.renewalDate.map { ($0.timeIntervalSince1970 * 1000.0).rounded(.towardZero) }, forKey: .renewalDate)
         try container.encodeIfPresent(self.renewalPrice, forKey: .renewalPrice)
+        try container.encodeIfPresent(self.renewalQuantity, forKey: .renewalQuantity)
         try container.encodeIfPresent(self.signedDate.map { ($0.timeIntervalSince1970 * 1000.0).rounded(.towardZero) }, forKey: .signedDate)
         try container.encodeIfPresent(self.advancedCommerceInfo, forKey: .advancedCommerceInfo)
-        try container.encodeIfPresent(self.commitmentInfo, forKey: .commitmentInfo)
-        try container.encodeIfPresent(self.rawRenewalBillingPlanType, forKey: .renewalBillingPlanType)
     }
 }

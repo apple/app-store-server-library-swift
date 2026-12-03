@@ -1,8 +1,7 @@
 // Copyright (c) 2026 Apple Inc. Licensed under MIT License.
 
-///The reason for the offer.
-///
 ///[Offer](https://developer.apple.com/documentation/advancedcommerceapi/offer)
+///[OfferV1](https://developer.apple.com/documentation/advancedcommerceapi/offerv1)
 public enum AdvancedCommerceOfferReason: String, Decodable, Encodable, Hashable, Sendable {
     case acquisition = "ACQUISITION"
     case winBack = "WIN_BACK"

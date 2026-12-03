@@ -5,19 +5,20 @@
 ///[SubscriptionCreateRequest](https://developer.apple.com/documentation/advancedcommerceapi/subscriptioncreaterequest)
 public struct AdvancedCommerceSubscriptionCreateRequest: AdvancedCommerceInAppRequest, Decodable, Hashable, Sendable {
 
-    public init(requestInfo: AdvancedCommerceRequestInfo, currency: String, descriptors: AdvancedCommerceDescriptors, items: [AdvancedCommerceSubscriptionCreateItem], period: AdvancedCommercePeriod, taxCode: String, previousTransactionId: String? = nil, storefront: String? = nil) throws {
-        try self.init(requestInfo: requestInfo, currency: currency, descriptors: descriptors, items: items, rawPeriod: period.rawValue, taxCode: taxCode, previousTransactionId: previousTransactionId, storefront: storefront)
+    public init(requestInfo: AdvancedCommerceRequestInfo, currency: String, items: [AdvancedCommerceSubscriptionCreateItem], displayName: String? = nil, period: AdvancedCommercePeriod? = nil, principalAppAppleId: Int64? = nil, storefront: String? = nil, taxCode: String? = nil) throws {
+        try self.init(requestInfo: requestInfo, currency: currency, items: items, displayName: displayName, rawPeriod: period?.rawValue, principalAppAppleId: principalAppAppleId, storefront: storefront, taxCode: taxCode)
     }
 
-    public init(requestInfo: AdvancedCommerceRequestInfo, currency: String, descriptors: AdvancedCommerceDescriptors, items: [AdvancedCommerceSubscriptionCreateItem], rawPeriod: String, taxCode: String, previousTransactionId: String? = nil, storefront: String? = nil) throws {
+    @_disfavoredOverload
+    public init(requestInfo: AdvancedCommerceRequestInfo, currency: String, items: [AdvancedCommerceSubscriptionCreateItem], displayName: String? = nil, rawPeriod: String? = nil, principalAppAppleId: Int64? = nil, storefront: String? = nil, taxCode: String? = nil) throws {
         self.requestInfo = requestInfo
         self.currency = currency
-        self.descriptors = descriptors
         self.items = try HelperValidationUtils.validateItems(items)
+        self.displayName = try displayName.map(HelperValidationUtils.validateDisplayName)
         self.rawPeriod = rawPeriod
-        self.taxCode = taxCode
-        self.previousTransactionId = previousTransactionId
+        self.principalAppAppleId = principalAppAppleId
         self.storefront = storefront
+        self.taxCode = taxCode
     }
 
     ///The metadata to include in server requests.
@@ -34,7 +35,7 @@ public struct AdvancedCommerceSubscriptionCreateRequest: AdvancedCommerceInAppRe
     ///
     ///[version](https://developer.apple.com/documentation/advancedcommerceapi/version)
     private var version: String {
-        return "1"
+        return "2"
     }
 
     ///The three-letter ISO 4217 currency code for the price of a product.
@@ -42,10 +43,10 @@ public struct AdvancedCommerceSubscriptionCreateRequest: AdvancedCommerceInAppRe
     ///[currency](https://developer.apple.com/documentation/advancedcommerceapi/currency)
     public var currency: String
 
-    ///The display name and description of a subscription product.
+    ///A string with a product name that you can localize and is suitable for display to customers.
     ///
-    ///[Descriptors](https://developer.apple.com/documentation/advancedcommerceapi/descriptors)
-    public var descriptors: AdvancedCommerceDescriptors
+    ///[displayName](https://developer.apple.com/documentation/advancedcommerceapi/displayname)
+    public var displayName: String?
 
     ///The data that describes a subscription item.
     ///
@@ -57,20 +58,18 @@ public struct AdvancedCommerceSubscriptionCreateRequest: AdvancedCommerceInAppRe
     ///[period](https://developer.apple.com/documentation/advancedcommerceapi/period)
     public var period: AdvancedCommercePeriod? {
         get {
-            return AdvancedCommercePeriod(rawValue: rawPeriod)
+            return rawPeriod.flatMap { AdvancedCommercePeriod(rawValue: $0) }
         }
         set {
-            self.rawPeriod = newValue.map { $0.rawValue } ?? rawPeriod
+            self.rawPeriod = newValue.map { $0.rawValue }
         }
     }
 
     ///See ``period``
-    public var rawPeriod: String
+    public var rawPeriod: String?
 
-    ///A unique identifier that the App Store generates for a transaction.
-    ///
-    ///[transactionId](https://developer.apple.com/documentation/advancedcommerceapi/transactionid)
-    public var previousTransactionId: String?
+    ///[SubscriptionCreateRequest](https://developer.apple.com/documentation/advancedcommerceapi/subscriptioncreaterequest)
+    public var principalAppAppleId: Int64?
 
     ///A three-letter code that represents the country or region associated with the App Store storefront.
     ///
@@ -80,17 +79,17 @@ public struct AdvancedCommerceSubscriptionCreateRequest: AdvancedCommerceInAppRe
     ///A tax code that applies to a SKU.
     ///
     ///[taxCode](https://developer.apple.com/documentation/advancedcommerceapi/taxcode)
-    public var taxCode: String
+    public var taxCode: String?
 
     public enum CodingKeys: CodingKey {
         case requestInfo
         case operation
         case version
         case currency
-        case descriptors
+        case displayName
         case items
         case period
-        case previousTransactionId
+        case principalAppAppleId
         case storefront
         case taxCode
     }
@@ -99,12 +98,12 @@ public struct AdvancedCommerceSubscriptionCreateRequest: AdvancedCommerceInAppRe
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.requestInfo = try container.decode(AdvancedCommerceRequestInfo.self, forKey: .requestInfo)
         self.currency = try container.decode(String.self, forKey: .currency)
-        self.descriptors = try container.decode(AdvancedCommerceDescriptors.self, forKey: .descriptors)
+        self.displayName = try container.decodeIfPresent(String.self, forKey: .displayName)
         self.items = try container.decode([AdvancedCommerceSubscriptionCreateItem].self, forKey: .items)
-        self.rawPeriod = try container.decode(String.self, forKey: .period)
-        self.previousTransactionId = try container.decodeIfPresent(String.self, forKey: .previousTransactionId)
+        self.rawPeriod = try container.decodeIfPresent(String.self, forKey: .period)
+        self.principalAppAppleId = try container.decodeIfPresent(Int64.self, forKey: .principalAppAppleId)
         self.storefront = try container.decodeIfPresent(String.self, forKey: .storefront)
-        self.taxCode = try container.decode(String.self, forKey: .taxCode)
+        self.taxCode = try container.decodeIfPresent(String.self, forKey: .taxCode)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -113,11 +112,11 @@ public struct AdvancedCommerceSubscriptionCreateRequest: AdvancedCommerceInAppRe
         try container.encode(self.operation, forKey: .operation)
         try container.encode(self.version, forKey: .version)
         try container.encode(self.currency, forKey: .currency)
-        try container.encode(self.descriptors, forKey: .descriptors)
+        try container.encodeIfPresent(self.displayName.map(HelperValidationUtils.validateDisplayName), forKey: .displayName)
         try container.encode(HelperValidationUtils.validateItems(self.items), forKey: .items)
-        try container.encode(self.rawPeriod, forKey: .period)
-        try container.encodeIfPresent(self.previousTransactionId, forKey: .previousTransactionId)
+        try container.encodeIfPresent(self.rawPeriod, forKey: .period)
+        try container.encodeIfPresent(self.principalAppAppleId, forKey: .principalAppAppleId)
         try container.encodeIfPresent(self.storefront, forKey: .storefront)
-        try container.encode(self.taxCode, forKey: .taxCode)
+        try container.encodeIfPresent(self.taxCode, forKey: .taxCode)
     }
 }

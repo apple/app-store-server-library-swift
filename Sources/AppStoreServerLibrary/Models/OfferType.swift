@@ -15,4 +15,7 @@ public enum OfferType: Int32, Decodable, Encodable, Hashable, Sendable {
 
     ///A win-back offer.
     case winBackOffer = 4
+
+    ///A retention offer.
+    case retentionOffer = 5
 }
