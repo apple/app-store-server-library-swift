@@ -8,14 +8,10 @@ jobs:
   build:
     name: Doc Builder
     runs-on: ubuntu-latest
+    container: swift:6.2-noble
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up Swift 6.2
-        uses: swift-actions/setup-swift@364295d9c23900ce04d4e5cc708387921b4e50f9 # v3
-        with:
-          swift-version: 6.2
-          skip-verify-signature: true
       - name: Swift build
         run: swift build
       - name: Build docs
