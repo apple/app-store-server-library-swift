@@ -561,14 +561,22 @@ public actor AppStoreServerAPIClient: Sendable {
         return await makeRequestWithoutResponseBody(path: "/inApps/v1/transactions/\(transactionId)/finish", method: .POST, queryParameters: [:], body: request)
     }
 
-    ///Increase or decrease the price of an auto-renewable subscription, a bundle, or individual items within a subscription at the next renewal.
-    ///
     ///- Parameter transactionId: A transaction identifier of the auto-renewable subscription that is subject to the price change.
     ///- Parameter subscriptionPriceChangeRequest: The request body that contains the details of the price change.
     ///- Returns: A response that contains signed JWS renewal and JWS transaction information after a subscription price change request.
-    ///[Change Subscription Price](https://developer.apple.com/documentation/advancedcommerceapi/change-subscription-price)
-    public func changeSubscriptionPrice(transactionId: String, subscriptionPriceChangeRequest: AdvancedCommerceSubscriptionPriceChangeRequest) async -> APIResult<AdvancedCommerceSubscriptionPriceChangeResponse> {
+    ///[Change Subscription Price V1](https://developer.apple.com/documentation/advancedcommerceapi/change-subscription-price-v1)
+    public func changeSubscriptionPriceV1(transactionId: String, subscriptionPriceChangeRequest: AdvancedCommerceSubscriptionPriceChangeRequestV1) async -> APIResult<AdvancedCommerceSubscriptionPriceChangeResponse> {
         return await makeRequestWithResponseBody(path: "/advancedCommerce/v1/subscription/changePrice/\(transactionId)", method: .POST, queryParameters: [:], body: subscriptionPriceChangeRequest)
+    }
+
+    ///Increase or decrease the price of an auto-renewable subscription at the next renewal.
+    ///
+    ///- Parameter transactionId: A transaction identifier of the auto-renewable subscription that is subject to the price change. Use the subscription's original transaction ID or any subsequent transaction ID of a transaction related to the subscription.
+    ///- Parameter subscriptionPriceChangeRequest: The request body that contains the details of the price change.
+    ///- Returns: Success, or information about the failure
+    ///[Change Subscription Price](https://developer.apple.com/documentation/advancedcommerceapi/change-subscription-price)
+    public func changeSubscriptionPrice(transactionId: String, subscriptionPriceChangeRequest: AdvancedCommerceSubscriptionPriceChangeRequest) async -> APIResult<AdvancedCommerceTransactionsResponse> {
+        return await makeRequestWithResponseBody(path: "/advancedCommerce/v2/subscription/changePrice/\(transactionId)", method: .POST, queryParameters: [:], body: subscriptionPriceChangeRequest)
     }
 
     ///Turn off automatic renewal to cancel a customer's auto-renewable subscription.
@@ -591,34 +599,65 @@ public actor AppStoreServerAPIClient: Sendable {
         return await makeRequestWithResponseBody(path: "/advancedCommerce/v1/subscription/revoke/\(transactionId)", method: .POST, queryParameters: [:], body: subscriptionRevokeRequest)
     }
 
-    ///Request a refund for a one-time charge or subscription transaction.
-    ///
     ///- Parameter transactionId: The transaction identifier for which you request a refund.
     ///- Parameter requestRefundRequest: The request body for requesting a refund for a transaction.
     ///- Returns: The response body for a transaction refund request.
-    ///[Request Transaction Refund](https://developer.apple.com/documentation/advancedcommerceapi/request-transaction-refund)
-    public func requestTransactionRefund(transactionId: String, requestRefundRequest: AdvancedCommerceRequestRefundRequest) async -> APIResult<AdvancedCommerceRequestRefundResponse> {
+    ///[Request Transaction Refund V1](https://developer.apple.com/documentation/advancedcommerceapi/request-transaction-refund-v1)
+    public func requestTransactionRefundV1(transactionId: String, requestRefundRequest: AdvancedCommerceRequestRefundRequestV1) async -> APIResult<AdvancedCommerceRequestRefundResponse> {
         return await makeRequestWithResponseBody(path: "/advancedCommerce/v1/transaction/requestRefund/\(transactionId)", method: .POST, queryParameters: [:], body: requestRefundRequest)
+    }
+
+    ///Request a refund for a one-time charge or subscription transaction.
+    ///
+    ///- Parameter transactionId: The transaction identifier for which you request a refund.
+    ///- Parameter requestRefundRequest: The request body.
+    ///- Returns: Success, or information about the failure
+    ///[Request Transaction Refund](https://developer.apple.com/documentation/advancedcommerceapi/request-transaction-refund)
+    public func requestTransactionRefund(transactionId: String, requestRefundRequest: AdvancedCommerceRequestRefundRequest) async -> APIResult<AdvancedCommerceTransactionsResponse> {
+        return await makeRequestWithResponseBody(path: "/advancedCommerce/v2/transaction/requestRefund/\(transactionId)", method: .POST, queryParameters: [:], body: requestRefundRequest)
+    }
+
+    ///- Parameter transactionId: The transaction identifier of the auto-renewable subscription to get changes to its metadata.
+    ///- Parameter subscriptionChangeMetadataRequest: The request body that contains the metadata changes.
+    ///- Returns: The response body for a successful subscription metadata change.
+    ///[Change Subscription Metadata V1](https://developer.apple.com/documentation/advancedcommerceapi/change-subscription-metadata-v1)
+    public func changeSubscriptionMetadataV1(transactionId: String, subscriptionChangeMetadataRequest: AdvancedCommerceSubscriptionChangeMetadataRequestV1) async -> APIResult<AdvancedCommerceSubscriptionChangeMetadataResponse> {
+        return await makeRequestWithResponseBody(path: "/advancedCommerce/v1/subscription/changeMetadata/\(transactionId)", method: .POST, queryParameters: [:], body: subscriptionChangeMetadataRequest)
     }
 
     ///Update the SKU, display name, and description associated with a subscription, without affecting the subscription's billing or its service.
     ///
-    ///- Parameter transactionId: The transaction identifier of the auto-renewable subscription to get changes to its metadata.
+    ///- Parameter transactionId: The transaction identifier of the auto-renewable subscription to get changes to its metadata. Use the subscription's original transaction ID or any subsequent transaction ID of a transaction related to the subscription.
     ///- Parameter subscriptionChangeMetadataRequest: The request body that contains the metadata changes.
-    ///- Returns: The response body for a successful subscription metadata change.
+    ///- Returns: Success, or information about the failure
     ///[Change Subscription Metadata](https://developer.apple.com/documentation/advancedcommerceapi/change-subscription-metadata)
-    public func changeSubscriptionMetadata(transactionId: String, subscriptionChangeMetadataRequest: AdvancedCommerceSubscriptionChangeMetadataRequest) async -> APIResult<AdvancedCommerceSubscriptionChangeMetadataResponse> {
-        return await makeRequestWithResponseBody(path: "/advancedCommerce/v1/subscription/changeMetadata/\(transactionId)", method: .POST, queryParameters: [:], body: subscriptionChangeMetadataRequest)
+    public func changeSubscriptionMetadata(transactionId: String, subscriptionChangeMetadataRequest: AdvancedCommerceSubscriptionChangeMetadataRequest) async -> APIResult<AdvancedCommerceTransactionsResponse> {
+        return await makeRequestWithResponseBody(path: "/advancedCommerce/v2/subscription/changeMetadata/\(transactionId)", method: .POST, queryParameters: [:], body: subscriptionChangeMetadataRequest)
+    }
+
+    ///- Parameter transactionId: The transaction identifier of the auto-renewable subscription to migrate.
+    ///- Parameter subscriptionMigrateRequest: The request body that contains the details for the migration.
+    ///- Returns: A response that contains signed renewal and transaction information after a subscription successfully migrates to the Advanced Commerce API.
+    ///[Migrate Subscription to Advanced Commerce API V1](https://developer.apple.com/documentation/advancedcommerceapi/migrate-subscription-to-advanced-commerce-api-v1)
+    public func migrateSubscriptionToAdvancedCommerceAPIV1(transactionId: String, subscriptionMigrateRequest: AdvancedCommerceSubscriptionMigrateRequestV1) async -> APIResult<AdvancedCommerceSubscriptionMigrateResponse> {
+        return await makeRequestWithResponseBody(path: "/advancedCommerce/v1/subscription/migrate/\(transactionId)", method: .POST, queryParameters: [:], body: subscriptionMigrateRequest)
     }
 
     ///Migrate a subscription that a customer purchased through Apple In-App Purchase to a subscription you manage using the Advanced Commerce API.
     ///
-    ///- Parameter transactionId: The transaction identifier of the auto-renewable subscription to migrate.
+    ///- Parameter transactionId: The transaction identifier of the auto-renewable subscription to migrate. Use the subscription's original transaction ID or any subsequent transaction ID of a transaction related to the subscription.
     ///- Parameter subscriptionMigrateRequest: The request body that contains the details for the migration.
-    ///- Returns: A response that contains signed renewal and transaction information after a subscription successfully migrates to the Advanced Commerce API.
+    ///- Returns: Success, or information about the failure
     ///[Migrate a Subscription to Advanced Commerce API](https://developer.apple.com/documentation/advancedcommerceapi/migrate-subscription-to-advanced-commerce-api)
-    public func migrateSubscriptionToAdvancedCommerceAPI(transactionId: String, subscriptionMigrateRequest: AdvancedCommerceSubscriptionMigrateRequest) async -> APIResult<AdvancedCommerceSubscriptionMigrateResponse> {
-        return await makeRequestWithResponseBody(path: "/advancedCommerce/v1/subscription/migrate/\(transactionId)", method: .POST, queryParameters: [:], body: subscriptionMigrateRequest)
+    public func migrateSubscriptionToAdvancedCommerceAPI(transactionId: String, subscriptionMigrateRequest: AdvancedCommerceSubscriptionMigrateRequest) async -> APIResult<AdvancedCommerceTransactionsResponse> {
+        return await makeRequestWithResponseBody(path: "/advancedCommerce/v2/subscription/migrate/\(transactionId)", method: .POST, queryParameters: [:], body: subscriptionMigrateRequest)
+    }
+
+    ///- Returns: Success, or information about the failure
+    ///[Bundle Items Details](https://developer.apple.com/documentation/advancedcommerceapi/bundle-items-details)
+    public func getBundleItemsDetails(transactionId: String) async -> APIResult<AdvancedCommerceBundleItemsDetailsResponse> {
+        let request: String? = nil
+        return await makeRequestWithResponseBody(path: "/advancedCommerce/v2/bundleItems/details/\(transactionId)", method: .GET, queryParameters: [:], body: request)
     }
 
     ///Get the groups that a customer belongs to, and their role in each group.
@@ -648,6 +687,48 @@ public actor AppStoreServerAPIClient: Sendable {
             queryParams["limit"] = [String(innerLimit)]
         }
         return await makeRequestWithResponseBody(path: "/groups/v1/group/\(groupId)", method: .GET, queryParameters: queryParams, body: request)
+    }
+
+    ///Get the seat counts and the seat claims of a group subscription that uses developer-hosted invitations.
+    ///
+    ///- Parameter originalTransactionId: The original transaction identifier of the group purchaser's subscription.
+    ///- Returns: A response that contains the seat counts and the identifiers of the active seat claims, or information about the failure
+    ///[Get Seat Info](https://developer.apple.com/documentation/appstoreserverapi/get-seat-info)
+    public func getSeatInfo(originalTransactionId: String) async -> APIResult<GetSeatInfoResponse> {
+        let request: String? = nil
+        return await makeRequestWithResponseBody(path: "/groups/v1/transactions/\(originalTransactionId)/seats", method: .GET, queryParameters: [:], body: request)
+    }
+
+    ///Claim a seat for a customer in a group subscription that uses developer-hosted invitations.
+    ///
+    ///- Parameter originalTransactionId: The original transaction identifier of the group purchaser's subscription.
+    ///- Parameter claimSeatRequest: The request body that contains a request identifier, and optionally, the app transaction identifier of the customer who occupies the seat.
+    ///- Returns: A response that contains the identifier of the seat claim, or information about the failure
+    ///[Claim Seat](https://developer.apple.com/documentation/appstoreserverapi/claim-seat)
+    public func claimSeat(originalTransactionId: String, claimSeatRequest: ClaimSeatRequest) async -> APIResult<ClaimSeatResponse> {
+        return await makeRequestWithResponseBody(path: "/groups/v1/transactions/\(originalTransactionId)/seats", method: .POST, queryParameters: [:], body: claimSeatRequest)
+    }
+
+    ///Release a claimed seat in a group subscription that uses developer-hosted invitations.
+    ///
+    ///- Parameter originalTransactionId: The original transaction identifier of the group purchaser's subscription.
+    ///- Parameter seatClaimId: The identifier of the seat claim, which the Claim Seat endpoint returns.
+    ///- Returns: Success, or information about the failure
+    ///[Unclaim Seat](https://developer.apple.com/documentation/appstoreserverapi/unclaim-seat)
+    public func unclaimSeat(originalTransactionId: String, seatClaimId: UUID) async -> APIResult<Void> {
+        let request: String? = nil
+        return await makeRequestWithoutResponseBody(path: "/groups/v1/transactions/\(originalTransactionId)/seats/\(seatClaimId.uuidString.lowercased())", method: .DELETE, queryParameters: [:], body: request)
+    }
+
+    ///Associate a customer with a claimed seat in a group subscription that uses developer-hosted invitations.
+    ///
+    ///- Parameter originalTransactionId: The original transaction identifier of the group purchaser's subscription.
+    ///- Parameter seatClaimId: The identifier of the seat claim, which the Claim Seat endpoint returns.
+    ///- Parameter associateSeatRequest: The request body that contains the app transaction identifier of the customer who occupies the seat.
+    ///- Returns: Success, or information about the failure
+    ///[Associate Seat](https://developer.apple.com/documentation/appstoreserverapi/associate-seat)
+    public func associateSeat(originalTransactionId: String, seatClaimId: UUID, associateSeatRequest: AssociateSeatRequest) async -> APIResult<Void> {
+        return await makeRequestWithoutResponseBody(path: "/groups/v1/transactions/\(originalTransactionId)/seats/\(seatClaimId.uuidString.lowercased())/associate", method: .POST, queryParameters: [:], body: associateSeatRequest)
     }
 
     internal struct AppStoreServerAPIJWT: JWTPayload, Equatable {
@@ -1474,6 +1555,11 @@ public enum APIError: Int64, Hashable, Sendable {
     ///[TransactionIdIsNotOriginalTransactionIdError](https://developer.apple.com/documentation/appstoreserverapi/transactionidisnotoriginaltransactioniderror)
     case transactionIdIsNotOriginalTransactionId = 4000187
 
+    ///Invalid request. quantity can't be more than one.
+    ///
+    ///[InvalidQuantityError](https://developer.apple.com/documentation/advancedcommerceapi/invalidquantityerror)
+    case invalidQuantity = 4000191
+
     ///Invalid request. dependentSKUs can't be shared between multiple SKUs.
     ///
     ///[DependentSKUsCannotBeSharedError](https://developer.apple.com/documentation/advancedcommerceapi/dependentskuscannotbesharederror)
@@ -1589,10 +1675,220 @@ public enum APIError: Int64, Hashable, Sendable {
     ///[InvalidAssignedTransactionNotSupportedError](https://developer.apple.com/documentation/appstoreserverapi/invalidassignedtransactionnotsupportederror)
     case invalidAssignedTransactionNotSupported = 4000227
 
+    ///Invalid request. Duplicate SKUs aren't allowed in a single request.
+    ///
+    ///[DuplicateSKUInRequestError](https://developer.apple.com/documentation/advancedcommerceapi/duplicateskuinrequesterror)
+    case duplicateSKUInRequest = 4000228
+
+    ///Invalid request. A bundleItem's previousTransactionId must not reference a bundle subscription.
+    ///
+    ///[BundleItemPreviousTransactionIdIsBundleError](https://developer.apple.com/documentation/advancedcommerceapi/bundleitemprevioustransactionidisbundleerror)
+    case bundleItemPreviousTransactionIdIsBundle = 4000230
+
+    ///Invalid request. The partner information is invalid. Both id and name are required.
+    ///
+    ///[InvalidPartnerInfoError](https://developer.apple.com/documentation/advancedcommerceapi/invalidpartnerinfoerror)
+    case invalidPartnerInfo = 4000231
+
+    ///Invalid request. leaves[] may only be specified for items that reference a bundle subscription.
+    ///
+    ///[BundleItemsOnNonBundleParentError](https://developer.apple.com/documentation/advancedcommerceapi/bundleitemsonnonbundleparenterror)
+    case bundleItemsOnNonBundleParent = 4000232
+
+    ///Invalid request. The transactionId on a change item must match an existing item's transactionId.
+    ///
+    ///[InvalidTargetTransactionIdError](https://developer.apple.com/documentation/advancedcommerceapi/invalidtargettransactioniderror)
+    case invalidTargetTransactionId = 4000235
+
+    ///Invalid request. Cannot transition between standalone and bundle subscriptions.
+    ///
+    ///[StructuralMismatchError](https://developer.apple.com/documentation/advancedcommerceapi/structuralmismatcherror)
+    case structuralMismatch = 4000236
+
+    ///Invalid request. A bundleItem SKU cannot equal the root subscription's SKU.
+    ///
+    ///[RootBundleItemSKUCollisionError](https://developer.apple.com/documentation/advancedcommerceapi/rootbundleitemskucollisionerror)
+    case rootBundleItemSKUCollision = 4000237
+
+    ///Invalid request. The previousTransactionId field is only valid on bundle leaves that are new additions, not on leaves that match an existing leaf SKU.
+    ///
+    ///[PreviousTransactionIdOnExistingBundleItemError](https://developer.apple.com/documentation/advancedcommerceapi/previoustransactionidonexistingbundleitemerror)
+    case previousTransactionIdOnExistingBundleItem = 4000238
+
+    ///Invalid request. A bundleItem's previousTransactionId cannot reference the subscription being modified.
+    ///
+    ///[SelfReferentialPreviousTransactionIdError](https://developer.apple.com/documentation/advancedcommerceapi/selfreferentialprevioustransactioniderror)
+    case selfReferentialPreviousTransactionId = 4000239
+
+    ///Invalid request. Two or more items or leaves would have the same SKU after the modify (including renames via sku).
+    ///
+    ///[DuplicatePostStateSKUError](https://developer.apple.com/documentation/advancedcommerceapi/duplicatepoststateskuerror)
+    case duplicatePostStateSKU = 4000240
+
+    ///An error that indicates the group subscription endpoint doesn’t support the transaction identifier of a bundle.
+    ///
+    ///[BundleTransactionIdNotSupportedError](https://developer.apple.com/documentation/appstoreserverapi/bundletransactionidnotsupportederror)
+    case bundleTransactionIdNotSupported = 4000241
+
+    ///Invalid request. Removing a bundleItem is a downgrade and must be effective at NEXT_BILL_CYCLE; an IMMEDIATELY modify cannot drop existing bundleItems.
+    ///
+    ///[BundleItemRemovalRequiresNextBillCycleError](https://developer.apple.com/documentation/advancedcommerceapi/bundleitemremovalrequiresnextbillcycleerror)
+    case bundleItemRemovalRequiresNextBillCycle = 4000242
+
+    ///Invalid request. Adding a bundleItem is an upgrade and must be effective IMMEDIATELY; a NEXT_BILL_CYCLE modify cannot introduce new bundleItems.
+    ///
+    ///[BundleItemAdditionRequiresImmediatelyError](https://developer.apple.com/documentation/advancedcommerceapi/bundleitemadditionrequiresimmediatelyerror)
+    case bundleItemAdditionRequiresImmediately = 4000243
+
+    ///An error that indicates a text field in the request is invalid.
+    ///
+    ///[BadRequestInvalidTextFieldError](https://developer.apple.com/documentation/retentionmessaging/badrequestinvalidtextfielderror)
+    case badRequestInvalidTextField = 4000250
+
+    ///An error that indicates the subscription has no seats available to claim.
+    ///
+    ///[NoAvailableSeatsError](https://developer.apple.com/documentation/appstoreserverapi/noavailableseatserror)
+    case noAvailableSeats = 4000251
+
+    ///An error that indicates the request includes too many volume price tiers.
+    ///
+    ///[TooManySeatPriceTiersError](https://developer.apple.com/documentation/advancedcommerceapi/toomanyseatpricetierserror)
+    case tooManySeatPriceTiers = 4000266
+
+    ///An error that indicates a volume price tier has an invalid maximum seat quantity.
+    ///
+    ///[InvalidMaximumSeatQuantityError](https://developer.apple.com/documentation/advancedcommerceapi/invalidmaximumseatquantityerror)
+    case invalidMaximumSeatQuantity = 4000267
+
+    ///An error that indicates the volume price tiers aren’t in order of decreasing price.
+    ///
+    ///[SeatPriceTiersNotDecreasingError](https://developer.apple.com/documentation/advancedcommerceapi/seatpricetiersnotdecreasingerror)
+    case seatPriceTiersNotDecreasing = 4000268
+
+    ///An error that indicates the request includes volume price tiers for a bundle.
+    ///
+    ///[SeatPriceTiersNotAllowedForBundleError](https://developer.apple.com/documentation/advancedcommerceapi/seatpricetiersnotallowedforbundleerror)
+    case seatPriceTiersNotAllowedForBundle = 4000269
+
+    ///An error that indicates the request includes both a price and volume price tiers for an item.
+    ///
+    ///[PriceNotAllowedWithSeatPriceTiersError](https://developer.apple.com/documentation/advancedcommerceapi/pricenotallowedwithseatpricetierserror)
+    case priceNotAllowedWithSeatPriceTiers = 4000270
+
+    ///An error that indicates the transaction isn’t for a subscription that uses developer-hosted invitations.
+    ///
+    ///[TransactionNotDevManagedGroupError](https://developer.apple.com/documentation/appstoreserverapi/transactionnotdevmanagedgrouperror)
+    case transactionNotDevManagedGroup = 4000273
+
+    ///Invalid request. The principalAppAppleId must match the appAppleId of at least one bundleItem.
+    ///
+    ///[PrincipalAppNotInBundleError](https://developer.apple.com/documentation/advancedcommerceapi/principalappnotinbundleerror)
+    case principalAppNotInBundle = 4000274
+
+    ///Invalid request. A bundleItem that sets appAppleId must also set appleProductId.
+    ///
+    ///[AppAppleIdRequiresAppleProductIdError](https://developer.apple.com/documentation/advancedcommerceapi/appappleidrequiresappleproductiderror)
+    case appAppleIdRequiresAppleProductId = 4000275
+
+    ///The required field, principalAppAppleId, is missing for a bundle.
+    ///
+    ///[NullPrincipalAppAppleIdError](https://developer.apple.com/documentation/advancedcommerceapi/nullprincipalappappleiderror)
+    case nullPrincipalAppAppleId = 4000276
+
+    ///An error that indicates the request includes a final quantity or volume price tiers without the other.
+    ///
+    ///[FinalQuantityAndSeatPriceTiersNotPairedError](https://developer.apple.com/documentation/advancedcommerceapi/finalquantityandseatpricetiersnotpairederror)
+    case finalQuantityAndSeatPriceTiersNotPaired = 4000279
+
+    ///An error that indicates the final number of seats is invalid.
+    ///
+    ///[InvalidFinalQuantityError](https://developer.apple.com/documentation/advancedcommerceapi/invalidfinalquantityerror)
+    case invalidFinalQuantity = 4000280
+
+    ///An error that indicates the request would reduce the number of seats.
+    ///
+    ///[SeatDecreaseNotAllowedError](https://developer.apple.com/documentation/advancedcommerceapi/seatdecreasenotallowederror)
+    case seatDecreaseNotAllowed = 4000281
+
+    ///An error that indicates a request to add seats includes other changes.
+    ///
+    ///[AddSeatsMustBeSoleChangeError](https://developer.apple.com/documentation/advancedcommerceapi/addseatsmustbesolechangeerror)
+    case addSeatsMustBeSoleChange = 4000282
+
+    ///An error that indicates a request to add seats doesn’t take effect immediately.
+    ///
+    ///[AddSeatsRequiresImmediateEffectiveError](https://developer.apple.com/documentation/advancedcommerceapi/addseatsrequiresimmediateeffectiveerror)
+    case addSeatsRequiresImmediateEffective = 4000285
+
+    ///An error that indicates the request doesn’t include volume price tiers for an item that requires them.
+    ///
+    ///[SeatPriceTiersRequiredError](https://developer.apple.com/documentation/advancedcommerceapi/seatpricetiersrequirederror)
+    case seatPriceTiersRequired = 4000287
+
+    ///An error that indicates the request combines a custom refund with a revocation for a multiseat purchase.
+    ///
+    ///[CustomRefundWithRevokeNotAllowedForMultiSeatSubscriptionError](https://developer.apple.com/documentation/advancedcommerceapi/customrefundwithrevokenotallowedformultiseatsubscriptionerror)
+    case customRefundWithRevokeNotAllowedForMultiSeatSubscription = 4000288
+
+    ///An error that indicates the number of seats to revoke is invalid.
+    ///
+    ///[InvalidRevokeSeatQuantityError](https://developer.apple.com/documentation/advancedcommerceapi/invalidrevokeseatquantityerror)
+    case invalidRevokeSeatQuantity = 4000289
+
+    ///An error that indicates the request includes a number of seats to revoke for a subscription that isn’t a multiseat purchase.
+    ///
+    ///[RevokeSeatQuantityRequiresMultiSeatSubscriptionError](https://developer.apple.com/documentation/advancedcommerceapi/revokeseatquantityrequiresmultiseatsubscriptionerror)
+    case revokeSeatQuantityRequiresMultiSeatSubscription = 4000290
+
+    ///Invalid request. This endpoint requires a bundle transaction id.
+    ///
+    ///[TransactionIdMustBeBundleError](https://developer.apple.com/documentation/advancedcommerceapi/transactionidmustbebundleerror)
+    case transactionIdMustBeBundle = 4000292
+
+    ///Invalid request. A displayName or description change that keeps the same SKU must take effect at the next billing cycle. Submit it as a separate request, or use the Change Metadata endpoint.
+    ///
+    ///[MetadataChangeRequiresNextBillCycleError](https://developer.apple.com/documentation/advancedcommerceapi/metadatachangerequiresnextbillcycleerror)
+    case metadataChangeRequiresNextBillCycle = 4000293
+
+    ///Invalid request. A bundle must contain at least two bundleItems.
+    ///
+    ///[TooFewBundleItemsError](https://developer.apple.com/documentation/advancedcommerceapi/toofewbundleitemserror)
+    case tooFewBundleItems = 4000295
+
+    ///Invalid request. A bundle can contain at most 15 bundleItems.
+    ///
+    ///[TooManyBundleItemsError](https://developer.apple.com/documentation/advancedcommerceapi/toomanybundleitemserror)
+    case tooManyBundleItems = 4000296
+
+    ///Invalid request. A resubscribe can't change a subscription between a suite and a bundle.
+    ///
+    ///[BundleTypeChangeNotAllowedError](https://developer.apple.com/documentation/advancedcommerceapi/bundletypechangenotallowederror)
+    case bundleTypeChangeNotAllowed = 4000297
+
+    ///An error that indicates the request uses a version of the API that doesn’t support multiseat purchases.
+    ///
+    ///[SubsForGroupsRequiresLatestVersionError](https://developer.apple.com/documentation/advancedcommerceapi/subsforgroupsrequireslatestversionerror)
+    case subsForGroupsRequiresLatestVersion = 4000298
+
+    ///Invalid request. A bundle migration must keep every existing SKU and add none.
+    ///
+    ///[BundleMigrateSkuMismatchError](https://developer.apple.com/documentation/advancedcommerceapi/bundlemigrateskumismatcherror)
+    case bundleMigrateSkuMismatch = 4000299
+
+    ///Migrating to a bundle is not supported at this time.
+    ///
+    ///[BundleMigrateNotSupportedError](https://developer.apple.com/documentation/advancedcommerceapi/bundlemigratenotsupportederror)
+    case bundleMigrateNotSupported = 4000300
+
     ///Unauthorized.
     ///
     ///[UnauthorizedError](https://developer.apple.com/documentation/advancedcommerceapi/unauthorizederror)
     case unauthorized = 4010000
+
+    ///Forbidden.
+    ///
+    ///[ForbiddenError](https://developer.apple.com/documentation/advancedcommerceapi/forbiddenerror)
+    case forbidden = 4030000
 
     ///An error that indicates the subscription doesn’t qualify for a renewal-date extension due to its subscription state.
     ///
@@ -1689,7 +1985,7 @@ public enum APIError: Int64, Hashable, Sendable {
     ///[TransactionNotRefundableError](https://developer.apple.com/documentation/advancedcommerceapi/transactionnotrefundableerror)
     case transactionNotRefundable = 4030024
 
-    ///The transaction can't be refunded; customer can contact Apple Support for assistance.
+    ///An error that indicates the App Store can’t refund the transaction.
     ///
     ///[TransactionCannotBeRefundedContactSupportError](https://developer.apple.com/documentation/advancedcommerceapi/transactioncannotberefundedcontactsupporterror)
     case transactionCannotBeRefundedContactSupport = 4030025
@@ -1708,6 +2004,56 @@ public enum APIError: Int64, Hashable, Sendable {
     ///
     ///[AssignedSubscriptionExtensionIneligibleError](https://developer.apple.com/documentation/appstoreserverapi/assignedsubscriptionextensionineligibleerror)
     case assignedSubscriptionExtensionIneligible = 4030028
+
+    ///The subscription was previously migrated and can't be reactivated.
+    ///
+    ///[ReactivationOfMigratedSubscriptionNotAllowedError](https://developer.apple.com/documentation/advancedcommerceapi/reactivationofmigratedsubscriptionnotallowederror)
+    case reactivationOfMigratedSubscriptionNotAllowed = 4030029
+
+    ///The subscription is part of a bundle and can't be reactivated individually; reactivate the bundle subscription instead.
+    ///
+    ///[ReactivationOfBundleItemNotAllowedError](https://developer.apple.com/documentation/advancedcommerceapi/reactivationofbundleitemnotallowederror)
+    case reactivationOfBundleItemNotAllowed = 4030030
+
+    ///The subscription is part of a bundle and can't be revoked individually; revoke using the bundle transaction ID instead.
+    ///
+    ///[RevokeOfBundleItemNotAllowedError](https://developer.apple.com/documentation/advancedcommerceapi/revokeofbundleitemnotallowederror)
+    case revokeOfBundleItemNotAllowed = 4030031
+
+    ///The transaction or SKU is part of a bundle and can't be refunded individually; refund using the bundle transaction ID instead.
+    ///
+    ///[RefundOfBundleItemNotAllowedError](https://developer.apple.com/documentation/advancedcommerceapi/refundofbundleitemnotallowederror)
+    case refundOfBundleItemNotAllowed = 4030032
+
+    ///The subscription is part of a bundle and can't be canceled individually; cancel the bundle subscription instead.
+    ///
+    ///[CancelOfBundleItemNotAllowedError](https://developer.apple.com/documentation/advancedcommerceapi/cancelofbundleitemnotallowederror)
+    case cancelOfBundleItemNotAllowed = 4030033
+
+    ///The transaction or SKU is part of a bundle and can't have its price changed individually; change the price using the bundle transaction ID instead.
+    ///
+    ///[ChangePriceOfBundleItemNotAllowedError](https://developer.apple.com/documentation/advancedcommerceapi/changepriceofbundleitemnotallowederror)
+    case changePriceOfBundleItemNotAllowed = 4030035
+
+    ///The subscription has already been cancelled.
+    ///
+    ///[SubscriptionAlreadyCancelledError](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionalreadycancellederror)
+    case subscriptionAlreadyCancelled = 4030037
+
+    ///An error that indicates the subscription isn’t active.
+    ///
+    ///[SubscriptionNotActiveError](https://developer.apple.com/documentation/appstoreserverapi/subscriptionnotactiveerror)
+    case subscriptionNotActive = 4030039
+
+    ///The subscription is part of a bundle and can't have its metadata changed individually; change the metadata using the bundle transaction ID instead.
+    ///
+    ///[ChangeMetadataOfBundleItemNotAllowedError](https://developer.apple.com/documentation/advancedcommerceapi/changemetadataofbundleitemnotallowederror)
+    case changeMetadataOfBundleItemNotAllowed = 4030040
+
+    ///Not found.
+    ///
+    ///[NotFoundError](https://developer.apple.com/documentation/advancedcommerceapi/notfounderror)
+    case notFound = 4040000
 
     ///An error that indicates the App Store account wasn’t found.
     ///
@@ -1798,6 +2144,16 @@ public enum APIError: Int64, Hashable, Sendable {
     ///
     ///[GroupNotFoundError](https://developer.apple.com/documentation/appstoreserverapi/groupnotfounderror)
     case groupNotFound = 4040022
+
+    ///An error that indicates the app transaction identifier wasn’t found.
+    ///
+    ///[AppTransactionIdNotFoundError](https://developer.apple.com/documentation/appstoreserverapi/apptransactionidnotfounderror)
+    case appTransactionIdNotFound = 4040023
+
+    ///An error that indicates the seat claim identifier wasn’t found.
+    ///
+    ///[SeatClaimIdNotFoundError](https://developer.apple.com/documentation/appstoreserverapi/seatclaimidnotfounderror)
+    case seatClaimIdNotFound = 4040025
 
     ///An error that indicates the image identifier already exists.
     ///

@@ -121,7 +121,7 @@ final class JWSSignatureCreatorTests: XCTestCase {
         
         let signatureCreator = try AdvancedCommerceInAppSignatureCreator(signingKey: key, keyId: "keyId", issuerId: "issuerId", bundleId: "bundleId")
         let requestInfo = AdvancedCommerceRequestInfo(requestReferenceId: UUID(uuidString: "f55df048-4cd8-4261-b404-b6f813ff70e5")!, appAccountToken: UUID(uuidString: "7e3fb20b-4cdb-47cc-936d-99d65f608138")!, consistencyToken: "consistencyToken")
-        let inAppRequest = try AdvancedCommerceSubscriptionReactivateInAppRequest(requestInfo: requestInfo, transactionId: "transactionId", items: [AdvancedCommerceSubscriptionReactivateItem(sku: "sku")], storefront: "USA")
+        let inAppRequest = try AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId", items: [AdvancedCommerceSubscriptionReactivateItem(sku: "sku")], storefront: "USA")
         let signature = try await signatureCreator.createSignature(advancedCommerceInAppRequest: inAppRequest)
         let tokenComponents = signature.components(separatedBy: ".")
         guard let payloadData = Foundation.Data(base64Encoded: base64URLToBase64(tokenComponents[1])) else {
@@ -146,7 +146,7 @@ final class JWSSignatureCreatorTests: XCTestCase {
         let decodedItems = decodedRequest["items"] as! [[String: Any]]
         XCTAssertEqual(1, decodedItems.count)
         XCTAssertEqual("sku", decodedItems[0]["SKU"] as! String)
-        XCTAssertEqual(inAppRequest, try getJsonDecoder().decode(AdvancedCommerceSubscriptionReactivateInAppRequest.self, from: requestData))
+        XCTAssertEqual(inAppRequest, try getJsonDecoder().decode(AdvancedCommerceSubscriptionReactivateInAppRequestV1.self, from: requestData))
     }
     
     private func assertIssuedAtIsIntegerSeconds(_ payloadData: Foundation.Data, file: StaticString = #filePath, line: UInt = #line) {

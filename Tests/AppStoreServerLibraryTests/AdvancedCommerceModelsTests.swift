@@ -172,10 +172,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testValidationUtilsItems() throws {
-        let validList = [try AdvancedCommerceOneTimeChargeItem(sku: "sku1", description: "desc", displayName: "name", price: 1000)]
+        let validList = [try AdvancedCommerceOneTimeChargeItemV1(sku: "sku1", description: "desc", displayName: "name", price: 1000)]
         XCTAssertEqual(validList, try HelperValidationUtils.validateItems(validList))
 
-        let emptyList: [AdvancedCommerceOneTimeChargeItem] = []
+        let emptyList: [AdvancedCommerceOneTimeChargeItemV1] = []
         XCTAssertThrowsError(try HelperValidationUtils.validateItems(emptyList))
     }
 
@@ -199,26 +199,26 @@ final class AdvancedCommerceModelsTests: XCTestCase {
 
         assertValidationError(try HelperValidationUtils.validateItems([String]()), "items list cannot be empty")
         assertValidationError(try HelperValidationUtils.validateSku(tooLongSku), "SKU length cannot exceed 128 characters")
-        assertValidationError(try AdvancedCommerceSubscriptionModifyInAppRequest(requestInfo: requestInfo, retainBillingCycle: true, transactionId: "transactionId", addItems: []), "addItems list cannot be empty")
-        assertValidationError(try AdvancedCommerceSubscriptionModifyInAppRequest(requestInfo: requestInfo, retainBillingCycle: true, transactionId: "transactionId", changeItems: []), "changeItems list cannot be empty")
-        assertValidationError(try AdvancedCommerceSubscriptionModifyInAppRequest(requestInfo: requestInfo, retainBillingCycle: true, transactionId: "transactionId", removeItems: []), "removeItems list cannot be empty")
+        assertValidationError(try AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: requestInfo, retainBillingCycle: true, transactionId: "transactionId", addItems: []), "addItems list cannot be empty")
+        assertValidationError(try AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: requestInfo, retainBillingCycle: true, transactionId: "transactionId", changeItems: []), "changeItems list cannot be empty")
+        assertValidationError(try AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: requestInfo, retainBillingCycle: true, transactionId: "transactionId", removeItems: []), "removeItems list cannot be empty")
 
         let migrateDescriptors = try AdvancedCommerceSubscriptionMigrateDescriptors(description: "description", displayName: "displayName")
-        let migrateItem = try AdvancedCommerceSubscriptionMigrateItem(sku: "sku", description: "description", displayName: "displayName")
-        assertValidationError(try AdvancedCommerceSubscriptionMigrateRequest(requestInfo: requestInfo, descriptors: migrateDescriptors, items: [], targetProductId: "targetProductId", taxCode: "taxCode"), "items list cannot be empty")
-        assertValidationError(try AdvancedCommerceSubscriptionMigrateRequest(requestInfo: requestInfo, descriptors: migrateDescriptors, items: [migrateItem], targetProductId: "targetProductId", taxCode: "taxCode", renewalItems: []), "renewalItems list cannot be empty")
+        let migrateItem = try AdvancedCommerceSubscriptionMigrateItemV1(sku: "sku", description: "description", displayName: "displayName")
+        assertValidationError(try AdvancedCommerceSubscriptionMigrateRequestV1(requestInfo: requestInfo, descriptors: migrateDescriptors, items: [], targetProductId: "targetProductId", taxCode: "taxCode"), "items list cannot be empty")
+        assertValidationError(try AdvancedCommerceSubscriptionMigrateRequestV1(requestInfo: requestInfo, descriptors: migrateDescriptors, items: [migrateItem], targetProductId: "targetProductId", taxCode: "taxCode", renewalItems: []), "renewalItems list cannot be empty")
 
-        assertValidationError(try AdvancedCommerceSubscriptionModifyChangeItem(sku: "sku", description: "description", displayName: "displayName", currentSku: tooLongSku, effective: .immediately, price: 1000, reason: .upgrade), "currentSKU length cannot exceed 128 characters")
-        assertValidationError(try AdvancedCommerceSubscriptionModifyChangeItem(sku: tooLongSku, description: "description", displayName: "displayName", currentSku: "currentSku", effective: .immediately, price: 1000, reason: .upgrade), "SKU length cannot exceed 128 characters")
-        assertValidationError(try AdvancedCommerceSubscriptionChangeMetadataItem(currentSku: tooLongSku, effective: .immediately), "currentSKU length cannot exceed 128 characters")
-        assertValidationError(try AdvancedCommerceSubscriptionPriceChangeItem(sku: "sku", price: 1000, dependentSKUs: [tooLongSku]), "dependentSKUs length cannot exceed 128 characters")
+        assertValidationError(try AdvancedCommerceSubscriptionModifyChangeItemV1(sku: "sku", description: "description", displayName: "displayName", currentSku: tooLongSku, effective: .immediately, reason: .upgrade, price: 1000), "currentSKU length cannot exceed 128 characters")
+        assertValidationError(try AdvancedCommerceSubscriptionModifyChangeItemV1(sku: tooLongSku, description: "description", displayName: "displayName", currentSku: "currentSku", effective: .immediately, reason: .upgrade, price: 1000), "SKU length cannot exceed 128 characters")
+        assertValidationError(try AdvancedCommerceSubscriptionChangeMetadataItemV1(currentSku: tooLongSku, effective: .immediately), "currentSKU length cannot exceed 128 characters")
+        assertValidationError(try AdvancedCommerceSubscriptionPriceChangeItemV1(sku: "sku", dependentSKUs: [tooLongSku], price: 1000), "dependentSKUs length cannot exceed 128 characters")
     }
 
     public func testEncodingSubscriptionCreateRequestValidatesFieldsChangedAfterInitialization() throws {
-        let offer = try AdvancedCommerceOffer(period: .p1M, periodCount: 3, price: 1000, reason: .acquisition)
-        let item = try AdvancedCommerceSubscriptionCreateItem(sku: "sku", description: "description", displayName: "displayName", price: 2000, offer: offer)
+        let offer = try AdvancedCommerceOfferV1(period: .p1M, periodCount: 3, price: 1000, reason: .acquisition)
+        let item = try AdvancedCommerceSubscriptionCreateItemV1(sku: "sku", description: "description", displayName: "displayName", offer: offer, price: 2000)
         let descriptors = try AdvancedCommerceDescriptors(description: "description", displayName: "displayName")
-        let validRequest = try AdvancedCommerceSubscriptionCreateRequest(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), currency: "USD", descriptors: descriptors, items: [item], period: .p1M, taxCode: "taxCode")
+        let validRequest = try AdvancedCommerceSubscriptionCreateRequestV1(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), currency: "USD", descriptors: descriptors, items: [item], period: .p1M, taxCode: "taxCode")
         XCTAssertNoThrow(try getJsonEncoder().encode(validRequest))
 
         var request = validRequest
@@ -247,12 +247,12 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testEncodingSubscriptionModifyInAppRequestValidatesFieldsChangedAfterInitialization() throws {
-        let offer = try AdvancedCommerceOffer(period: .p1M, periodCount: 3, price: 1000, reason: .retention)
+        let offer = try AdvancedCommerceOfferV1(period: .p1M, periodCount: 3, price: 1000, reason: .retention)
         let addItem = try AdvancedCommerceSubscriptionModifyAddItem(sku: "sku", description: "description", displayName: "displayName", price: 2000, offer: offer)
-        let changeItem = try AdvancedCommerceSubscriptionModifyChangeItem(sku: "sku2", description: "description", displayName: "displayName", currentSku: "currentSku", effective: .immediately, price: 3000, reason: .applyOffer, offer: offer)
+        let changeItem = try AdvancedCommerceSubscriptionModifyChangeItemV1(sku: "sku2", description: "description", displayName: "displayName", currentSku: "currentSku", effective: .immediately, reason: .applyOffer, offer: offer, price: 3000)
         let removeItem = try AdvancedCommerceSubscriptionModifyRemoveItem(sku: "sku3")
         let descriptors = try AdvancedCommerceSubscriptionModifyDescriptors(effective: .nextBillCycle, description: "description", displayName: "displayName")
-        let validRequest = try AdvancedCommerceSubscriptionModifyInAppRequest(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), retainBillingCycle: true, transactionId: "transactionId", addItems: [addItem], changeItems: [changeItem], descriptors: descriptors, removeItems: [removeItem])
+        let validRequest = try AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), retainBillingCycle: true, transactionId: "transactionId", addItems: [addItem], changeItems: [changeItem], descriptors: descriptors, removeItems: [removeItem])
         XCTAssertNoThrow(try getJsonEncoder().encode(validRequest))
 
         var request = validRequest
@@ -298,9 +298,9 @@ final class AdvancedCommerceModelsTests: XCTestCase {
 
     public func testEncodingSubscriptionMigrateRequestValidatesFieldsChangedAfterInitialization() throws {
         let descriptors = try AdvancedCommerceSubscriptionMigrateDescriptors(description: "description", displayName: "displayName")
-        let item = try AdvancedCommerceSubscriptionMigrateItem(sku: "sku", description: "description", displayName: "displayName")
+        let item = try AdvancedCommerceSubscriptionMigrateItemV1(sku: "sku", description: "description", displayName: "displayName")
         let renewalItem = try AdvancedCommerceSubscriptionMigrateRenewalItem(sku: "sku2", description: "description", displayName: "displayName")
-        let validRequest = try AdvancedCommerceSubscriptionMigrateRequest(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), descriptors: descriptors, items: [item], targetProductId: "targetProductId", taxCode: "taxCode", renewalItems: [renewalItem])
+        let validRequest = try AdvancedCommerceSubscriptionMigrateRequestV1(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), descriptors: descriptors, items: [item], targetProductId: "targetProductId", taxCode: "taxCode", renewalItems: [renewalItem])
         XCTAssertNoThrow(try getJsonEncoder().encode(validRequest))
 
         var request = validRequest
@@ -336,20 +336,20 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     public func testEncodingOtherRequestsValidatesFieldsChangedAfterInitialization() throws {
         let requestInfo = AdvancedCommerceRequestInfo(requestReferenceId: UUID())
 
-        var oneTimeChargeItem = try AdvancedCommerceOneTimeChargeItem(sku: "sku", description: "description", displayName: "displayName", price: 1000)
+        var oneTimeChargeItem = try AdvancedCommerceOneTimeChargeItemV1(sku: "sku", description: "description", displayName: "displayName", price: 1000)
         oneTimeChargeItem.description = String(repeating: "A", count: 46)
-        assertValidationError(try getJsonEncoder().encode(AdvancedCommerceOneTimeChargeCreateRequest(requestInfo: requestInfo, currency: "USD", item: oneTimeChargeItem, taxCode: "taxCode")), "description length cannot exceed 45 characters")
+        assertValidationError(try getJsonEncoder().encode(AdvancedCommerceOneTimeChargeCreateRequestV1(requestInfo: requestInfo, currency: "USD", item: oneTimeChargeItem, taxCode: "taxCode")), "description length cannot exceed 45 characters")
 
         let refundItem = try AdvancedCommerceRequestRefundItem(sku: "sku", refundReason: .legal, refundType: .full, revoke: true)
-        var refundRequest = try AdvancedCommerceRequestRefundRequest(requestInfo: requestInfo, items: [refundItem], refundRiskingPreference: true)
+        var refundRequest = try AdvancedCommerceRequestRefundRequestV1(requestInfo: requestInfo, items: [refundItem], refundRiskingPreference: true)
         XCTAssertNoThrow(try getJsonEncoder().encode(refundRequest))
         refundRequest.items[0].sku = String(repeating: "A", count: 129)
         assertValidationError(try getJsonEncoder().encode(refundRequest), "SKU length cannot exceed 128 characters")
         refundRequest.items = []
         assertValidationError(try getJsonEncoder().encode(refundRequest), "items list cannot be empty")
 
-        let priceChangeItem = try AdvancedCommerceSubscriptionPriceChangeItem(sku: "sku", price: 1000, dependentSKUs: ["dependentSKU"])
-        var priceChangeRequest = try AdvancedCommerceSubscriptionPriceChangeRequest(requestInfo: requestInfo, items: [priceChangeItem])
+        let priceChangeItem = try AdvancedCommerceSubscriptionPriceChangeItemV1(sku: "sku", dependentSKUs: ["dependentSKU"], price: 1000)
+        var priceChangeRequest = try AdvancedCommerceSubscriptionPriceChangeRequestV1(requestInfo: requestInfo, items: [priceChangeItem])
         XCTAssertNoThrow(try getJsonEncoder().encode(priceChangeRequest))
         priceChangeRequest.items[0].dependentSKUs = [String(repeating: "A", count: 129)]
         assertValidationError(try getJsonEncoder().encode(priceChangeRequest), "dependentSKUs length cannot exceed 128 characters")
@@ -361,11 +361,11 @@ final class AdvancedCommerceModelsTests: XCTestCase {
 
         var reactivateItem = try AdvancedCommerceSubscriptionReactivateItem(sku: "sku")
         reactivateItem.sku = String(repeating: "A", count: 129)
-        assertValidationError(try getJsonEncoder().encode(AdvancedCommerceSubscriptionReactivateInAppRequest(requestInfo: requestInfo, transactionId: "transactionId", items: [reactivateItem])), "SKU length cannot exceed 128 characters")
+        assertValidationError(try getJsonEncoder().encode(AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId", items: [reactivateItem])), "SKU length cannot exceed 128 characters")
 
-        let changeMetadataItem = try AdvancedCommerceSubscriptionChangeMetadataItem(currentSku: "currentSku", effective: .immediately, sku: "sku", description: "description", displayName: "displayName")
+        let changeMetadataItem = try AdvancedCommerceSubscriptionChangeMetadataItemV1(currentSku: "currentSku", effective: .immediately, sku: "sku", description: "description", displayName: "displayName")
         let changeMetadataDescriptors = try AdvancedCommerceSubscriptionChangeMetadataDescriptors(effective: .immediately, description: "description", displayName: "displayName")
-        let validChangeMetadataRequest = AdvancedCommerceSubscriptionChangeMetadataRequest(requestInfo: requestInfo, descriptors: changeMetadataDescriptors, items: [changeMetadataItem])
+        let validChangeMetadataRequest = try AdvancedCommerceSubscriptionChangeMetadataRequestV1(requestInfo: requestInfo, descriptors: changeMetadataDescriptors, items: [changeMetadataItem])
         XCTAssertNoThrow(try getJsonEncoder().encode(validChangeMetadataRequest))
         var changeMetadataRequest = validChangeMetadataRequest
         changeMetadataRequest.items![0].sku = String(repeating: "A", count: 129)
@@ -384,10 +384,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     public func testSubscriptionChangeMetadataRequestRequiresAtLeastOneItemWhenItemsAreIncluded() throws {
         let requestInfo = AdvancedCommerceRequestInfo(requestReferenceId: UUID())
 
-        let emptyItemsRequest = AdvancedCommerceSubscriptionChangeMetadataRequest(requestInfo: requestInfo, items: [])
+        let emptyItemsRequest = AdvancedCommerceSubscriptionChangeMetadataRequestV1(requestInfo: requestInfo, items: [])
         assertValidationError(try getJsonEncoder().encode(emptyItemsRequest), "items list cannot be empty")
 
-        let noItemsRequest = AdvancedCommerceSubscriptionChangeMetadataRequest(requestInfo: requestInfo, storefront: "USA")
+        let noItemsRequest = AdvancedCommerceSubscriptionChangeMetadataRequestV1(requestInfo: requestInfo, storefront: "USA")
         let node = try JSONSerialization.jsonObject(with: getJsonEncoder().encode(noItemsRequest)) as! [String: Any]
         XCTAssertNil(node["items"])
         XCTAssertEqual("USA", node["storefront"] as? String)
@@ -397,17 +397,17 @@ final class AdvancedCommerceModelsTests: XCTestCase {
         let requestInfo = AdvancedCommerceRequestInfo(requestReferenceId: UUID())
         let item = try AdvancedCommerceSubscriptionReactivateItem(sku: "sku")
 
-        assertValidationError(try AdvancedCommerceSubscriptionReactivateInAppRequest(requestInfo: requestInfo, transactionId: "transactionId", items: []), "items list cannot be empty")
-        var emptyItemsRequest = try AdvancedCommerceSubscriptionReactivateInAppRequest(requestInfo: requestInfo, transactionId: "transactionId", items: [item])
+        assertValidationError(try AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId", items: []), "items list cannot be empty")
+        var emptyItemsRequest = try AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId", items: [item])
         emptyItemsRequest.items = []
         assertValidationError(try getJsonEncoder().encode(emptyItemsRequest), "items list cannot be empty")
 
-        let noItemsRequest = try AdvancedCommerceSubscriptionReactivateInAppRequest(requestInfo: requestInfo, transactionId: "transactionId")
+        let noItemsRequest = try AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId")
         XCTAssertNil(noItemsRequest.items)
         let noItemsNode = try JSONSerialization.jsonObject(with: getJsonEncoder().encode(noItemsRequest)) as! [String: Any]
         XCTAssertNil(noItemsNode["items"])
 
-        let validRequest = try AdvancedCommerceSubscriptionReactivateInAppRequest(requestInfo: requestInfo, transactionId: "transactionId", items: [item])
+        let validRequest = try AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId", items: [item])
         XCTAssertEqual([item], validRequest.items)
         let validNode = try JSONSerialization.jsonObject(with: getJsonEncoder().encode(validRequest)) as! [String: Any]
         XCTAssertEqual("sku", ((validNode["items"] as! [[String: Any]])[0])["SKU"] as? String)
@@ -442,10 +442,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceOneTimeChargeItem() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceOneTimeChargeItem.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceOneTimeChargeItemV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let item = try jsonDecoder.decode(AdvancedCommerceOneTimeChargeItem.self, from: json.data(using: .utf8)!)
+        let item = try jsonDecoder.decode(AdvancedCommerceOneTimeChargeItemV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertEqual("description", item.description)
         XCTAssertEqual("display name", item.displayName)
@@ -456,10 +456,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceSubscriptionCreateItem() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionCreateItem.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionCreateItemV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let item = try jsonDecoder.decode(AdvancedCommerceSubscriptionCreateItem.self, from: json.data(using: .utf8)!)
+        let item = try jsonDecoder.decode(AdvancedCommerceSubscriptionCreateItemV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertEqual("description", item.description)
         XCTAssertEqual("display name", item.displayName)
@@ -497,10 +497,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceOffer() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceOffer.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceOfferV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let offer = try jsonDecoder.decode(AdvancedCommerceOffer.self, from: json.data(using: .utf8)!)
+        let offer = try jsonDecoder.decode(AdvancedCommerceOfferV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertEqual(AdvancedCommerceOfferPeriod.p1W, offer.period)
         XCTAssertEqual(3, offer.periodCount)
@@ -511,10 +511,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceOneTimeChargeCreateRequest() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceOneTimeChargeCreateRequest.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceOneTimeChargeCreateRequestV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let request = try jsonDecoder.decode(AdvancedCommerceOneTimeChargeCreateRequest.self, from: json.data(using: .utf8)!)
+        let request = try jsonDecoder.decode(AdvancedCommerceOneTimeChargeCreateRequestV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertEqual("USD", request.currency)
         XCTAssertNotNil(request.item)
@@ -526,10 +526,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceSubscriptionCreateRequest() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionCreateRequest.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionCreateRequestV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionCreateRequest.self, from: json.data(using: .utf8)!)
+        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionCreateRequestV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertEqual("USD", request.currency)
         XCTAssertNotNil(request.descriptors)
@@ -544,10 +544,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceRequestRefundRequest() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceRequestRefundRequest.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceRequestRefundRequestV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let request = try jsonDecoder.decode(AdvancedCommerceRequestRefundRequest.self, from: json.data(using: .utf8)!)
+        let request = try jsonDecoder.decode(AdvancedCommerceRequestRefundRequestV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertNotNil(request.items)
         XCTAssertEqual(2, request.items.count)
@@ -587,10 +587,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceSubscriptionPriceChangeRequest() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionPriceChangeRequest.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionPriceChangeRequestV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionPriceChangeRequest.self, from: json.data(using: .utf8)!)
+        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionPriceChangeRequestV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertNotNil(request.items)
         XCTAssertNotNil(request.requestInfo)
@@ -619,8 +619,70 @@ final class AdvancedCommerceModelsTests: XCTestCase {
 
         XCTAssertEqual("signed_renewal_info", response.signedRenewalInfo)
         XCTAssertEqual("signed_transaction_info", response.signedTransactionInfo)
+        XCTAssertEqual([AdvancedCommerceBundleTransaction(signedRenewalInfo: "signed_renewal_info_1", signedTransactionInfo: "signed_transaction_info_1")], response.transactions)
 
         TestingUtility.confirmCodableInternallyConsistent(response)
+    }
+
+    public func testAdvancedCommerceTransactionsResponse() throws {
+        let json = TestingUtility.readFile("resources/models/advancedCommerceTransactionsResponse.json")
+
+        let response = try getJsonDecoder().decode(AdvancedCommerceTransactionsResponse.self, from: json.data(using: .utf8)!)
+
+        XCTAssertEqual("signed_transaction_info", response.signedTransactionInfo)
+        XCTAssertEqual("signed_renewal_info", response.signedRenewalInfo)
+        XCTAssertEqual([
+            AdvancedCommerceTransaction(signedTransactionInfo: "signed_transaction_info_1", signedRenewalInfo: "signed_renewal_info_1"),
+            AdvancedCommerceTransaction(signedTransactionInfo: "signed_transaction_info_2"),
+        ], response.transactions)
+
+        TestingUtility.confirmCodableInternallyConsistent(response)
+        TestingUtility.confirmRequiredKeys(AdvancedCommerceTransactionsResponse.self, TestingUtility.readJsonObject("resources/models/advancedCommerceTransactionsResponse.json"), requiredKeys: ["transactions"])
+    }
+
+    public func testAdvancedCommerceBundleItemsDetailsResponse() throws {
+        let json = TestingUtility.readFile("resources/models/advancedCommerceBundleItemsDetailsResponse.json")
+
+        let response = try getJsonDecoder().decode(AdvancedCommerceBundleItemsDetailsResponse.self, from: json.data(using: .utf8)!)
+
+        XCTAssertEqual(1, response.items.count)
+        let item = response.items[0]
+        XCTAssertEqual("BUNDLE_1M", item.sku)
+        XCTAssertTrue(item.isUnbundleable)
+        XCTAssertEqual([
+            try AdvancedCommerceBundleItemsDetailsBundleItem(sku: "NEWS_1M", description: "Daily news.", displayName: "News", price: 4990, taxCode: "C003-00-1", appAppleId: 1234567890, appleProductId: "com.example.news"),
+            try AdvancedCommerceBundleItemsDetailsBundleItem(sku: "SPORTS_1M", description: "Live sports.", displayName: "Sports", price: 5990, taxCode: "C003-00-2"),
+        ], item.bundleItems)
+
+        TestingUtility.confirmCodableInternallyConsistent(response)
+    }
+
+    public func testAdvancedCommerceV2RequestLimits() throws {
+        let requestInfo = AdvancedCommerceRequestInfo(requestReferenceId: UUID())
+        let tier = try AdvancedCommerceSeatPriceTier(price: 1000, maximumSeatQuantity: 5)
+        XCTAssertThrowsError(try AdvancedCommerceSeatPriceTier(price: 1000, maximumSeatQuantity: 0))
+        assertValidationError(try AdvancedCommerceSubscriptionPriceChangeItem(sku: "sku", price: 1000, seatPriceTiers: []), "seatPriceTiers list cannot be empty")
+        XCTAssertThrowsError(try AdvancedCommerceSubscriptionPriceChangeItem(sku: "sku", price: 1000, seatPriceTiers: Array(repeating: tier, count: 6))) { error in
+            XCTAssertEqual(AdvancedCommerceSubscriptionPriceChangeItem.ValidationError.tooManySeatPriceTiers, error as? AdvancedCommerceSubscriptionPriceChangeItem.ValidationError)
+        }
+        var priceChangeItem = try AdvancedCommerceSubscriptionPriceChangeItem(sku: "sku", price: 1000, seatPriceTiers: Array(repeating: tier, count: 5))
+        XCTAssertNoThrow(try getJsonEncoder().encode(priceChangeItem))
+        priceChangeItem.seatPriceTiers = Array(repeating: tier, count: 6)
+        XCTAssertThrowsError(try getJsonEncoder().encode(priceChangeItem))
+
+        let bundleItem = try AdvancedCommerceMigrateBundleItem(sku: "sku", description: "description", displayName: "displayName", price: 1000)
+        XCTAssertThrowsError(try AdvancedCommerceSubscriptionMigrateItem(sku: "sku", description: "description", displayName: "displayName", bundleItems: [bundleItem])) { error in
+            XCTAssertEqual(AdvancedCommerceSubscriptionMigrateItem.ValidationError.tooFewBundleItems, error as? AdvancedCommerceSubscriptionMigrateItem.ValidationError)
+        }
+        XCTAssertThrowsError(try AdvancedCommerceSubscriptionMigrateItem(sku: "sku", description: "description", displayName: "displayName", bundleItems: Array(repeating: bundleItem, count: 16))) { error in
+            XCTAssertEqual(AdvancedCommerceSubscriptionMigrateItem.ValidationError.tooManyBundleItems, error as? AdvancedCommerceSubscriptionMigrateItem.ValidationError)
+        }
+        XCTAssertNoThrow(try AdvancedCommerceSubscriptionMigrateItem(sku: "sku", description: "description", displayName: "displayName", bundleItems: [bundleItem, bundleItem]))
+
+        XCTAssertThrowsError(try AdvancedCommerceSubscriptionRevokeRequest(requestInfo: requestInfo, refundReason: .legal, refundRiskingPreference: true, refundType: .full, revokeSeatQuantity: 0)) { error in
+            XCTAssertEqual(AdvancedCommerceSubscriptionRevokeRequest.ValidationError.revokeSeatQuantityOutOfRange, error as? AdvancedCommerceSubscriptionRevokeRequest.ValidationError)
+        }
+        XCTAssertNoThrow(try AdvancedCommerceSubscriptionRevokeRequest(requestInfo: requestInfo, refundReason: .legal, refundRiskingPreference: true, refundType: .full, revokeSeatQuantity: 1))
     }
 
     public func testResponsesWithoutRequiredFieldsFailToDecode() throws {
@@ -633,7 +695,7 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testOfferAndDescriptorsWithoutARequiredFieldFailToDecode() throws {
-        TestingUtility.confirmRequiredKeys(AdvancedCommerceOffer.self, TestingUtility.readJsonObject("resources/models/advancedCommerceOffer.json"), requiredKeys: ["price", "period", "periodCount", "reason"])
+        TestingUtility.confirmRequiredKeys(AdvancedCommerceOfferV1.self, TestingUtility.readJsonObject("resources/models/advancedCommerceOfferV1.json"), requiredKeys: ["price", "period", "periodCount", "reason"])
         TestingUtility.confirmRequiredKeys(AdvancedCommerceDescriptors.self, TestingUtility.readJsonObject("resources/models/advancedCommerceDescriptors.json"), requiredKeys: ["displayName", "description"])
     }
 
@@ -666,28 +728,30 @@ final class AdvancedCommerceModelsTests: XCTestCase {
         tooLong.displayName = String(repeating: "A", count: 31)
         assertValidationError(try getJsonEncoder().encode(tooLong), "displayName length cannot exceed 30 characters")
 
-        let addItem = try AdvancedCommerceSubscriptionModifyAddItem(sku: "sku", description: "description", displayName: "displayName", price: 2000, offer: offer)
-        let modifyRequest = try AdvancedCommerceSubscriptionModifyInAppRequest(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), retainBillingCycle: true, transactionId: "transactionId", addItems: [addItem])
+        var offerV1 = try AdvancedCommerceOfferV1(period: .p1M, periodCount: 12, price: 1000, reason: .acquisition)
+        offerV1.periodCount = 13
+        let addItem = try AdvancedCommerceSubscriptionModifyAddItem(sku: "sku", description: "description", displayName: "displayName", price: 2000, offer: offerV1)
+        let modifyRequest = try AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), retainBillingCycle: true, transactionId: "transactionId", addItems: [addItem])
         assertValidationError(try getJsonEncoder().encode(modifyRequest), "periodCount must be between 1 and 12")
-        let item = try AdvancedCommerceSubscriptionCreateItem(sku: "sku", description: "description", displayName: "displayName", price: 2000)
-        let createRequest = try AdvancedCommerceSubscriptionCreateRequest(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), currency: "USD", descriptors: tooLong, items: [item], period: .p1M, taxCode: "taxCode")
+        let item = try AdvancedCommerceSubscriptionCreateItemV1(sku: "sku", description: "description", displayName: "displayName", price: 2000)
+        let createRequest = try AdvancedCommerceSubscriptionCreateRequestV1(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), currency: "USD", descriptors: tooLong, items: [item], period: .p1M, taxCode: "taxCode")
         assertValidationError(try getJsonEncoder().encode(createRequest), "displayName length cannot exceed 30 characters")
     }
 
     public func testOfferAndDescriptorsFieldsAreRequiredToBuildARequest() throws {
-        let offer = try AdvancedCommerceOffer(period: .p1M, periodCount: 3, price: 1000, reason: .acquisition)
+        let offer = try AdvancedCommerceOfferV1(period: .p1M, periodCount: 3, price: 1000, reason: .acquisition)
         XCTAssertEqual(["period", "periodCount", "price", "reason"], try encodeToDictionary(offer).keys.sorted())
-        let rawOffer = try AdvancedCommerceOffer(rawPeriod: "P1M", periodCount: 3, price: 1000, rawReason: "ACQUISITION")
+        let rawOffer = try AdvancedCommerceOfferV1(rawPeriod: "P1M", periodCount: 3, price: 1000, rawReason: "ACQUISITION")
         XCTAssertEqual(offer, rawOffer)
         let descriptors = try AdvancedCommerceDescriptors(description: "description", displayName: "displayName")
         XCTAssertEqual(["description", "displayName"], try encodeToDictionary(descriptors).keys.sorted())
 
-        assertValidationError(try AdvancedCommerceOffer(period: .p1M, periodCount: 13, price: 1000, reason: .acquisition), "periodCount must be between 1 and 12")
+        assertValidationError(try AdvancedCommerceOfferV1(period: .p1M, periodCount: 13, price: 1000, reason: .acquisition), "periodCount must be between 1 and 12")
         assertValidationError(try AdvancedCommerceDescriptors(description: "description", displayName: String(repeating: "A", count: 31)), "displayName length cannot exceed 30 characters")
         assertValidationError(try AdvancedCommerceDescriptors(description: String(repeating: "A", count: 46), displayName: "displayName"), "description length cannot exceed 45 characters")
 
-        let item = try AdvancedCommerceSubscriptionCreateItem(sku: "sku", description: "description", displayName: "displayName", price: 2000, offer: offer)
-        let validRequest = try AdvancedCommerceSubscriptionCreateRequest(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), currency: "USD", descriptors: descriptors, items: [item], period: .p1M, taxCode: "taxCode")
+        let item = try AdvancedCommerceSubscriptionCreateItemV1(sku: "sku", description: "description", displayName: "displayName", offer: offer, price: 2000)
+        let validRequest = try AdvancedCommerceSubscriptionCreateRequestV1(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), currency: "USD", descriptors: descriptors, items: [item], period: .p1M, taxCode: "taxCode")
         XCTAssertNoThrow(try getJsonEncoder().encode(validRequest))
 
         var request = validRequest
@@ -707,6 +771,7 @@ final class AdvancedCommerceModelsTests: XCTestCase {
 
         XCTAssertEqual("signed_renewal_info", response.signedRenewalInfo)
         XCTAssertEqual("signed_transaction_info", response.signedTransactionInfo)
+        XCTAssertEqual([AdvancedCommerceBundleTransaction(signedRenewalInfo: "signed_renewal_info_1", signedTransactionInfo: "signed_transaction_info_1")], response.transactions)
 
         TestingUtility.confirmCodableInternallyConsistent(response)
     }
@@ -736,10 +801,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceSubscriptionMigrateRequest() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionMigrateRequest.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionMigrateRequestV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionMigrateRequest.self, from: json.data(using: .utf8)!)
+        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionMigrateRequestV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertNotNil(request.descriptors)
         XCTAssertNotNil(request.items)
@@ -750,10 +815,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceSubscriptionModifyInAppRequest() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionModifyInAppRequest.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionModifyInAppRequestV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionModifyInAppRequest.self, from: json.data(using: .utf8)!)
+        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionModifyInAppRequestV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertEqual("USD", request.currency)
         XCTAssertNotNil(request.descriptors)
@@ -765,10 +830,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceSubscriptionReactivateInAppRequest() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionReactivateInAppRequest.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionReactivateInAppRequestV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionReactivateInAppRequest.self, from: json.data(using: .utf8)!)
+        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionReactivateInAppRequestV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertNotNil(request.items)
         XCTAssertEqual("transactionId", request.transactionId)
@@ -777,10 +842,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceSubscriptionChangeMetadataRequest() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionChangeMetadataRequest.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionChangeMetadataRequestV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionChangeMetadataRequest.self, from: json.data(using: .utf8)!)
+        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionChangeMetadataRequestV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertNotNil(request.items)
         XCTAssertNotNil(request.requestInfo)
@@ -827,10 +892,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceSubscriptionMigrateItem() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionMigrateItem.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionMigrateItemV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let item = try jsonDecoder.decode(AdvancedCommerceSubscriptionMigrateItem.self, from: json.data(using: .utf8)!)
+        let item = try jsonDecoder.decode(AdvancedCommerceSubscriptionMigrateItemV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertEqual("description", item.description)
         XCTAssertEqual("displayName", item.displayName)
@@ -867,10 +932,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceSubscriptionModifyChangeItem() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionModifyChangeItem.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionModifyChangeItemV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let item = try jsonDecoder.decode(AdvancedCommerceSubscriptionModifyChangeItem.self, from: json.data(using: .utf8)!)
+        let item = try jsonDecoder.decode(AdvancedCommerceSubscriptionModifyChangeItemV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertEqual("description", item.description)
         XCTAssertEqual("displayName", item.displayName)
@@ -907,10 +972,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceSubscriptionPriceChangeItem() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionPriceChangeItem.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionPriceChangeItemV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let item = try jsonDecoder.decode(AdvancedCommerceSubscriptionPriceChangeItem.self, from: json.data(using: .utf8)!)
+        let item = try jsonDecoder.decode(AdvancedCommerceSubscriptionPriceChangeItemV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertEqual("sku", item.sku)
         XCTAssertEqual(16000, item.price)
@@ -923,12 +988,12 @@ final class AdvancedCommerceModelsTests: XCTestCase {
         let validSku = String(repeating: "A", count: 128)
         let tooLongSku = String(repeating: "A", count: 129)
 
-        let item = try AdvancedCommerceSubscriptionPriceChangeItem(sku: "sku", price: 1000, dependentSKUs: [validSku])
+        let item = try AdvancedCommerceSubscriptionPriceChangeItemV1(sku: "sku", dependentSKUs: [validSku], price: 1000)
         XCTAssertEqual(validSku, item.dependentSKUs?[0])
 
-        XCTAssertThrowsError(try AdvancedCommerceSubscriptionPriceChangeItem(sku: "sku", price: 1000, dependentSKUs: [tooLongSku]))
+        XCTAssertThrowsError(try AdvancedCommerceSubscriptionPriceChangeItemV1(sku: "sku", dependentSKUs: [tooLongSku], price: 1000))
 
-        let nilListItem = try AdvancedCommerceSubscriptionPriceChangeItem(sku: "sku", price: 1000, dependentSKUs: nil)
+        let nilListItem = try AdvancedCommerceSubscriptionPriceChangeItemV1(sku: "sku", dependentSKUs: nil, price: 1000)
         XCTAssertNil(nilListItem.dependentSKUs)
     }
 
@@ -944,10 +1009,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testAdvancedCommerceSubscriptionChangeMetadataItem() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionChangeMetadataItem.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionChangeMetadataItemV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let item = try jsonDecoder.decode(AdvancedCommerceSubscriptionChangeMetadataItem.self, from: json.data(using: .utf8)!)
+        let item = try jsonDecoder.decode(AdvancedCommerceSubscriptionChangeMetadataItemV1.self, from: json.data(using: .utf8)!)
 
         XCTAssertEqual("description", item.description)
         XCTAssertEqual("displayName", item.displayName)
@@ -984,10 +1049,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testOneTimeChargeCreateRequestDeserializationSetsOperationAndVersion() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceOneTimeChargeCreateRequest.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceOneTimeChargeCreateRequestV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let request = try jsonDecoder.decode(AdvancedCommerceOneTimeChargeCreateRequest.self, from: json.data(using: .utf8)!)
+        let request = try jsonDecoder.decode(AdvancedCommerceOneTimeChargeCreateRequestV1.self, from: json.data(using: .utf8)!)
 
         let encoded = try getJsonEncoder().encode(request)
         let node = try JSONSerialization.jsonObject(with: encoded) as! [String: Any]
@@ -996,10 +1061,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testSubscriptionCreateRequestDeserializationSetsOperationAndVersion() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionCreateRequest.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionCreateRequestV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionCreateRequest.self, from: json.data(using: .utf8)!)
+        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionCreateRequestV1.self, from: json.data(using: .utf8)!)
 
         let encoded = try getJsonEncoder().encode(request)
         let node = try JSONSerialization.jsonObject(with: encoded) as! [String: Any]
@@ -1008,10 +1073,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testSubscriptionModifyInAppRequestDeserializationSetsOperationAndVersion() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionModifyInAppRequest.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionModifyInAppRequestV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionModifyInAppRequest.self, from: json.data(using: .utf8)!)
+        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionModifyInAppRequestV1.self, from: json.data(using: .utf8)!)
 
         let encoded = try getJsonEncoder().encode(request)
         let node = try JSONSerialization.jsonObject(with: encoded) as! [String: Any]
@@ -1020,10 +1085,10 @@ final class AdvancedCommerceModelsTests: XCTestCase {
     }
 
     public func testSubscriptionReactivateInAppRequestDeserializationSetsOperationAndVersion() throws {
-        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionReactivateInAppRequest.json")
+        let json = TestingUtility.readFile("resources/models/advancedCommerceSubscriptionReactivateInAppRequestV1.json")
         let jsonDecoder = getJsonDecoder()
 
-        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionReactivateInAppRequest.self, from: json.data(using: .utf8)!)
+        let request = try jsonDecoder.decode(AdvancedCommerceSubscriptionReactivateInAppRequestV1.self, from: json.data(using: .utf8)!)
 
         let encoded = try getJsonEncoder().encode(request)
         let node = try JSONSerialization.jsonObject(with: encoded) as! [String: Any]

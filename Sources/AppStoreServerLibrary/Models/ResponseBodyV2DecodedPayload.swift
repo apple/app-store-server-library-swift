@@ -7,18 +7,19 @@ import Foundation
 ///[responseBodyV2DecodedPayload](https://developer.apple.com/documentation/appstoreservernotifications/responsebodyv2decodedpayload)
 public struct ResponseBodyV2DecodedPayload: DecodedSignedData, Decodable, Encodable, Hashable, Sendable {
 
-    public init(notificationType: NotificationTypeV2? = nil, subtype: Subtype? = nil, data: NotificationData? = nil, summary: Summary? = nil, externalPurchaseToken: ExternalPurchaseToken? = nil, appData: AppData? = nil, version: String? = nil, signedDate: Date? = nil, notificationUUID: String? = nil) {
-        self.init(rawNotificationType: notificationType?.rawValue, rawSubtype: subtype?.rawValue, data: data, summary: summary, externalPurchaseToken: externalPurchaseToken, appData: appData, version: version, signedDate: signedDate, notificationUUID: notificationUUID)
+    public init(notificationType: NotificationTypeV2? = nil, subtype: Subtype? = nil, data: NotificationData? = nil, summary: Summary? = nil, externalPurchaseToken: ExternalPurchaseToken? = nil, appData: AppData? = nil, unclaimInfo: UnclaimInfo? = nil, version: String? = nil, signedDate: Date? = nil, notificationUUID: String? = nil) {
+        self.init(rawNotificationType: notificationType?.rawValue, rawSubtype: subtype?.rawValue, data: data, summary: summary, externalPurchaseToken: externalPurchaseToken, appData: appData, unclaimInfo: unclaimInfo, version: version, signedDate: signedDate, notificationUUID: notificationUUID)
     }
 
     @_disfavoredOverload
-    public init(rawNotificationType: String? = nil, rawSubtype: String? = nil, data: NotificationData? = nil, summary: Summary? = nil, externalPurchaseToken: ExternalPurchaseToken? = nil, appData: AppData? = nil, version: String? = nil, signedDate: Date? = nil, notificationUUID: String? = nil) {
+    public init(rawNotificationType: String? = nil, rawSubtype: String? = nil, data: NotificationData? = nil, summary: Summary? = nil, externalPurchaseToken: ExternalPurchaseToken? = nil, appData: AppData? = nil, unclaimInfo: UnclaimInfo? = nil, version: String? = nil, signedDate: Date? = nil, notificationUUID: String? = nil) {
         self.rawNotificationType = rawNotificationType
         self.rawSubtype = rawSubtype
         self.data = data
         self.summary = summary
         self.externalPurchaseToken = externalPurchaseToken
         self.appData = appData
+        self.unclaimInfo = unclaimInfo
         self.version = version
         self.signedDate = signedDate
         self.notificationUUID = notificationUUID
@@ -74,6 +75,11 @@ public struct ResponseBodyV2DecodedPayload: DecodedSignedData, Decodable, Encoda
     ///[appData](https://developer.apple.com/documentation/appstoreservernotifications/appdata)
     public var appData: AppData?
 
+    ///The object that identifies the seats that the App Store unclaimed in a group subscription that uses developer-hosted invitations.
+    ///
+    ///[unclaimInfo](https://developer.apple.com/documentation/appstoreservernotifications/unclaiminfo)
+    public var unclaimInfo: UnclaimInfo?
+
     ///The App Store Server Notification version number, "2.0".
     ///
     ///[version](https://developer.apple.com/documentation/appstoreservernotifications/version)
@@ -103,6 +109,7 @@ public struct ResponseBodyV2DecodedPayload: DecodedSignedData, Decodable, Encoda
         case summary
         case externalPurchaseToken
         case appData
+        case unclaimInfo
         case version
         case signedDate
         case notificationUUID
@@ -116,6 +123,7 @@ public struct ResponseBodyV2DecodedPayload: DecodedSignedData, Decodable, Encoda
         self.summary = try container.decodeIfPresent(Summary.self, forKey: .summary)
         self.externalPurchaseToken = try container.decodeIfPresent(ExternalPurchaseToken.self, forKey: .externalPurchaseToken)
         self.appData = try container.decodeIfPresent(AppData.self, forKey: .appData)
+        self.unclaimInfo = try container.decodeIfPresent(UnclaimInfo.self, forKey: .unclaimInfo)
         self.version = try container.decodeIfPresent(String.self, forKey: .version)
         self.signedDate = try container.decodeIfPresent(Double.self, forKey: .signedDate).map { Date(timeIntervalSince1970: $0 / 1000.0) }
         self.notificationUUID = try container.decodeIfPresent(String.self, forKey: .notificationUUID)
@@ -129,6 +137,7 @@ public struct ResponseBodyV2DecodedPayload: DecodedSignedData, Decodable, Encoda
         try container.encodeIfPresent(self.summary, forKey: .summary)
         try container.encodeIfPresent(self.externalPurchaseToken, forKey: .externalPurchaseToken)
         try container.encodeIfPresent(self.appData, forKey: .appData)
+        try container.encodeIfPresent(self.unclaimInfo, forKey: .unclaimInfo)
         try container.encodeIfPresent(self.version, forKey: .version)
         try container.encodeIfPresent(self.signedDate.map { ($0.timeIntervalSince1970 * 1000.0).rounded(.towardZero) }, forKey: .signedDate)
         try container.encodeIfPresent(self.notificationUUID, forKey: .notificationUUID)

@@ -37,13 +37,13 @@ public enum NotificationTypeV2: String, Decodable, Encodable, Hashable, Sendable
     ///A notification type that indicates the App Store declined a refund request.
     case refundDeclined = "REFUND_DECLINED"
 
-    ///A notification type that indicates that the customer initiated a refund request for a consumable In-App Purchase or auto-renewable subscription, and the App Store is requesting that you provide consumption data.
+    ///A notification type that indicates that the customer initiated a refund request for any product type (consumable, non-consumable, non-renewing subscription, or auto-renewable subscription), and the App Store is requesting that you provide consumption data.
     case consumptionRequest = "CONSUMPTION_REQUEST"
 
     ///A notification type that indicates the App Store extended the subscription renewal date for a specific subscription.
     case renewalExtended = "RENEWAL_EXTENDED"
 
-    ///A notification type that indicates that an In-App Purchase the customer was entitled to through Family Sharing is no longer available through sharing.
+    ///A notification type that indicates that an In-App Purchase the customer was entitled to through Family Sharing, or through an organization or group, is no longer available.
     case revoke = "REVOKE"
 
     ///A notification type that the App Store server sends when you request it by calling the Request a Test Notification endpoint.
@@ -72,4 +72,7 @@ public enum NotificationTypeV2: String, Decodable, Encodable, Hashable, Sendable
 
     ///A notification type that indicates the parent or guardian has withdrawn consent for a child’s app usage.
     case rescindConsent = "RESCIND_CONSENT"
+
+    ///A notification type that indicates the App Store unclaimed one or more seats of a group subscription that uses developer-hosted invitations, where the invitationManagement value is DEVELOPER.
+    case unclaimSeats = "UNCLAIM_SEATS"
 }

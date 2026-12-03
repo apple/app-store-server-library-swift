@@ -16,6 +16,12 @@ public enum Subtype: String, Decodable, Encodable, Hashable, Sendable {
     ///Applies to the DID_CHANGE_RENEWAL_PREF and OFFER_REDEEMED notificationType.
     case upgrade = "UPGRADE"
 
+    ///Applies to the DID_CHANGE_RENEWAL_PREF notificationType.
+    case increaseQuantity = "INCREASE_QUANTITY"
+
+    ///Applies to the DID_CHANGE_RENEWAL_PREF notificationType.
+    case decreaseQuantity = "DECREASE_QUANTITY"
+
     ///Applies to the DID_CHANGE_RENEWAL_STATUS notificationType.
     case autoRenewEnabled = "AUTO_RENEW_ENABLED"
 
@@ -60,4 +66,7 @@ public enum Subtype: String, Decodable, Encodable, Hashable, Sendable {
 
     ///Applies to the EXTERNAL_PURCHASE_TOKEN notificationType.
     case activeTokenReminder = "ACTIVE_TOKEN_REMINDER"
+
+    ///Applies to the REFUND notificationType.
+    case seats = "SEATS"
 }

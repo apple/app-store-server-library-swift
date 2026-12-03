@@ -5,22 +5,23 @@
 ///[SubscriptionChangeMetadataItem](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionchangemetadataitem)
 public struct AdvancedCommerceSubscriptionChangeMetadataItem: Decodable, Encodable, Hashable, Sendable {
 
-    public init(currentSku: String, effective: AdvancedCommerceEffective, sku: String? = nil, description: String? = nil, displayName: String? = nil) throws {
-        try self.init(currentSku: currentSku, rawEffective: effective.rawValue, sku: sku, description: description, displayName: displayName)
-    }
-
-    public init(currentSku: String, rawEffective: String, sku: String? = nil, description: String? = nil, displayName: String? = nil) throws {
+    public init(currentSku: String, sku: String? = nil, bundleItems: [AdvancedCommerceChangeMetadataBundleItem]? = nil, description: String? = nil, displayName: String? = nil, partners: [AdvancedCommercePartner]? = nil, taxCode: String? = nil) throws {
         self.currentSku = try HelperValidationUtils.validateSku(currentSku, fieldName: "currentSKU")
-        self.rawEffective = rawEffective
         self.sku = try sku.map(HelperValidationUtils.validateSku)
+        self.bundleItems = try bundleItems.map { try HelperValidationUtils.validateItems($0, fieldName: "bundleItems") }
         self.description = try description.map(HelperValidationUtils.validateDescription)
         self.displayName = try displayName.map(HelperValidationUtils.validateDisplayName)
+        self.partners = try partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }
+        self.taxCode = taxCode
     }
 
     ///The new SKU of the item.
     ///
     ///[SKU](https://developer.apple.com/documentation/advancedcommerceapi/sku)
     public var sku: String?
+
+    ///[ChangeMetadataBundleItem](https://developer.apple.com/documentation/advancedcommerceapi/changemetadatabundleitem)
+    public var bundleItems: [AdvancedCommerceChangeMetadataBundleItem]?
 
     ///The original SKU of the item.
     ///
@@ -37,44 +38,34 @@ public struct AdvancedCommerceSubscriptionChangeMetadataItem: Decodable, Encodab
     ///[displayName](https://developer.apple.com/documentation/advancedcommerceapi/displayname)
     public var displayName: String?
 
-    ///The string that determines when the metadata change goes into effect.
+    ///The identifier and name of a mini app partner associated with a purchase.
     ///
-    ///[effective](https://developer.apple.com/documentation/advancedcommerceapi/effective)
-    public var effective: AdvancedCommerceEffective? {
-        get {
-            return AdvancedCommerceEffective(rawValue: rawEffective)
-        }
-        set {
-            self.rawEffective = newValue.map { $0.rawValue } ?? rawEffective
-        }
-    }
+    ///[Partner](https://developer.apple.com/documentation/advancedcommerceapi/partner)
+    public var partners: [AdvancedCommercePartner]?
 
-    ///See ``effective``
-    public var rawEffective: String
+    ///A tax code that applies to a SKU.
+    ///
+    ///[taxCode](https://developer.apple.com/documentation/advancedcommerceapi/taxcode)
+    public var taxCode: String?
 
     public enum CodingKeys: String, CodingKey {
         case sku = "SKU"
+        case bundleItems = "bundleItems"
         case currentSku = "currentSKU"
         case description = "description"
         case displayName = "displayName"
-        case effective = "effective"
-    }
-
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.sku = try container.decodeIfPresent(String.self, forKey: .sku)
-        self.currentSku = try container.decode(String.self, forKey: .currentSku)
-        self.description = try container.decodeIfPresent(String.self, forKey: .description)
-        self.displayName = try container.decodeIfPresent(String.self, forKey: .displayName)
-        self.rawEffective = try container.decode(String.self, forKey: .effective)
+        case partners = "partners"
+        case taxCode = "taxCode"
     }
 
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(self.sku.map(HelperValidationUtils.validateSku), forKey: .sku)
+        try container.encodeIfPresent(self.bundleItems.map { try HelperValidationUtils.validateItems($0, fieldName: "bundleItems") }, forKey: .bundleItems)
         try container.encode(HelperValidationUtils.validateSku(self.currentSku, fieldName: "currentSKU"), forKey: .currentSku)
         try container.encodeIfPresent(self.description.map(HelperValidationUtils.validateDescription), forKey: .description)
         try container.encodeIfPresent(self.displayName.map(HelperValidationUtils.validateDisplayName), forKey: .displayName)
-        try container.encode(self.rawEffective, forKey: .effective)
+        try container.encodeIfPresent(self.partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }, forKey: .partners)
+        try container.encodeIfPresent(self.taxCode, forKey: .taxCode)
     }
 }

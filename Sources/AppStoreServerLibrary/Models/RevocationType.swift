@@ -13,6 +13,6 @@ public enum RevocationType: String, Decodable, Encodable, Hashable, Sendable {
     ///The transaction is revoked from Family Sharing.
     case familyRevoke = "FAMILY_REVOKE"
 
-    ///The organization or group purchaser removed the subscription from the customer.
+    ///The organization or group purchaser removed the transaction from the customer, the customer left the group, or a refund removed their seat.
     case assignmentRevoke = "ASSIGNMENT_REVOKE"
 }

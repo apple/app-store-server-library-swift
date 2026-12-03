@@ -5,26 +5,56 @@
 ///[SubscriptionModifyChangeItem](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionmodifychangeitem)
 public struct AdvancedCommerceSubscriptionModifyChangeItem: Decodable, Encodable, Hashable, Sendable {
 
-    public init(sku: String, description: String, displayName: String, currentSku: String, effective: AdvancedCommerceEffective, price: Int64, reason: AdvancedCommerceReason, offer: AdvancedCommerceOffer? = nil, proratedPrice: Int64? = nil) throws {
-        try self.init(sku: sku, description: description, displayName: displayName, currentSku: currentSku, rawEffective: effective.rawValue, price: price, rawReason: reason.rawValue, offer: offer, proratedPrice: proratedPrice)
+    private static let minimumFinalQuantity: Int32 = 1
+    private static let maximumSeatPriceTiersCount = 5
+
+    public enum ValidationError: Error {
+        case finalQuantityOutOfRange
+        case tooManySeatPriceTiers
     }
 
-    public init(sku: String, description: String, displayName: String, currentSku: String, rawEffective: String, price: Int64, rawReason: String, offer: AdvancedCommerceOffer? = nil, proratedPrice: Int64? = nil) throws {
-        self.sku = try HelperValidationUtils.validateSku(sku)
+    public init(currentSku: String, description: String, displayName: String, period: AdvancedCommercePeriod, taxCode: String, sku: String? = nil, bundleItems: [AdvancedCommerceModifyBundleItem]? = nil, finalQuantity: Int32? = nil, offer: AdvancedCommerceOffer? = nil, partners: [AdvancedCommercePartner]? = nil, price: Int64? = nil, seatPriceTiers: [AdvancedCommerceSeatPriceTier]? = nil, transactionId: String? = nil) throws {
+        try self.init(currentSku: currentSku, description: description, displayName: displayName, rawPeriod: period.rawValue, taxCode: taxCode, sku: sku, bundleItems: bundleItems, finalQuantity: finalQuantity, offer: offer, partners: partners, price: price, seatPriceTiers: seatPriceTiers, transactionId: transactionId)
+    }
+
+    public init(currentSku: String, description: String, displayName: String, rawPeriod: String, taxCode: String, sku: String? = nil, bundleItems: [AdvancedCommerceModifyBundleItem]? = nil, finalQuantity: Int32? = nil, offer: AdvancedCommerceOffer? = nil, partners: [AdvancedCommercePartner]? = nil, price: Int64? = nil, seatPriceTiers: [AdvancedCommerceSeatPriceTier]? = nil, transactionId: String? = nil) throws {
+        if let finalQuantity = finalQuantity {
+            guard finalQuantity >= Self.minimumFinalQuantity else {
+                throw ValidationError.finalQuantityOutOfRange
+            }
+        }
+        if let seatPriceTiers = seatPriceTiers {
+            guard seatPriceTiers.count <= Self.maximumSeatPriceTiersCount else {
+                throw ValidationError.tooManySeatPriceTiers
+            }
+        }
+        self.currentSku = try HelperValidationUtils.validateSku(currentSku, fieldName: "currentSKU")
         self.description = try HelperValidationUtils.validateDescription(description)
         self.displayName = try HelperValidationUtils.validateDisplayName(displayName)
-        self.currentSku = try HelperValidationUtils.validateSku(currentSku, fieldName: "currentSKU")
-        self.rawEffective = rawEffective
-        self.price = price
-        self.rawReason = rawReason
+        self.rawPeriod = rawPeriod
+        self.taxCode = taxCode
+        self.sku = try sku.map(HelperValidationUtils.validateSku)
+        self.bundleItems = try bundleItems.map { try HelperValidationUtils.validateItems($0, fieldName: "bundleItems") }
+        self.finalQuantity = finalQuantity
         self.offer = offer
-        self.proratedPrice = proratedPrice
+        self.partners = try partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }
+        self.price = price
+        self.seatPriceTiers = try seatPriceTiers.map { try HelperValidationUtils.validateItems($0, fieldName: "seatPriceTiers") }
+        self.transactionId = transactionId
     }
 
-    ///The product identifier of an Apple In-App Purchase product you manage in your own system.
+    ///A new SKU for the item.
     ///
     ///[SKU](https://developer.apple.com/documentation/advancedcommerceapi/sku)
-    public var sku: String
+    public var sku: String?
+
+    ///[ModifyBundleItem](https://developer.apple.com/documentation/advancedcommerceapi/modifybundleitem)
+    public var bundleItems: [AdvancedCommerceModifyBundleItem]?
+
+    ///The item’s current SKU.
+    ///
+    ///[SKU](https://developer.apple.com/documentation/advancedcommerceapi/sku)
+    public var currentSku: String
 
     ///A string you provide that describes a SKU.
     ///
@@ -36,89 +66,113 @@ public struct AdvancedCommerceSubscriptionModifyChangeItem: Decodable, Encodable
     ///[displayName](https://developer.apple.com/documentation/advancedcommerceapi/displayname)
     public var displayName: String
 
-    ///The product identifier of an Apple In-App Purchase product you manage in your own system.
+    ///The total number of seats for an item that a customer buys as a multiseat purchase, after the change.
     ///
-    ///[SKU](https://developer.apple.com/documentation/advancedcommerceapi/sku)
-    public var currentSku: String
-
-    ///A string value that indicates when a requested change to an auto-renewable subscription goes into effect.
-    ///
-    ///[effective](https://developer.apple.com/documentation/advancedcommerceapi/effective)
-    public var effective: AdvancedCommerceEffective? {
-        get {
-            return AdvancedCommerceEffective(rawValue: rawEffective)
-        }
-        set {
-            self.rawEffective = newValue.map { $0.rawValue } ?? rawEffective
-        }
-    }
-
-    ///See ``effective``
-    public var rawEffective: String
+    ///[finalQuantity](https://developer.apple.com/documentation/advancedcommerceapi/finalquantity)
+    public var finalQuantity: Int32?
 
     ///A discount offer for an auto-renewable subscription.
     ///
     ///[Offer](https://developer.apple.com/documentation/advancedcommerceapi/offer)
     public var offer: AdvancedCommerceOffer?
 
-    ///A price, in milliunits of a currency, for an Advanced Commerce API SKU.
+    ///The identifier and name of a mini app partner associated with a purchase.
     ///
-    ///[price](https://developer.apple.com/documentation/advancedcommerceapi/price)
-    public var price: Int64
+    ///[Partner](https://developer.apple.com/documentation/advancedcommerceapi/partner)
+    public var partners: [AdvancedCommercePartner]?
 
-    ///A prorated price, in milliunits of a currency, for an Advanced Commerce API SKU.
+    ///The duration of a single cycle of an auto-renewable subscription.
     ///
-    ///[proratedPrice](https://developer.apple.com/documentation/advancedcommerceapi/proratedprice)
-    public var proratedPrice: Int64?
-
-    ///[SubscriptionModifyChangeItem](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionmodifychangeitem)
-    public var reason: AdvancedCommerceReason? {
+    ///[period](https://developer.apple.com/documentation/advancedcommerceapi/period)
+    public var period: AdvancedCommercePeriod? {
         get {
-            return AdvancedCommerceReason(rawValue: rawReason)
+            return AdvancedCommercePeriod(rawValue: rawPeriod)
         }
         set {
-            self.rawReason = newValue.map { $0.rawValue } ?? rawReason
+            self.rawPeriod = newValue.map { $0.rawValue } ?? rawPeriod
         }
     }
 
-    ///See ``reason``
-    public var rawReason: String
+    ///See ``period``
+    public var rawPeriod: String
+
+    ///The price of the item.
+    ///
+    ///[price](https://developer.apple.com/documentation/advancedcommerceapi/price)
+    public var price: Int64?
+
+    ///The volume price tiers for an item that a customer buys as a multiseat purchase, from the most expensive tier to the least expensive.
+    ///
+    ///[SeatPriceTier](https://developer.apple.com/documentation/advancedcommerceapi/seatpricetier)
+    public var seatPriceTiers: [AdvancedCommerceSeatPriceTier]?
+
+    ///A tax code that applies to a SKU.
+    ///
+    ///[taxCode](https://developer.apple.com/documentation/advancedcommerceapi/taxcode)
+    public var taxCode: String
+
+    ///A unique identifier that the App Store generates for a transaction.
+    ///
+    ///[transactionId](https://developer.apple.com/documentation/advancedcommerceapi/transactionid)
+    public var transactionId: String?
 
     public enum CodingKeys: String, CodingKey {
         case sku = "SKU"
+        case bundleItems = "bundleItems"
+        case currentSku = "currentSKU"
         case description = "description"
         case displayName = "displayName"
-        case currentSku = "currentSKU"
-        case effective = "effective"
+        case finalQuantity = "finalQuantity"
         case offer = "offer"
+        case partners = "partners"
+        case period = "period"
         case price = "price"
-        case proratedPrice = "proratedPrice"
-        case reason = "reason"
+        case seatPriceTiers = "seatPriceTiers"
+        case taxCode = "taxCode"
+        case transactionId = "transactionId"
     }
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.sku = try container.decode(String.self, forKey: .sku)
+        self.sku = try container.decodeIfPresent(String.self, forKey: .sku)
+        self.bundleItems = try container.decodeIfPresent([AdvancedCommerceModifyBundleItem].self, forKey: .bundleItems)
+        self.currentSku = try container.decode(String.self, forKey: .currentSku)
         self.description = try container.decode(String.self, forKey: .description)
         self.displayName = try container.decode(String.self, forKey: .displayName)
-        self.currentSku = try container.decode(String.self, forKey: .currentSku)
-        self.rawEffective = try container.decode(String.self, forKey: .effective)
+        self.finalQuantity = try container.decodeIfPresent(Int32.self, forKey: .finalQuantity)
         self.offer = try container.decodeIfPresent(AdvancedCommerceOffer.self, forKey: .offer)
-        self.price = try container.decode(Int64.self, forKey: .price)
-        self.proratedPrice = try container.decodeIfPresent(Int64.self, forKey: .proratedPrice)
-        self.rawReason = try container.decode(String.self, forKey: .reason)
+        self.partners = try container.decodeIfPresent([AdvancedCommercePartner].self, forKey: .partners)
+        self.rawPeriod = try container.decode(String.self, forKey: .period)
+        self.price = try container.decodeIfPresent(Int64.self, forKey: .price)
+        self.seatPriceTiers = try container.decodeIfPresent([AdvancedCommerceSeatPriceTier].self, forKey: .seatPriceTiers)
+        self.taxCode = try container.decode(String.self, forKey: .taxCode)
+        self.transactionId = try container.decodeIfPresent(String.self, forKey: .transactionId)
     }
 
     public func encode(to encoder: any Encoder) throws {
+        if let finalQuantity = finalQuantity {
+            guard finalQuantity >= Self.minimumFinalQuantity else {
+                throw ValidationError.finalQuantityOutOfRange
+            }
+        }
+        if let seatPriceTiers = seatPriceTiers {
+            guard seatPriceTiers.count <= Self.maximumSeatPriceTiersCount else {
+                throw ValidationError.tooManySeatPriceTiers
+            }
+        }
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(HelperValidationUtils.validateSku(self.sku), forKey: .sku)
+        try container.encodeIfPresent(self.sku.map(HelperValidationUtils.validateSku), forKey: .sku)
+        try container.encodeIfPresent(self.bundleItems.map { try HelperValidationUtils.validateItems($0, fieldName: "bundleItems") }, forKey: .bundleItems)
+        try container.encode(HelperValidationUtils.validateSku(self.currentSku, fieldName: "currentSKU"), forKey: .currentSku)
         try container.encode(HelperValidationUtils.validateDescription(self.description), forKey: .description)
         try container.encode(HelperValidationUtils.validateDisplayName(self.displayName), forKey: .displayName)
-        try container.encode(HelperValidationUtils.validateSku(self.currentSku, fieldName: "currentSKU"), forKey: .currentSku)
-        try container.encode(self.rawEffective, forKey: .effective)
+        try container.encodeIfPresent(self.finalQuantity, forKey: .finalQuantity)
         try container.encodeIfPresent(self.offer, forKey: .offer)
-        try container.encode(self.price, forKey: .price)
-        try container.encodeIfPresent(self.proratedPrice, forKey: .proratedPrice)
-        try container.encode(self.rawReason, forKey: .reason)
+        try container.encodeIfPresent(self.partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }, forKey: .partners)
+        try container.encode(self.rawPeriod, forKey: .period)
+        try container.encodeIfPresent(self.price, forKey: .price)
+        try container.encodeIfPresent(self.seatPriceTiers.map { try HelperValidationUtils.validateItems($0, fieldName: "seatPriceTiers") }, forKey: .seatPriceTiers)
+        try container.encode(self.taxCode, forKey: .taxCode)
+        try container.encodeIfPresent(self.transactionId, forKey: .transactionId)
     }
 }

@@ -1390,7 +1390,7 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         }
     }
 
-    public func testChangeSubscriptionPrice() async throws {
+    public func testChangeSubscriptionPriceV1() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceSubscriptionPriceChangeResponse.json") { request, body in
             XCTAssertEqual(.POST, request.method)
             XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v1/subscription/changePrice/4124214", request.url)
@@ -1405,16 +1405,16 @@ final class AppStoreServerAPIClientTests: XCTestCase {
             XCTAssertEqual(["ADVANCED_FEATURES_1M"], item["dependentSKUs"] as! [String])
         }
 
-        let subscriptionPriceChangeRequest = try AdvancedCommerceSubscriptionPriceChangeRequest(
+        let subscriptionPriceChangeRequest = try AdvancedCommerceSubscriptionPriceChangeRequestV1(
             requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID(uuidString: "7c80bb86-f892-4b21-a919-1357811d6c4f")!),
-            items: [try AdvancedCommerceSubscriptionPriceChangeItem(sku: "AD_FREE_1M", price: 12990, dependentSKUs: ["ADVANCED_FEATURES_1M"])],
+            items: [try AdvancedCommerceSubscriptionPriceChangeItemV1(sku: "AD_FREE_1M", dependentSKUs: ["ADVANCED_FEATURES_1M"], price: 12990)],
             currency: "USD",
             storefront: "USA"
         )
 
         TestingUtility.confirmCodableInternallyConsistent(subscriptionPriceChangeRequest)
 
-        let response = await client.changeSubscriptionPrice(transactionId: "4124214", subscriptionPriceChangeRequest: subscriptionPriceChangeRequest)
+        let response = await client.changeSubscriptionPriceV1(transactionId: "4124214", subscriptionPriceChangeRequest: subscriptionPriceChangeRequest)
 
         guard case .success(let priceChangeResponse) = response else {
             XCTAssertTrue(false)
@@ -1449,6 +1449,7 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         }
         XCTAssertEqual("signed_renewal_info", cancelResponse.signedRenewalInfo)
         XCTAssertEqual("signed_transaction_info", cancelResponse.signedTransactionInfo)
+        XCTAssertEqual([AdvancedCommerceBundleTransaction(signedRenewalInfo: "signed_renewal_info_1", signedTransactionInfo: "signed_transaction_info_1")], cancelResponse.transactions)
     }
 
     public func testCancelSubscriptionNotEligibleError() async throws {
@@ -1483,7 +1484,7 @@ final class AppStoreServerAPIClientTests: XCTestCase {
             XCTAssertEqual("USA", decodedJson["storefront"] as! String)
         }
 
-        let subscriptionRevokeRequest = AdvancedCommerceSubscriptionRevokeRequest(
+        let subscriptionRevokeRequest = try AdvancedCommerceSubscriptionRevokeRequest(
             requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID(uuidString: "932c6903-0ab8-4469-9f21-015f6fab013c")!),
             refundReason: AdvancedCommerceRefundReason.unintendedPurchase,
             refundRiskingPreference: true,
@@ -1501,9 +1502,10 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         }
         XCTAssertEqual("signed_renewal_info", revokeResponse.signedRenewalInfo)
         XCTAssertEqual("signed_transaction_info", revokeResponse.signedTransactionInfo)
+        XCTAssertEqual([AdvancedCommerceBundleTransaction(signedRenewalInfo: "signed_renewal_info_1", signedTransactionInfo: "signed_transaction_info_1")], revokeResponse.transactions)
     }
 
-    public func testRequestTransactionRefund() async throws {
+    public func testRequestTransactionRefundV1() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceRequestRefundResponse.json") { request, body in
             XCTAssertEqual(.POST, request.method)
             XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v1/transaction/requestRefund/4124214", request.url)
@@ -1520,7 +1522,7 @@ final class AppStoreServerAPIClientTests: XCTestCase {
             XCTAssertEqual(true, item["revoke"] as! Bool)
         }
 
-        let requestRefundRequest = try AdvancedCommerceRequestRefundRequest(
+        let requestRefundRequest = try AdvancedCommerceRequestRefundRequestV1(
             requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID(uuidString: "932c6903-0ab8-4469-9f21-015f6fab013c")!),
             items: [try AdvancedCommerceRequestRefundItem(sku: "AD_FREE_1M", refundReason: AdvancedCommerceRefundReason.unsatisfiedWithPurchase, refundType: AdvancedCommerceRefundType.full, revoke: true)],
             refundRiskingPreference: true,
@@ -1530,7 +1532,7 @@ final class AppStoreServerAPIClientTests: XCTestCase {
 
         TestingUtility.confirmCodableInternallyConsistent(requestRefundRequest)
 
-        let response = await client.requestTransactionRefund(transactionId: "4124214", requestRefundRequest: requestRefundRequest)
+        let response = await client.requestTransactionRefundV1(transactionId: "4124214", requestRefundRequest: requestRefundRequest)
 
         guard case .success(let requestRefundResponse) = response else {
             XCTAssertTrue(false)
@@ -1539,7 +1541,7 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         XCTAssertEqual("signed_transaction_info_value", requestRefundResponse.signedTransactionInfo)
     }
 
-    public func testChangeSubscriptionMetadata() async throws {
+    public func testChangeSubscriptionMetadataV1() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceSubscriptionChangeMetadataResponse.json") { request, body in
             XCTAssertEqual(.POST, request.method)
             XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v1/subscription/changeMetadata/4124214", request.url)
@@ -1558,17 +1560,17 @@ final class AppStoreServerAPIClientTests: XCTestCase {
             XCTAssertEqual("C003-00-1", decodedJson["taxCode"] as! String)
         }
 
-        let subscriptionChangeMetadataRequest = AdvancedCommerceSubscriptionChangeMetadataRequest(
+        let subscriptionChangeMetadataRequest = try AdvancedCommerceSubscriptionChangeMetadataRequestV1(
             requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID(uuidString: "932c6903-0ab8-4469-9f21-015f6fab013c")!),
             descriptors: try AdvancedCommerceSubscriptionChangeMetadataDescriptors(effective: AdvancedCommerceEffective.nextBillCycle, description: "Remove ads and unlock advanced features.", displayName: "Ad-free package"),
-            items: [try AdvancedCommerceSubscriptionChangeMetadataItem(currentSku: "AD_FREE_1M", effective: AdvancedCommerceEffective.nextBillCycle, sku: "AD_FREE_1M_V2")],
+            items: [try AdvancedCommerceSubscriptionChangeMetadataItemV1(currentSku: "AD_FREE_1M", effective: AdvancedCommerceEffective.nextBillCycle, sku: "AD_FREE_1M_V2")],
             storefront: "USA",
             taxCode: "C003-00-1"
         )
 
         TestingUtility.confirmCodableInternallyConsistent(subscriptionChangeMetadataRequest)
 
-        let response = await client.changeSubscriptionMetadata(transactionId: "4124214", subscriptionChangeMetadataRequest: subscriptionChangeMetadataRequest)
+        let response = await client.changeSubscriptionMetadataV1(transactionId: "4124214", subscriptionChangeMetadataRequest: subscriptionChangeMetadataRequest)
 
         guard case .success(let changeMetadataResponse) = response else {
             XCTAssertTrue(false)
@@ -1578,7 +1580,7 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         XCTAssertEqual("signed_transaction_info", changeMetadataResponse.signedTransactionInfo)
     }
 
-    public func testMigrateSubscriptionToAdvancedCommerceAPI() async throws {
+    public func testMigrateSubscriptionToAdvancedCommerceAPIV1() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceSubscriptionMigrateResponse.json") { request, body in
             XCTAssertEqual(.POST, request.method)
             XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v1/subscription/migrate/4124214", request.url)
@@ -1597,10 +1599,10 @@ final class AppStoreServerAPIClientTests: XCTestCase {
             XCTAssertEqual("USA", decodedJson["storefront"] as! String)
         }
 
-        let subscriptionMigrateRequest = try AdvancedCommerceSubscriptionMigrateRequest(
+        let subscriptionMigrateRequest = try AdvancedCommerceSubscriptionMigrateRequestV1(
             requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID(uuidString: "932c6903-0ab8-4469-9f21-015f6fab013c")!),
             descriptors: try AdvancedCommerceSubscriptionMigrateDescriptors(description: "Remove ads and unlock advanced features.", displayName: "Ad-free package"),
-            items: [try AdvancedCommerceSubscriptionMigrateItem(sku: "AD_FREE_1M", description: "Remove ads for the service.", displayName: "Ad-free monthly plan")],
+            items: [try AdvancedCommerceSubscriptionMigrateItemV1(sku: "AD_FREE_1M", description: "Remove ads for the service.", displayName: "Ad-free monthly plan")],
             targetProductId: "com.example.base",
             taxCode: "C003-00-1",
             storefront: "USA"
@@ -1608,7 +1610,7 @@ final class AppStoreServerAPIClientTests: XCTestCase {
 
         TestingUtility.confirmCodableInternallyConsistent(subscriptionMigrateRequest)
 
-        let response = await client.migrateSubscriptionToAdvancedCommerceAPI(transactionId: "4124214", subscriptionMigrateRequest: subscriptionMigrateRequest)
+        let response = await client.migrateSubscriptionToAdvancedCommerceAPIV1(transactionId: "4124214", subscriptionMigrateRequest: subscriptionMigrateRequest)
 
         guard case .success(let migrateResponse) = response else {
             XCTAssertTrue(false)
@@ -1616,6 +1618,207 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         }
         XCTAssertEqual("signed_renewal_info_value", migrateResponse.signedRenewalInfo)
         XCTAssertEqual("signed_transaction_info_value", migrateResponse.signedTransactionInfo)
+    }
+
+    private func assertTransactionsResponse(_ response: APIResult<AdvancedCommerceTransactionsResponse>, file: StaticString = #filePath, line: UInt = #line) {
+        guard case .success(let transactionsResponse) = response else {
+            XCTFail(file: file, line: line)
+            return
+        }
+        XCTAssertEqual("signed_transaction_info", transactionsResponse.signedTransactionInfo, file: file, line: line)
+        XCTAssertEqual("signed_renewal_info", transactionsResponse.signedRenewalInfo, file: file, line: line)
+        XCTAssertEqual([
+            AdvancedCommerceTransaction(signedTransactionInfo: "signed_transaction_info_1", signedRenewalInfo: "signed_renewal_info_1"),
+            AdvancedCommerceTransaction(signedTransactionInfo: "signed_transaction_info_2"),
+        ], transactionsResponse.transactions, file: file, line: line)
+    }
+
+    public func testChangeSubscriptionPrice() async throws {
+        let client = try await getClientWithBody("resources/models/advancedCommerceTransactionsResponse.json") { request, body in
+            XCTAssertEqual(.POST, request.method)
+            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v2/subscription/changePrice/4124214", request.url)
+
+            let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
+            XCTAssertEqual("7c80bb86-f892-4b21-a919-1357811d6c4f", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            XCTAssertEqual("USD", decodedJson["currency"] as! String)
+            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
+            let items = decodedJson["items"] as! [[String: Any]]
+            XCTAssertEqual(1, items.count)
+            XCTAssertEqual("AD_FREE_1M", items[0]["SKU"] as! String)
+            XCTAssertEqual(12990, items[0]["price"] as! Int)
+            let seatPriceTiers = items[0]["seatPriceTiers"] as! [[String: Any]]
+            XCTAssertEqual(2, seatPriceTiers.count)
+            XCTAssertEqual(5, seatPriceTiers[0]["maximumSeatQuantity"] as! Int)
+            XCTAssertEqual(12990, seatPriceTiers[0]["price"] as! Int)
+            XCTAssertNil(seatPriceTiers[1]["maximumSeatQuantity"])
+            XCTAssertEqual(9990, seatPriceTiers[1]["price"] as! Int)
+        }
+
+        let subscriptionPriceChangeRequest = try AdvancedCommerceSubscriptionPriceChangeRequest(
+            requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID(uuidString: "7c80bb86-f892-4b21-a919-1357811d6c4f")!),
+            items: [try AdvancedCommerceSubscriptionPriceChangeItem(sku: "AD_FREE_1M", price: 12990, seatPriceTiers: [try AdvancedCommerceSeatPriceTier(price: 12990, maximumSeatQuantity: 5), try AdvancedCommerceSeatPriceTier(price: 9990)])],
+            currency: "USD",
+            storefront: "USA"
+        )
+
+        TestingUtility.confirmCodableInternallyConsistent(subscriptionPriceChangeRequest)
+
+        let response = await client.changeSubscriptionPrice(transactionId: "4124214", subscriptionPriceChangeRequest: subscriptionPriceChangeRequest)
+
+        assertTransactionsResponse(response)
+    }
+
+    public func testRequestTransactionRefund() async throws {
+        let client = try await getClientWithBody("resources/models/advancedCommerceTransactionsResponse.json") { request, body in
+            XCTAssertEqual(.POST, request.method)
+            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v2/transaction/requestRefund/4124214", request.url)
+
+            let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
+            XCTAssertEqual("932c6903-0ab8-4469-9f21-015f6fab013c", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            XCTAssertEqual(true, decodedJson["refundRiskingPreference"] as! Bool)
+            XCTAssertEqual("USD", decodedJson["currency"] as! String)
+            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
+            XCTAssertNil(decodedJson["items"])
+            let refundItem = decodedJson["refundItem"] as! [String: Any]
+            XCTAssertEqual("AD_FREE_1M", refundItem["SKU"] as! String)
+            XCTAssertEqual("UNSATISFIED_WITH_PURCHASE", refundItem["refundReason"] as! String)
+            XCTAssertEqual("CUSTOM", refundItem["refundType"] as! String)
+            XCTAssertEqual(false, refundItem["revoke"] as! Bool)
+            XCTAssertEqual(500, refundItem["refundAmount"] as! Int)
+        }
+
+        let requestRefundRequest = AdvancedCommerceRequestRefundRequest(
+            requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID(uuidString: "932c6903-0ab8-4469-9f21-015f6fab013c")!),
+            refundItem: try AdvancedCommerceRefundItem(sku: "AD_FREE_1M", refundReason: AdvancedCommerceRefundReason.unsatisfiedWithPurchase, refundType: AdvancedCommerceRefundType.custom, revoke: false, refundAmount: 500),
+            currency: "USD",
+            refundRiskingPreference: true,
+            storefront: "USA"
+        )
+
+        TestingUtility.confirmCodableInternallyConsistent(requestRefundRequest)
+
+        let response = await client.requestTransactionRefund(transactionId: "4124214", requestRefundRequest: requestRefundRequest)
+
+        assertTransactionsResponse(response)
+    }
+
+    public func testChangeSubscriptionMetadata() async throws {
+        let client = try await getClientWithBody("resources/models/advancedCommerceTransactionsResponse.json") { request, body in
+            XCTAssertEqual(.POST, request.method)
+            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v2/subscription/changeMetadata/4124214", request.url)
+
+            let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
+            XCTAssertEqual("932c6903-0ab8-4469-9f21-015f6fab013c", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            XCTAssertEqual("NEXT_BILL_CYCLE", decodedJson["effective"] as! String)
+            XCTAssertEqual("Ad-free package", decodedJson["displayName"] as! String)
+            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
+            XCTAssertNil(decodedJson["descriptors"])
+            let item = (decodedJson["items"] as! [[String: Any]])[0]
+            XCTAssertEqual("AD_FREE_1M", item["currentSKU"] as! String)
+            XCTAssertEqual("AD_FREE_1M_V2", item["SKU"] as! String)
+            XCTAssertEqual("C003-00-1", item["taxCode"] as! String)
+            XCTAssertNil(item["effective"])
+            let bundleItem = (item["bundleItems"] as! [[String: Any]])[0]
+            XCTAssertEqual("NEWS_1M", bundleItem["currentSKU"] as! String)
+            XCTAssertEqual("News", bundleItem["displayName"] as! String)
+            let partner = (item["partners"] as! [[String: Any]])[0]
+            XCTAssertEqual("partnerId", partner["id"] as! String)
+            XCTAssertEqual("Partner", partner["name"] as! String)
+        }
+
+        let subscriptionChangeMetadataRequest = try AdvancedCommerceSubscriptionChangeMetadataRequest(
+            requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID(uuidString: "932c6903-0ab8-4469-9f21-015f6fab013c")!),
+            effective: AdvancedCommerceEffective.nextBillCycle,
+            displayName: "Ad-free package",
+            items: [try AdvancedCommerceSubscriptionChangeMetadataItem(
+                currentSku: "AD_FREE_1M",
+                sku: "AD_FREE_1M_V2",
+                bundleItems: [try AdvancedCommerceChangeMetadataBundleItem(currentSku: "NEWS_1M", displayName: "News")],
+                partners: [AdvancedCommercePartner(id: "partnerId", name: "Partner")],
+                taxCode: "C003-00-1"
+            )],
+            storefront: "USA"
+        )
+
+        TestingUtility.confirmCodableInternallyConsistent(subscriptionChangeMetadataRequest)
+
+        let response = await client.changeSubscriptionMetadata(transactionId: "4124214", subscriptionChangeMetadataRequest: subscriptionChangeMetadataRequest)
+
+        assertTransactionsResponse(response)
+    }
+
+    public func testMigrateSubscriptionToAdvancedCommerceAPI() async throws {
+        let client = try await getClientWithBody("resources/models/advancedCommerceTransactionsResponse.json") { request, body in
+            XCTAssertEqual(.POST, request.method)
+            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v2/subscription/migrate/4124214", request.url)
+
+            let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
+            XCTAssertEqual("932c6903-0ab8-4469-9f21-015f6fab013c", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            XCTAssertEqual("Remove ads and unlock advanced features.", decodedJson["description"] as! String)
+            XCTAssertEqual("Ad-free package", decodedJson["displayName"] as! String)
+            XCTAssertNil(decodedJson["descriptors"])
+            let item = (decodedJson["items"] as! [[String: Any]])[0]
+            XCTAssertEqual("BUNDLE_1M", item["SKU"] as! String)
+            XCTAssertEqual("News and sports.", item["description"] as! String)
+            XCTAssertEqual("Bundle", item["displayName"] as! String)
+            let bundleItems = item["bundleItems"] as! [[String: Any]]
+            XCTAssertEqual(["NEWS_1M", "SPORTS_1M"], bundleItems.map { $0["SKU"] as! String })
+            XCTAssertEqual(4990, bundleItems[0]["price"] as! Int)
+            XCTAssertEqual(1234567890, bundleItems[0]["appAppleId"] as! Int)
+            XCTAssertEqual("com.example.news", bundleItems[0]["appleProductId"] as! String)
+            let renewalItem = (decodedJson["renewalItems"] as! [[String: Any]])[0]
+            XCTAssertEqual("BUNDLE_1M", renewalItem["SKU"] as! String)
+            XCTAssertEqual("com.example.base", decodedJson["targetProductId"] as! String)
+            XCTAssertEqual("C003-00-1", decodedJson["taxCode"] as! String)
+            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
+        }
+
+        let bundleItems = [
+            try AdvancedCommerceMigrateBundleItem(sku: "NEWS_1M", description: "Daily news.", displayName: "News", price: 4990, appAppleId: 1234567890, appleProductId: "com.example.news"),
+            try AdvancedCommerceMigrateBundleItem(sku: "SPORTS_1M", description: "Live sports.", displayName: "Sports", price: 5990),
+        ]
+        let item = try AdvancedCommerceSubscriptionMigrateItem(sku: "BUNDLE_1M", description: "News and sports.", displayName: "Bundle", bundleItems: bundleItems)
+        let subscriptionMigrateRequest = try AdvancedCommerceSubscriptionMigrateRequest(
+            requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID(uuidString: "932c6903-0ab8-4469-9f21-015f6fab013c")!),
+            items: [item],
+            targetProductId: "com.example.base",
+            taxCode: "C003-00-1",
+            description: "Remove ads and unlock advanced features.",
+            displayName: "Ad-free package",
+            renewalItems: [item],
+            storefront: "USA"
+        )
+
+        TestingUtility.confirmCodableInternallyConsistent(subscriptionMigrateRequest)
+
+        let response = await client.migrateSubscriptionToAdvancedCommerceAPI(transactionId: "4124214", subscriptionMigrateRequest: subscriptionMigrateRequest)
+
+        assertTransactionsResponse(response)
+    }
+
+    public func testGetBundleItemsDetails() async throws {
+        let client = try await getClientWithBody("resources/models/advancedCommerceBundleItemsDetailsResponse.json") { request, body in
+            XCTAssertEqual(.GET, request.method)
+            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v2/bundleItems/details/4124214", request.url)
+            XCTAssertNil(request.body)
+        }
+
+        let response = await client.getBundleItemsDetails(transactionId: "4124214")
+
+        guard case .success(let bundleItemsDetailsResponse) = response else {
+            XCTAssertTrue(false)
+            return
+        }
+        XCTAssertEqual(1, bundleItemsDetailsResponse.items.count)
+        let item = bundleItemsDetailsResponse.items[0]
+        XCTAssertEqual("BUNDLE_1M", item.sku)
+        XCTAssertTrue(item.isUnbundleable)
+        XCTAssertEqual(["NEWS_1M", "SPORTS_1M"], item.bundleItems.map { $0.sku })
+        XCTAssertEqual(4990, item.bundleItems[0].price)
+        XCTAssertEqual("C003-00-1", item.bundleItems[0].taxCode)
+        XCTAssertEqual(1234567890, item.bundleItems[0].appAppleId)
+        XCTAssertEqual("com.example.news", item.bundleItems[0].appleProductId)
+        XCTAssertNil(item.bundleItems[1].appAppleId)
     }
 
     public func testGetCustomerGroups() async throws {
@@ -1717,6 +1920,96 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         XCTAssertEqual(APIError.transactionIdNotFound, failure.apiError)
         XCTAssertEqual(4040010, failure.rawApiError)
         XCTAssertEqual("Transaction id not found.", failure.errorMessage)
+        XCTAssertNil(failure.causedBy)
+    }
+
+    public func testGetSeatInfo() async throws {
+        let client = try await getClientWithBody("resources/models/getSeatInfoResponse.json") { request, body in
+            XCTAssertEqual(.GET, request.method)
+            XCTAssertEqual("https://local-testing-base-url/groups/v1/transactions/1234/seats", request.url)
+            XCTAssertNil(request.body)
+        }
+
+        let response = await client.getSeatInfo(originalTransactionId: "1234")
+
+        guard case .success(let seatInfoResponse) = response else {
+            XCTAssertTrue(false)
+            return
+        }
+        XCTAssertEqual(6, seatInfoResponse.totalSeatCount)
+        XCTAssertEqual(2, seatInfoResponse.availableSeatCount)
+        XCTAssertEqual([UUID(uuidString: "8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e")!, UUID(uuidString: "1f0e2d3c-4b5a-4968-8776-655443322110")!], seatInfoResponse.assignedSeatClaimIds)
+        TestingUtility.confirmCodableInternallyConsistent(seatInfoResponse)
+    }
+
+    public func testClaimSeat() async throws {
+        let client = try await getClientWithBody("resources/models/claimSeatResponse.json") { request, body in
+            XCTAssertEqual(.POST, request.method)
+            XCTAssertEqual("https://local-testing-base-url/groups/v1/transactions/1234/seats", request.url)
+            XCTAssertEqual(["application/json"], request.headers["Content-Type"])
+            let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
+            XCTAssertEqual("claim-request-1", decodedJson["requestIdentifier"] as! String)
+            XCTAssertEqual("71134", decodedJson["appTransactionId"] as! String)
+        }
+
+        let claimSeatRequest = try ClaimSeatRequest(requestIdentifier: "claim-request-1", appTransactionId: "71134")
+        let response = await client.claimSeat(originalTransactionId: "1234", claimSeatRequest: claimSeatRequest)
+
+        guard case .success(let claimSeatResponse) = response else {
+            XCTAssertTrue(false)
+            return
+        }
+        XCTAssertEqual(UUID(uuidString: "8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e")!, claimSeatResponse.seatClaimId)
+        TestingUtility.confirmCodableInternallyConsistent(claimSeatResponse)
+    }
+
+    public func testClaimSeatRequestIdentifierTooLong() throws {
+        XCTAssertThrowsError(try ClaimSeatRequest(requestIdentifier: String(repeating: "a", count: 129)))
+        XCTAssertNoThrow(try ClaimSeatRequest(requestIdentifier: String(repeating: "a", count: 128)))
+    }
+
+    public func testUnclaimSeat() async throws {
+        let client = try await getAppStoreServerAPIClient("") { request, body in
+            XCTAssertEqual(.DELETE, request.method)
+            XCTAssertEqual("https://local-testing-base-url/groups/v1/transactions/1234/seats/8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e", request.url)
+            XCTAssertNil(request.body)
+        }
+
+        let result = await client.unclaimSeat(originalTransactionId: "1234", seatClaimId: UUID(uuidString: "8B2C4C4B-3A6F-4E1B-9D8E-6F0A1B2C3D4E")!)
+        guard case .success = result else {
+            XCTAssertTrue(false)
+            return
+        }
+    }
+
+    public func testAssociateSeat() async throws {
+        let client = try await getAppStoreServerAPIClient("") { request, body in
+            XCTAssertEqual(.POST, request.method)
+            XCTAssertEqual("https://local-testing-base-url/groups/v1/transactions/1234/seats/8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e/associate", request.url)
+            XCTAssertEqual(["application/json"], request.headers["Content-Type"])
+            let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
+            XCTAssertEqual("71134", decodedJson["appTransactionId"] as! String)
+        }
+
+        let result = await client.associateSeat(originalTransactionId: "1234", seatClaimId: UUID(uuidString: "8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e")!, associateSeatRequest: AssociateSeatRequest(appTransactionId: "71134"))
+        guard case .success = result else {
+            XCTAssertTrue(false)
+            return
+        }
+    }
+
+    public func testClaimSeatNoAvailableSeats() async throws {
+        let body = "{\"errorCode\": 4000251, \"errorMessage\": \"Invalid request. No available seats to claim on this subscription.\"}"
+        let client = try await getAppStoreServerAPIClient(body, .badRequest, nil)
+        let result = await client.claimSeat(originalTransactionId: "1234", claimSeatRequest: try ClaimSeatRequest(requestIdentifier: "claim-request-1"))
+        guard case .failure(let failure) = result else {
+            XCTAssertTrue(false)
+            return
+        }
+        XCTAssertEqual(400, failure.statusCode)
+        XCTAssertEqual(APIError.noAvailableSeats, failure.apiError)
+        XCTAssertEqual(4000251, failure.rawApiError)
+        XCTAssertEqual("Invalid request. No available seats to claim on this subscription.", failure.errorMessage)
         XCTAssertNil(failure.causedBy)
     }
 
