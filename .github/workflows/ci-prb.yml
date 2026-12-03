@@ -14,14 +14,10 @@ jobs:
       matrix:
         swift: [ "6.2" ]
         os: [ ubuntu-latest ]
+    container: swift:${{ matrix.swift }}-noble
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up Swift ${{ matrix.swift }}
-        uses: swift-actions/setup-swift@364295d9c23900ce04d4e5cc708387921b4e50f9 # v3
-        with:
-          swift-version: ${{ matrix.swift }}
-          skip-verify-signature: true
       - name: Swift build
         run: swift build
       - name: Swift test
