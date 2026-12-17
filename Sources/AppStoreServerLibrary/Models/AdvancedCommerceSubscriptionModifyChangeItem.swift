@@ -6,10 +6,12 @@
 public struct AdvancedCommerceSubscriptionModifyChangeItem: Decodable, Encodable, Hashable, Sendable {
 
     private static let minimumFinalQuantity: Int32 = 1
+    private static let minimumSeatPriceTiersCount = 1
     private static let maximumSeatPriceTiersCount = 5
 
     public enum ValidationError: Error {
         case finalQuantityOutOfRange
+        case tooFewSeatPriceTiers
         case tooManySeatPriceTiers
     }
 
@@ -24,6 +26,11 @@ public struct AdvancedCommerceSubscriptionModifyChangeItem: Decodable, Encodable
             }
         }
         if let seatPriceTiers = seatPriceTiers {
+            guard seatPriceTiers.count >= Self.minimumSeatPriceTiersCount else {
+                throw ValidationError.tooFewSeatPriceTiers
+            }
+        }
+        if let seatPriceTiers = seatPriceTiers {
             guard seatPriceTiers.count <= Self.maximumSeatPriceTiersCount else {
                 throw ValidationError.tooManySeatPriceTiers
             }
@@ -34,12 +41,12 @@ public struct AdvancedCommerceSubscriptionModifyChangeItem: Decodable, Encodable
         self.rawPeriod = rawPeriod
         self.taxCode = taxCode
         self.sku = try sku.map(HelperValidationUtils.validateSku)
-        self.bundleItems = try bundleItems.map { try HelperValidationUtils.validateItems($0, fieldName: "bundleItems") }
+        self.bundleItems = bundleItems
         self.finalQuantity = finalQuantity
         self.offer = offer
-        self.partners = try partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }
+        self.partners = partners
         self.price = price
-        self.seatPriceTiers = try seatPriceTiers.map { try HelperValidationUtils.validateItems($0, fieldName: "seatPriceTiers") }
+        self.seatPriceTiers = seatPriceTiers
         self.transactionId = transactionId
     }
 
@@ -111,7 +118,7 @@ public struct AdvancedCommerceSubscriptionModifyChangeItem: Decodable, Encodable
     ///[taxCode](https://developer.apple.com/documentation/advancedcommerceapi/taxcode)
     public var taxCode: String
 
-    ///A unique identifier that the App Store generates for a transaction.
+    ///The transaction identifier of the subscription to change.
     ///
     ///[transactionId](https://developer.apple.com/documentation/advancedcommerceapi/transactionid)
     public var transactionId: String?
@@ -156,22 +163,27 @@ public struct AdvancedCommerceSubscriptionModifyChangeItem: Decodable, Encodable
             }
         }
         if let seatPriceTiers = seatPriceTiers {
+            guard seatPriceTiers.count >= Self.minimumSeatPriceTiersCount else {
+                throw ValidationError.tooFewSeatPriceTiers
+            }
+        }
+        if let seatPriceTiers = seatPriceTiers {
             guard seatPriceTiers.count <= Self.maximumSeatPriceTiersCount else {
                 throw ValidationError.tooManySeatPriceTiers
             }
         }
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(self.sku.map(HelperValidationUtils.validateSku), forKey: .sku)
-        try container.encodeIfPresent(self.bundleItems.map { try HelperValidationUtils.validateItems($0, fieldName: "bundleItems") }, forKey: .bundleItems)
+        try container.encodeIfPresent(self.bundleItems, forKey: .bundleItems)
         try container.encode(HelperValidationUtils.validateSku(self.currentSku, fieldName: "currentSKU"), forKey: .currentSku)
         try container.encode(HelperValidationUtils.validateDescription(self.description), forKey: .description)
         try container.encode(HelperValidationUtils.validateDisplayName(self.displayName), forKey: .displayName)
         try container.encodeIfPresent(self.finalQuantity, forKey: .finalQuantity)
         try container.encodeIfPresent(self.offer, forKey: .offer)
-        try container.encodeIfPresent(self.partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }, forKey: .partners)
+        try container.encodeIfPresent(self.partners, forKey: .partners)
         try container.encode(self.rawPeriod, forKey: .period)
         try container.encodeIfPresent(self.price, forKey: .price)
-        try container.encodeIfPresent(self.seatPriceTiers.map { try HelperValidationUtils.validateItems($0, fieldName: "seatPriceTiers") }, forKey: .seatPriceTiers)
+        try container.encodeIfPresent(self.seatPriceTiers, forKey: .seatPriceTiers)
         try container.encode(self.taxCode, forKey: .taxCode)
         try container.encodeIfPresent(self.transactionId, forKey: .transactionId)
     }

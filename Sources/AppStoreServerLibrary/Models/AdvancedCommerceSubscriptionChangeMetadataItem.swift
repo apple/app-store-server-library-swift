@@ -8,10 +8,10 @@ public struct AdvancedCommerceSubscriptionChangeMetadataItem: Decodable, Encodab
     public init(currentSku: String, sku: String? = nil, bundleItems: [AdvancedCommerceChangeMetadataBundleItem]? = nil, description: String? = nil, displayName: String? = nil, partners: [AdvancedCommercePartner]? = nil, taxCode: String? = nil) throws {
         self.currentSku = try HelperValidationUtils.validateSku(currentSku, fieldName: "currentSKU")
         self.sku = try sku.map(HelperValidationUtils.validateSku)
-        self.bundleItems = try bundleItems.map { try HelperValidationUtils.validateItems($0, fieldName: "bundleItems") }
+        self.bundleItems = bundleItems
         self.description = try description.map(HelperValidationUtils.validateDescription)
         self.displayName = try displayName.map(HelperValidationUtils.validateDisplayName)
-        self.partners = try partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }
+        self.partners = partners
         self.taxCode = taxCode
     }
 
@@ -61,11 +61,11 @@ public struct AdvancedCommerceSubscriptionChangeMetadataItem: Decodable, Encodab
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(self.sku.map(HelperValidationUtils.validateSku), forKey: .sku)
-        try container.encodeIfPresent(self.bundleItems.map { try HelperValidationUtils.validateItems($0, fieldName: "bundleItems") }, forKey: .bundleItems)
+        try container.encodeIfPresent(self.bundleItems, forKey: .bundleItems)
         try container.encode(HelperValidationUtils.validateSku(self.currentSku, fieldName: "currentSKU"), forKey: .currentSku)
         try container.encodeIfPresent(self.description.map(HelperValidationUtils.validateDescription), forKey: .description)
         try container.encodeIfPresent(self.displayName.map(HelperValidationUtils.validateDisplayName), forKey: .displayName)
-        try container.encodeIfPresent(self.partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }, forKey: .partners)
+        try container.encodeIfPresent(self.partners, forKey: .partners)
         try container.encodeIfPresent(self.taxCode, forKey: .taxCode)
     }
 }

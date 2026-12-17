@@ -1880,6 +1880,11 @@ public enum APIError: Int64, Hashable, Sendable {
     ///[BundleMigrateNotSupportedError](https://developer.apple.com/documentation/advancedcommerceapi/bundlemigratenotsupportederror)
     case bundleMigrateNotSupported = 4000300
 
+    ///An error that indicates the request includes a prorated price for a multiseat purchase.
+    ///
+    ///[ProratedPriceNotAllowedForMultiSeatSubscriptionError](https://developer.apple.com/documentation/advancedcommerceapi/proratedpricenotallowedformultiseatsubscriptionerror)
+    case proratedPriceNotAllowedForMultiSeatSubscription = 4000301
+
     ///Unauthorized.
     ///
     ///[UnauthorizedError](https://developer.apple.com/documentation/advancedcommerceapi/unauthorizederror)
@@ -2035,6 +2040,11 @@ public enum APIError: Int64, Hashable, Sendable {
     ///[ChangePriceOfBundleItemNotAllowedError](https://developer.apple.com/documentation/advancedcommerceapi/changepriceofbundleitemnotallowederror)
     case changePriceOfBundleItemNotAllowed = 4030035
 
+    ///An error that indicates the requesting app isn’t the principal app of the subscription bundle or suite.
+    ///
+    ///[ForbiddenAppNotBundlePrincipalAppError](https://developer.apple.com/documentation/retentionmessaging/forbiddenappnotbundleprincipalapperror)
+    case forbiddenAppNotBundlePrincipalApp = 4030036
+
     ///The subscription has already been cancelled.
     ///
     ///[SubscriptionAlreadyCancelledError](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionalreadycancellederror)
@@ -2049,6 +2059,16 @@ public enum APIError: Int64, Hashable, Sendable {
     ///
     ///[ChangeMetadataOfBundleItemNotAllowedError](https://developer.apple.com/documentation/advancedcommerceapi/changemetadataofbundleitemnotallowederror)
     case changeMetadataOfBundleItemNotAllowed = 4030040
+
+    ///An error that indicates the request modifies an individual item of a bundle.
+    ///
+    ///[ModifyOfBundleItemNotAllowedError](https://developer.apple.com/documentation/advancedcommerceapi/modifyofbundleitemnotallowederror)
+    case modifyOfBundleItemNotAllowed = 4030041
+
+    ///An error that indicates the migration would change how the group subscription’s invitations are hosted.
+    ///
+    ///[MigrationInvitationModeChangeNotAllowedError](https://developer.apple.com/documentation/advancedcommerceapi/migrationinvitationmodechangenotallowederror)
+    case migrationInvitationModeChangeNotAllowed = 4030042
 
     ///Not found.
     ///

@@ -9,7 +9,7 @@ public struct AdvancedCommerceSubscriptionMigrateRenewalItem: Decodable, Encodab
         self.sku = try HelperValidationUtils.validateSku(sku)
         self.description = try HelperValidationUtils.validateDescription(description)
         self.displayName = try HelperValidationUtils.validateDisplayName(displayName)
-        self.partners = try partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }
+        self.partners = partners
     }
 
     ///The SKU that the subscription item renews to at the next renewal period.
@@ -44,6 +44,6 @@ public struct AdvancedCommerceSubscriptionMigrateRenewalItem: Decodable, Encodab
         try container.encode(HelperValidationUtils.validateSku(self.sku), forKey: .sku)
         try container.encode(HelperValidationUtils.validateDescription(self.description), forKey: .description)
         try container.encode(HelperValidationUtils.validateDisplayName(self.displayName), forKey: .displayName)
-        try container.encodeIfPresent(self.partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }, forKey: .partners)
+        try container.encodeIfPresent(self.partners, forKey: .partners)
     }
 }

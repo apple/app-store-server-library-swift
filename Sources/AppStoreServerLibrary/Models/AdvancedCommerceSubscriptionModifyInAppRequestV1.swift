@@ -3,16 +3,16 @@
 ///[SubscriptionModifyInAppRequestV1](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionmodifyinapprequestv1)
 public struct AdvancedCommerceSubscriptionModifyInAppRequestV1: AdvancedCommerceInAppRequest, Decodable, Hashable, Sendable {
 
-    public init(requestInfo: AdvancedCommerceRequestInfo, retainBillingCycle: Bool, transactionId: String, addItems: [AdvancedCommerceSubscriptionModifyAddItem]? = nil, changeItems: [AdvancedCommerceSubscriptionModifyChangeItemV1]? = nil, currency: String? = nil, descriptors: AdvancedCommerceSubscriptionModifyDescriptors? = nil, periodChange: AdvancedCommerceSubscriptionModifyPeriodChange? = nil, removeItems: [AdvancedCommerceSubscriptionModifyRemoveItem]? = nil, storefront: String? = nil, taxCode: String? = nil) throws {
+    public init(requestInfo: AdvancedCommerceRequestInfo, retainBillingCycle: Bool, transactionId: String, addItems: [AdvancedCommerceSubscriptionModifyAddItem]? = nil, changeItems: [AdvancedCommerceSubscriptionModifyChangeItemV1]? = nil, currency: String? = nil, descriptors: AdvancedCommerceSubscriptionModifyDescriptors? = nil, periodChange: AdvancedCommerceSubscriptionModifyPeriodChange? = nil, removeItems: [AdvancedCommerceSubscriptionModifyRemoveItem]? = nil, storefront: String? = nil, taxCode: String? = nil) {
         self.requestInfo = requestInfo
         self.retainBillingCycle = retainBillingCycle
         self.transactionId = transactionId
-        self.addItems = try addItems.map { try HelperValidationUtils.validateItems($0, fieldName: "addItems") }
-        self.changeItems = try changeItems.map { try HelperValidationUtils.validateItems($0, fieldName: "changeItems") }
+        self.addItems = addItems
+        self.changeItems = changeItems
         self.currency = currency
         self.descriptors = descriptors
         self.periodChange = periodChange
-        self.removeItems = try removeItems.map { try HelperValidationUtils.validateItems($0, fieldName: "removeItems") }
+        self.removeItems = removeItems
         self.storefront = storefront
         self.taxCode = taxCode
     }
@@ -118,12 +118,12 @@ public struct AdvancedCommerceSubscriptionModifyInAppRequestV1: AdvancedCommerce
         try container.encode(self.requestInfo, forKey: .requestInfo)
         try container.encode(self.operation, forKey: .operation)
         try container.encode(self.version, forKey: .version)
-        try container.encodeIfPresent(self.addItems.map { try HelperValidationUtils.validateItems($0, fieldName: "addItems") }, forKey: .addItems)
-        try container.encodeIfPresent(self.changeItems.map { try HelperValidationUtils.validateItems($0, fieldName: "changeItems") }, forKey: .changeItems)
+        try container.encodeIfPresent(self.addItems, forKey: .addItems)
+        try container.encodeIfPresent(self.changeItems, forKey: .changeItems)
         try container.encodeIfPresent(self.currency, forKey: .currency)
         try container.encodeIfPresent(self.descriptors, forKey: .descriptors)
         try container.encodeIfPresent(self.periodChange, forKey: .periodChange)
-        try container.encodeIfPresent(self.removeItems.map { try HelperValidationUtils.validateItems($0, fieldName: "removeItems") }, forKey: .removeItems)
+        try container.encodeIfPresent(self.removeItems, forKey: .removeItems)
         try container.encode(self.retainBillingCycle, forKey: .retainBillingCycle)
         try container.encodeIfPresent(self.storefront, forKey: .storefront)
         try container.encodeIfPresent(self.taxCode, forKey: .taxCode)

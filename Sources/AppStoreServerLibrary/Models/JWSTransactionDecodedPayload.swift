@@ -14,12 +14,12 @@ public struct JWSTransactionDecodedPayload: DecodedSignedData, Decodable, Encoda
         case revocationPercentageOutOfRange
     }
 
-    public init(additionalTransactionReason: AdditionalTransactionReason? = nil, appAccountToken: UUID? = nil, appTransactionId: String? = nil, bundleId: String? = nil, billingPlanType: BillingPlanType? = nil, currency: String? = nil, commitmentInfo: TransactionCommitmentInfo? = nil, environment: AppStoreEnvironment? = nil, expiresDate: Date? = nil, inAppOwnershipType: InAppOwnershipType? = nil, isUpgraded: Bool? = nil, multiSeatInfo: TransactionMultiSeatInfo? = nil, offerDiscountType: OfferDiscountType? = nil, offerIdentifier: String? = nil, offerPeriod: String? = nil, offerType: OfferType? = nil, originalPurchaseDate: Date? = nil, originalTransactionId: String? = nil, previousOriginalTransactionId: String? = nil, price: Int64? = nil, productId: String? = nil, purchaseDate: Date? = nil, quantity: Int32? = nil, revocationDate: Date? = nil, revocationPercentage: Int32? = nil, revocationReason: RevocationReason? = nil, revocationType: RevocationType? = nil, signedDate: Date? = nil, storefront: String? = nil, storefrontId: String? = nil, subscriptionGroupIdentifier: String? = nil, transactionId: String? = nil, transactionReason: TransactionReason? = nil, type: ProductType? = nil, webOrderLineItemId: String? = nil, advancedCommerceInfo: AdvancedCommerceTransactionInfo? = nil) throws {
-        try self.init(rawAdditionalTransactionReason: additionalTransactionReason?.rawValue, appAccountToken: appAccountToken, appTransactionId: appTransactionId, bundleId: bundleId, rawBillingPlanType: billingPlanType?.rawValue, currency: currency, commitmentInfo: commitmentInfo, rawEnvironment: environment?.rawValue, expiresDate: expiresDate, rawInAppOwnershipType: inAppOwnershipType?.rawValue, isUpgraded: isUpgraded, multiSeatInfo: multiSeatInfo, rawOfferDiscountType: offerDiscountType?.rawValue, offerIdentifier: offerIdentifier, offerPeriod: offerPeriod, rawOfferType: offerType?.rawValue, originalPurchaseDate: originalPurchaseDate, originalTransactionId: originalTransactionId, previousOriginalTransactionId: previousOriginalTransactionId, price: price, productId: productId, purchaseDate: purchaseDate, quantity: quantity, revocationDate: revocationDate, revocationPercentage: revocationPercentage, rawRevocationReason: revocationReason?.rawValue, rawRevocationType: revocationType?.rawValue, signedDate: signedDate, storefront: storefront, storefrontId: storefrontId, subscriptionGroupIdentifier: subscriptionGroupIdentifier, transactionId: transactionId, rawTransactionReason: transactionReason?.rawValue, rawType: type?.rawValue, webOrderLineItemId: webOrderLineItemId, advancedCommerceInfo: advancedCommerceInfo)
+    public init(additionalTransactionReason: AdditionalTransactionReason? = nil, appAccountToken: UUID? = nil, appTransactionId: String? = nil, bundleId: String? = nil, billingPlanType: BillingPlanType? = nil, bundleOriginalTransactionId: String? = nil, bundleProductId: String? = nil, bundleSubscriptionGroupIdentifier: String? = nil, bundleTransactionId: String? = nil, currency: String? = nil, commitmentInfo: TransactionCommitmentInfo? = nil, environment: AppStoreEnvironment? = nil, expiresDate: Date? = nil, inAppOwnershipType: InAppOwnershipType? = nil, isUpgraded: Bool? = nil, multiSeatInfo: TransactionMultiSeatInfo? = nil, offerDiscountType: OfferDiscountType? = nil, offerIdentifier: String? = nil, offerPeriod: String? = nil, offerType: OfferType? = nil, originalPurchaseDate: Date? = nil, originalTransactionId: String? = nil, previousOriginalTransactionId: String? = nil, price: Int64? = nil, productId: String? = nil, purchaseDate: Date? = nil, quantity: Int32? = nil, revocationDate: Date? = nil, revocationPercentage: Int32? = nil, revocationReason: RevocationReason? = nil, revocationType: RevocationType? = nil, signedDate: Date? = nil, storefront: String? = nil, storefrontId: String? = nil, subscriptionGroupIdentifier: String? = nil, transactionId: String? = nil, transactionReason: TransactionReason? = nil, type: ProductType? = nil, webOrderLineItemId: String? = nil, advancedCommerceInfo: AdvancedCommerceTransactionInfo? = nil) throws {
+        try self.init(rawAdditionalTransactionReason: additionalTransactionReason?.rawValue, appAccountToken: appAccountToken, appTransactionId: appTransactionId, bundleId: bundleId, rawBillingPlanType: billingPlanType?.rawValue, bundleOriginalTransactionId: bundleOriginalTransactionId, bundleProductId: bundleProductId, bundleSubscriptionGroupIdentifier: bundleSubscriptionGroupIdentifier, bundleTransactionId: bundleTransactionId, currency: currency, commitmentInfo: commitmentInfo, rawEnvironment: environment?.rawValue, expiresDate: expiresDate, rawInAppOwnershipType: inAppOwnershipType?.rawValue, isUpgraded: isUpgraded, multiSeatInfo: multiSeatInfo, rawOfferDiscountType: offerDiscountType?.rawValue, offerIdentifier: offerIdentifier, offerPeriod: offerPeriod, rawOfferType: offerType?.rawValue, originalPurchaseDate: originalPurchaseDate, originalTransactionId: originalTransactionId, previousOriginalTransactionId: previousOriginalTransactionId, price: price, productId: productId, purchaseDate: purchaseDate, quantity: quantity, revocationDate: revocationDate, revocationPercentage: revocationPercentage, rawRevocationReason: revocationReason?.rawValue, rawRevocationType: revocationType?.rawValue, signedDate: signedDate, storefront: storefront, storefrontId: storefrontId, subscriptionGroupIdentifier: subscriptionGroupIdentifier, transactionId: transactionId, rawTransactionReason: transactionReason?.rawValue, rawType: type?.rawValue, webOrderLineItemId: webOrderLineItemId, advancedCommerceInfo: advancedCommerceInfo)
     }
 
     @_disfavoredOverload
-    public init(rawAdditionalTransactionReason: String? = nil, appAccountToken: UUID? = nil, appTransactionId: String? = nil, bundleId: String? = nil, rawBillingPlanType: String? = nil, currency: String? = nil, commitmentInfo: TransactionCommitmentInfo? = nil, rawEnvironment: String? = nil, expiresDate: Date? = nil, rawInAppOwnershipType: String? = nil, isUpgraded: Bool? = nil, multiSeatInfo: TransactionMultiSeatInfo? = nil, rawOfferDiscountType: String? = nil, offerIdentifier: String? = nil, offerPeriod: String? = nil, rawOfferType: Int32? = nil, originalPurchaseDate: Date? = nil, originalTransactionId: String? = nil, previousOriginalTransactionId: String? = nil, price: Int64? = nil, productId: String? = nil, purchaseDate: Date? = nil, quantity: Int32? = nil, revocationDate: Date? = nil, revocationPercentage: Int32? = nil, rawRevocationReason: Int32? = nil, rawRevocationType: String? = nil, signedDate: Date? = nil, storefront: String? = nil, storefrontId: String? = nil, subscriptionGroupIdentifier: String? = nil, transactionId: String? = nil, rawTransactionReason: String? = nil, rawType: String? = nil, webOrderLineItemId: String? = nil, advancedCommerceInfo: AdvancedCommerceTransactionInfo? = nil) throws {
+    public init(rawAdditionalTransactionReason: String? = nil, appAccountToken: UUID? = nil, appTransactionId: String? = nil, bundleId: String? = nil, rawBillingPlanType: String? = nil, bundleOriginalTransactionId: String? = nil, bundleProductId: String? = nil, bundleSubscriptionGroupIdentifier: String? = nil, bundleTransactionId: String? = nil, currency: String? = nil, commitmentInfo: TransactionCommitmentInfo? = nil, rawEnvironment: String? = nil, expiresDate: Date? = nil, rawInAppOwnershipType: String? = nil, isUpgraded: Bool? = nil, multiSeatInfo: TransactionMultiSeatInfo? = nil, rawOfferDiscountType: String? = nil, offerIdentifier: String? = nil, offerPeriod: String? = nil, rawOfferType: Int32? = nil, originalPurchaseDate: Date? = nil, originalTransactionId: String? = nil, previousOriginalTransactionId: String? = nil, price: Int64? = nil, productId: String? = nil, purchaseDate: Date? = nil, quantity: Int32? = nil, revocationDate: Date? = nil, revocationPercentage: Int32? = nil, rawRevocationReason: Int32? = nil, rawRevocationType: String? = nil, signedDate: Date? = nil, storefront: String? = nil, storefrontId: String? = nil, subscriptionGroupIdentifier: String? = nil, transactionId: String? = nil, rawTransactionReason: String? = nil, rawType: String? = nil, webOrderLineItemId: String? = nil, advancedCommerceInfo: AdvancedCommerceTransactionInfo? = nil) throws {
         if let revocationPercentage = revocationPercentage {
             guard revocationPercentage >= Self.minimumRevocationPercentage && revocationPercentage <= Self.maximumRevocationPercentage else {
                 throw ValidationError.revocationPercentageOutOfRange
@@ -30,6 +30,10 @@ public struct JWSTransactionDecodedPayload: DecodedSignedData, Decodable, Encoda
         self.appTransactionId = appTransactionId
         self.bundleId = bundleId
         self.rawBillingPlanType = rawBillingPlanType
+        self.bundleOriginalTransactionId = bundleOriginalTransactionId
+        self.bundleProductId = bundleProductId
+        self.bundleSubscriptionGroupIdentifier = bundleSubscriptionGroupIdentifier
+        self.bundleTransactionId = bundleTransactionId
         self.currency = currency
         self.commitmentInfo = commitmentInfo
         self.rawEnvironment = rawEnvironment
@@ -107,6 +111,26 @@ public struct JWSTransactionDecodedPayload: DecodedSignedData, Decodable, Encoda
 
     ///See ``billingPlanType``
     public var rawBillingPlanType: String?
+
+    ///The transaction identifier of the original purchase of the bundle that includes this product.
+    ///
+    ///[bundleOriginalTransactionId](https://developer.apple.com/documentation/appstoreserverapi/bundleoriginaltransactionid)
+    public var bundleOriginalTransactionId: String?
+
+    ///The product identifier of the bundle that includes this product.
+    ///
+    ///[bundleProductId](https://developer.apple.com/documentation/appstoreserverapi/bundleproductid)
+    public var bundleProductId: String?
+
+    ///The subscription group identifier of the bundle that includes this product.
+    ///
+    ///[bundleSubscriptionGroupIdentifier](https://developer.apple.com/documentation/appstoreserverapi/bundlesubscriptiongroupidentifier)
+    public var bundleSubscriptionGroupIdentifier: String?
+
+    ///The unique identifier of the transaction for the bundle that includes this product.
+    ///
+    ///[bundleTransactionId](https://developer.apple.com/documentation/appstoreserverapi/bundletransactionid)
+    public var bundleTransactionId: String?
 
     ///The three-letter ISO 4217 currency code associated with the price parameter.
     ///
@@ -213,9 +237,9 @@ public struct JWSTransactionDecodedPayload: DecodedSignedData, Decodable, Encoda
     ///[originalTransactionId](https://developer.apple.com/documentation/appstoreserverapi/originaltransactionid)
     public var originalTransactionId: String?
 
-    ///The subscription’s original transaction identifier, before you migrated the subscription.
+    ///The previous subscription’s original transaction identifier from before it migrated to the current subscription group.
     ///
-    ///[previousOriginalTransactionId](https://developer.apple.com/documentation/appstoreservernotifications/previousoriginaltransactionid)
+    ///[previousOriginalTransactionId](https://developer.apple.com/documentation/appstoreserverapi/previousoriginaltransactionid)
     public var previousOriginalTransactionId: String?
 
     ///An integer value that represents the price multiplied by 1000 of the in-app purchase or subscription offer you configured in App Store Connect and that the system records at the time of the purchase.
@@ -356,6 +380,10 @@ public struct JWSTransactionDecodedPayload: DecodedSignedData, Decodable, Encoda
         case appTransactionId
         case bundleId
         case billingPlanType
+        case bundleOriginalTransactionId
+        case bundleProductId
+        case bundleSubscriptionGroupIdentifier
+        case bundleTransactionId
         case currency
         case commitmentInfo
         case environment
@@ -396,6 +424,10 @@ public struct JWSTransactionDecodedPayload: DecodedSignedData, Decodable, Encoda
         self.appTransactionId = try container.decodeIfPresent(String.self, forKey: .appTransactionId)
         self.bundleId = try container.decodeIfPresent(String.self, forKey: .bundleId)
         self.rawBillingPlanType = try container.decodeIfPresent(String.self, forKey: .billingPlanType)
+        self.bundleOriginalTransactionId = try container.decodeIfPresent(String.self, forKey: .bundleOriginalTransactionId)
+        self.bundleProductId = try container.decodeIfPresent(String.self, forKey: .bundleProductId)
+        self.bundleSubscriptionGroupIdentifier = try container.decodeIfPresent(String.self, forKey: .bundleSubscriptionGroupIdentifier)
+        self.bundleTransactionId = try container.decodeIfPresent(String.self, forKey: .bundleTransactionId)
         self.currency = try container.decodeIfPresent(String.self, forKey: .currency)
         self.commitmentInfo = try container.decodeIfPresent(TransactionCommitmentInfo.self, forKey: .commitmentInfo)
         self.rawEnvironment = try container.decodeIfPresent(String.self, forKey: .environment)
@@ -446,6 +478,10 @@ public struct JWSTransactionDecodedPayload: DecodedSignedData, Decodable, Encoda
         try container.encodeIfPresent(self.appTransactionId, forKey: .appTransactionId)
         try container.encodeIfPresent(self.bundleId, forKey: .bundleId)
         try container.encodeIfPresent(self.rawBillingPlanType, forKey: .billingPlanType)
+        try container.encodeIfPresent(self.bundleOriginalTransactionId, forKey: .bundleOriginalTransactionId)
+        try container.encodeIfPresent(self.bundleProductId, forKey: .bundleProductId)
+        try container.encodeIfPresent(self.bundleSubscriptionGroupIdentifier, forKey: .bundleSubscriptionGroupIdentifier)
+        try container.encodeIfPresent(self.bundleTransactionId, forKey: .bundleTransactionId)
         try container.encodeIfPresent(self.currency, forKey: .currency)
         try container.encodeIfPresent(self.commitmentInfo, forKey: .commitmentInfo)
         try container.encodeIfPresent(self.rawEnvironment, forKey: .environment)

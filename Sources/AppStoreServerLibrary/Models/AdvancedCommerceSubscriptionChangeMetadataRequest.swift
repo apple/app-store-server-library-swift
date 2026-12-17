@@ -13,7 +13,7 @@ public struct AdvancedCommerceSubscriptionChangeMetadataRequest: Decodable, Enco
         self.requestInfo = requestInfo
         self.rawEffective = rawEffective
         self.displayName = try displayName.map(HelperValidationUtils.validateDisplayName)
-        self.items = try items.map { try HelperValidationUtils.validateItems($0) }
+        self.items = items
         self.storefront = storefront
     }
 
@@ -74,7 +74,7 @@ public struct AdvancedCommerceSubscriptionChangeMetadataRequest: Decodable, Enco
         try container.encode(self.requestInfo, forKey: .requestInfo)
         try container.encodeIfPresent(self.displayName.map(HelperValidationUtils.validateDisplayName), forKey: .displayName)
         try container.encode(self.rawEffective, forKey: .effective)
-        try container.encodeIfPresent(self.items.map { try HelperValidationUtils.validateItems($0) }, forKey: .items)
+        try container.encodeIfPresent(self.items, forKey: .items)
         try container.encodeIfPresent(self.storefront, forKey: .storefront)
     }
 }

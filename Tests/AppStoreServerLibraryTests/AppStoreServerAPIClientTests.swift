@@ -1560,7 +1560,7 @@ final class AppStoreServerAPIClientTests: XCTestCase {
             XCTAssertEqual("C003-00-1", decodedJson["taxCode"] as! String)
         }
 
-        let subscriptionChangeMetadataRequest = try AdvancedCommerceSubscriptionChangeMetadataRequestV1(
+        let subscriptionChangeMetadataRequest = AdvancedCommerceSubscriptionChangeMetadataRequestV1(
             requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID(uuidString: "932c6903-0ab8-4469-9f21-015f6fab013c")!),
             descriptors: try AdvancedCommerceSubscriptionChangeMetadataDescriptors(effective: AdvancedCommerceEffective.nextBillCycle, description: "Remove ads and unlock advanced features.", displayName: "Ad-free package"),
             items: [try AdvancedCommerceSubscriptionChangeMetadataItemV1(currentSku: "AD_FREE_1M", effective: AdvancedCommerceEffective.nextBillCycle, sku: "AD_FREE_1M_V2")],

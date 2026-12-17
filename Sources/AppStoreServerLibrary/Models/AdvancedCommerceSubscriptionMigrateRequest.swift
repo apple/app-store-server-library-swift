@@ -12,7 +12,7 @@ public struct AdvancedCommerceSubscriptionMigrateRequest: Decodable, Encodable, 
         self.taxCode = taxCode
         self.description = try description.map(HelperValidationUtils.validateDescription)
         self.displayName = try displayName.map(HelperValidationUtils.validateDisplayName)
-        self.renewalItems = try renewalItems.map { try HelperValidationUtils.validateItems($0, fieldName: "renewalItems") }
+        self.renewalItems = renewalItems
         self.storefront = storefront
     }
 
@@ -73,7 +73,7 @@ public struct AdvancedCommerceSubscriptionMigrateRequest: Decodable, Encodable, 
         try container.encodeIfPresent(self.description.map(HelperValidationUtils.validateDescription), forKey: .description)
         try container.encodeIfPresent(self.displayName.map(HelperValidationUtils.validateDisplayName), forKey: .displayName)
         try container.encode(HelperValidationUtils.validateItems(self.items), forKey: .items)
-        try container.encodeIfPresent(self.renewalItems.map { try HelperValidationUtils.validateItems($0, fieldName: "renewalItems") }, forKey: .renewalItems)
+        try container.encodeIfPresent(self.renewalItems, forKey: .renewalItems)
         try container.encodeIfPresent(self.storefront, forKey: .storefront)
         try container.encode(self.targetProductId, forKey: .targetProductId)
         try container.encode(self.taxCode, forKey: .taxCode)

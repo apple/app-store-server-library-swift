@@ -33,21 +33,4 @@ public struct AdvancedCommerceSubscriptionChangeMetadataRequestV1: Decodable, En
     ///
     ///[taxCode](https://developer.apple.com/documentation/advancedcommerceapi/taxcode)
     public var taxCode: String?
-
-    public enum CodingKeys: CodingKey {
-        case requestInfo
-        case descriptors
-        case items
-        case storefront
-        case taxCode
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(self.requestInfo, forKey: .requestInfo)
-        try container.encodeIfPresent(self.descriptors, forKey: .descriptors)
-        try container.encodeIfPresent(self.items.map { try HelperValidationUtils.validateItems($0) }, forKey: .items)
-        try container.encodeIfPresent(self.storefront, forKey: .storefront)
-        try container.encodeIfPresent(self.taxCode, forKey: .taxCode)
-    }
 }

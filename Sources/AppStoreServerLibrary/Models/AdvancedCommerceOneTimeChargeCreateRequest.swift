@@ -37,7 +37,7 @@ public struct AdvancedCommerceOneTimeChargeCreateRequest: AdvancedCommerceInAppR
     ///[currency](https://developer.apple.com/documentation/advancedcommerceapi/currency)
     public var currency: String
 
-    ///The details of a one-time charge product, including its display name, price, SKU, and metadata.
+    ///The details of the products for purchase.
     ///
     ///[OneTimeChargeItem](https://developer.apple.com/documentation/advancedcommerceapi/onetimechargeitem)
     public var items: [AdvancedCommerceOneTimeChargeItem]
@@ -47,7 +47,7 @@ public struct AdvancedCommerceOneTimeChargeCreateRequest: AdvancedCommerceInAppR
     ///[storefront](https://developer.apple.com/documentation/advancedcommerceapi/storefront)
     public var storefront: String?
 
-    ///The tax code for this product.
+    ///The tax code for the products.
     ///
     ///[taxCode](https://developer.apple.com/documentation/advancedcommerceapi/taxcode)
     public var taxCode: String?

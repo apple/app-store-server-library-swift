@@ -11,7 +11,7 @@ public struct AdvancedCommerceSubscriptionModifyAddItem: Decodable, Encodable, H
         self.displayName = try HelperValidationUtils.validateDisplayName(displayName)
         self.price = price
         self.offer = offer
-        self.partners = try partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }
+        self.partners = partners
         self.proratedPrice = proratedPrice
     }
 
@@ -64,7 +64,7 @@ public struct AdvancedCommerceSubscriptionModifyAddItem: Decodable, Encodable, H
         try container.encode(HelperValidationUtils.validateDescription(self.description), forKey: .description)
         try container.encode(HelperValidationUtils.validateDisplayName(self.displayName), forKey: .displayName)
         try container.encodeIfPresent(self.offer, forKey: .offer)
-        try container.encodeIfPresent(self.partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }, forKey: .partners)
+        try container.encodeIfPresent(self.partners, forKey: .partners)
         try container.encode(self.price, forKey: .price)
         try container.encodeIfPresent(self.proratedPrice, forKey: .proratedPrice)
     }

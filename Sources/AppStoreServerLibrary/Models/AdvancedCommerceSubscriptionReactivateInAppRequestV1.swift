@@ -3,10 +3,10 @@
 ///[SubscriptionReactivateInAppRequestV1](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionreactivateinapprequestv1)
 public struct AdvancedCommerceSubscriptionReactivateInAppRequestV1: AdvancedCommerceInAppRequest, Decodable, Hashable, Sendable {
 
-    public init(requestInfo: AdvancedCommerceRequestInfo, transactionId: String, items: [AdvancedCommerceSubscriptionReactivateItem]? = nil, storefront: String? = nil) throws {
+    public init(requestInfo: AdvancedCommerceRequestInfo, transactionId: String, items: [AdvancedCommerceSubscriptionReactivateItem]? = nil, storefront: String? = nil) {
         self.requestInfo = requestInfo
         self.transactionId = transactionId
-        self.items = try items.map { try HelperValidationUtils.validateItems($0) }
+        self.items = items
         self.storefront = storefront
     }
 
@@ -64,7 +64,7 @@ public struct AdvancedCommerceSubscriptionReactivateInAppRequestV1: AdvancedComm
         try container.encode(self.requestInfo, forKey: .requestInfo)
         try container.encode(self.operation, forKey: .operation)
         try container.encode(self.version, forKey: .version)
-        try container.encodeIfPresent(self.items.map { try HelperValidationUtils.validateItems($0) }, forKey: .items)
+        try container.encodeIfPresent(self.items, forKey: .items)
         try container.encodeIfPresent(self.storefront, forKey: .storefront)
         try container.encode(self.transactionId, forKey: .transactionId)
     }
