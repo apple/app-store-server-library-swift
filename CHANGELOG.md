@@ -1,5 +1,26 @@
 # Changelog
 
+## Version 7.0.0
+- Fix compile errors in the README usage examples [https://github.com/apple/app-store-server-library-swift/pull/130] from @ZayanKhan-12
+- Add the Retry-After header value to API errors [https://github.com/apple/app-store-server-library-swift/pull/136]
+- Incorporate changes for App Store Server Notifications v2.17 [https://github.com/apple/app-store-server-library-swift/pull/135]
+- Add Advanced Commerce API client calls [https://github.com/apple/app-store-server-library-swift/pull/138]
+- Incorporate changes for App Store Server API v1.22, and align the models with the documentation [https://github.com/apple/app-store-server-library-swift/pull/140]
+  - Fields the documentation marks as required are now non-optional, and decoding fails when one is missing, which is a breaking change
+  - Initializers take required fields, then optional fields, each in the order of the documentation, which changes the argument order of several initializers and is a breaking change
+  - APIError has one case per error code, and the old case names are removed, which is a breaking change
+  - ReceiptUtility.extractTransactionId now throws ReceiptUtility.ReceiptError for a malformed receipt instead of returning nil, which is a breaking change
+  - Date fields always encode and decode as milliseconds; ExternalPurchaseToken.tokenCreationDate and PromotionalOfferSignatureV1.timestamp are now Date, AdvancedCommerceRequestRefundItem.refundAmount is now Int64, and PerformanceTestResponse.requestId and the getPerformanceTestResults parameter are now UUID, which is a breaking change
+  - The deprecated DeliveryStatusV1.didNotDeliverDueToIngameCurrencyChange and SendAttemptResult.unsuportedCharset aliases are removed, which is a breaking change
+  - Documented limits are checked when a request is built and when a response is decoded
+  - Path parameters are percent-encoded, and a path with an empty, "." or ".." segment fails without sending a request
+- Incorporate changes for App Store Server API v1.23 through v1.25, Advanced Commerce API v1.3 and Retention Messaging API v1.6 [https://github.com/apple/app-store-server-library-swift/pull/142] from @riyazpanjwani
+  - The Advanced Commerce API models use the V2 shapes under their existing names, the V1 shapes are new ...V1 types, and the V1 client calls are new ...V1 methods, which is a breaking change
+- Widen the accepted versions of the swift-crypto dependency [https://github.com/apple/app-store-server-library-swift/pull/141] from @simonjbeaumont
+- Incorporate changes for App Store Server API v1.26, Retention Messaging API v1.7 and new Advanced Commerce API error codes [https://github.com/apple/app-store-server-library-swift/pull/145]
+  - Optional lists may be empty
+  - Enum cases follow the order of the documentation in ImageSize, NotificationTypeV2, RevocationReason, SendAttemptResult and Subtype
+
 ## Version 6.0.0
 - Incorporate changes for Advanced Commerce API, Retention Messaging API 1.5 and App Store Server API v1.21 [https://github.com/apple/app-store-server-library-swift/pull/121] [https://github.com/apple/app-store-server-library-swift/pull/122] from @riyazpanjwani
 - Incorporate changes for App Store Server API v1.20 [https://github.com/apple/app-store-server-library-swift/pull/124] from @riyazpanjwani
