@@ -199,14 +199,15 @@ final class AdvancedCommerceModelsTests: XCTestCase {
 
         assertValidationError(try HelperValidationUtils.validateItems([String]()), "items list cannot be empty")
         assertValidationError(try HelperValidationUtils.validateSku(tooLongSku), "SKU length cannot exceed 128 characters")
-        assertValidationError(try AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: requestInfo, retainBillingCycle: true, transactionId: "transactionId", addItems: []), "addItems list cannot be empty")
-        assertValidationError(try AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: requestInfo, retainBillingCycle: true, transactionId: "transactionId", changeItems: []), "changeItems list cannot be empty")
-        assertValidationError(try AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: requestInfo, retainBillingCycle: true, transactionId: "transactionId", removeItems: []), "removeItems list cannot be empty")
+        // an optional list may be empty (only a required list must be non-empty)
+        _ = AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: requestInfo, retainBillingCycle: true, transactionId: "transactionId", addItems: [])
+        _ = AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: requestInfo, retainBillingCycle: true, transactionId: "transactionId", changeItems: [])
+        _ = AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: requestInfo, retainBillingCycle: true, transactionId: "transactionId", removeItems: [])
 
         let migrateDescriptors = try AdvancedCommerceSubscriptionMigrateDescriptors(description: "description", displayName: "displayName")
         let migrateItem = try AdvancedCommerceSubscriptionMigrateItemV1(sku: "sku", description: "description", displayName: "displayName")
         assertValidationError(try AdvancedCommerceSubscriptionMigrateRequestV1(requestInfo: requestInfo, descriptors: migrateDescriptors, items: [], targetProductId: "targetProductId", taxCode: "taxCode"), "items list cannot be empty")
-        assertValidationError(try AdvancedCommerceSubscriptionMigrateRequestV1(requestInfo: requestInfo, descriptors: migrateDescriptors, items: [migrateItem], targetProductId: "targetProductId", taxCode: "taxCode", renewalItems: []), "renewalItems list cannot be empty")
+        XCTAssertNoThrow(try AdvancedCommerceSubscriptionMigrateRequestV1(requestInfo: requestInfo, descriptors: migrateDescriptors, items: [migrateItem], targetProductId: "targetProductId", taxCode: "taxCode", renewalItems: []))
 
         assertValidationError(try AdvancedCommerceSubscriptionModifyChangeItemV1(sku: "sku", description: "description", displayName: "displayName", currentSku: tooLongSku, effective: .immediately, reason: .upgrade, price: 1000), "currentSKU length cannot exceed 128 characters")
         assertValidationError(try AdvancedCommerceSubscriptionModifyChangeItemV1(sku: tooLongSku, description: "description", displayName: "displayName", currentSku: "currentSku", effective: .immediately, reason: .upgrade, price: 1000), "SKU length cannot exceed 128 characters")
@@ -252,20 +253,20 @@ final class AdvancedCommerceModelsTests: XCTestCase {
         let changeItem = try AdvancedCommerceSubscriptionModifyChangeItemV1(sku: "sku2", description: "description", displayName: "displayName", currentSku: "currentSku", effective: .immediately, reason: .applyOffer, offer: offer, price: 3000)
         let removeItem = try AdvancedCommerceSubscriptionModifyRemoveItem(sku: "sku3")
         let descriptors = try AdvancedCommerceSubscriptionModifyDescriptors(effective: .nextBillCycle, description: "description", displayName: "displayName")
-        let validRequest = try AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), retainBillingCycle: true, transactionId: "transactionId", addItems: [addItem], changeItems: [changeItem], descriptors: descriptors, removeItems: [removeItem])
+        let validRequest = AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), retainBillingCycle: true, transactionId: "transactionId", addItems: [addItem], changeItems: [changeItem], descriptors: descriptors, removeItems: [removeItem])
         XCTAssertNoThrow(try getJsonEncoder().encode(validRequest))
 
         var request = validRequest
         request.addItems = []
-        assertValidationError(try getJsonEncoder().encode(request), "addItems list cannot be empty")
+        XCTAssertNoThrow(try getJsonEncoder().encode(request))
 
         request = validRequest
         request.changeItems = []
-        assertValidationError(try getJsonEncoder().encode(request), "changeItems list cannot be empty")
+        XCTAssertNoThrow(try getJsonEncoder().encode(request))
 
         request = validRequest
         request.removeItems = []
-        assertValidationError(try getJsonEncoder().encode(request), "removeItems list cannot be empty")
+        XCTAssertNoThrow(try getJsonEncoder().encode(request))
 
         request = validRequest
         request.addItems![0].displayName = String(repeating: "A", count: 31)
@@ -309,7 +310,7 @@ final class AdvancedCommerceModelsTests: XCTestCase {
 
         request = validRequest
         request.renewalItems = []
-        assertValidationError(try getJsonEncoder().encode(request), "renewalItems list cannot be empty")
+        XCTAssertNoThrow(try getJsonEncoder().encode(request))
 
         request = validRequest
         request.items[0].sku = String(repeating: "A", count: 129)
@@ -365,7 +366,7 @@ final class AdvancedCommerceModelsTests: XCTestCase {
 
         let changeMetadataItem = try AdvancedCommerceSubscriptionChangeMetadataItemV1(currentSku: "currentSku", effective: .immediately, sku: "sku", description: "description", displayName: "displayName")
         let changeMetadataDescriptors = try AdvancedCommerceSubscriptionChangeMetadataDescriptors(effective: .immediately, description: "description", displayName: "displayName")
-        let validChangeMetadataRequest = try AdvancedCommerceSubscriptionChangeMetadataRequestV1(requestInfo: requestInfo, descriptors: changeMetadataDescriptors, items: [changeMetadataItem])
+        let validChangeMetadataRequest = AdvancedCommerceSubscriptionChangeMetadataRequestV1(requestInfo: requestInfo, descriptors: changeMetadataDescriptors, items: [changeMetadataItem])
         XCTAssertNoThrow(try getJsonEncoder().encode(validChangeMetadataRequest))
         var changeMetadataRequest = validChangeMetadataRequest
         changeMetadataRequest.items![0].sku = String(repeating: "A", count: 129)
@@ -381,11 +382,12 @@ final class AdvancedCommerceModelsTests: XCTestCase {
         assertValidationError(try getJsonEncoder().encode(changeMetadataRequest), "displayName length cannot exceed 30 characters")
     }
 
-    public func testSubscriptionChangeMetadataRequestRequiresAtLeastOneItemWhenItemsAreIncluded() throws {
+    public func testSubscriptionChangeMetadataRequestAcceptsAnEmptyOrOmittedItemsList() throws {
         let requestInfo = AdvancedCommerceRequestInfo(requestReferenceId: UUID())
 
         let emptyItemsRequest = AdvancedCommerceSubscriptionChangeMetadataRequestV1(requestInfo: requestInfo, items: [])
-        assertValidationError(try getJsonEncoder().encode(emptyItemsRequest), "items list cannot be empty")
+        let emptyNode = try JSONSerialization.jsonObject(with: getJsonEncoder().encode(emptyItemsRequest)) as! [String: Any]
+        XCTAssertEqual(0, (emptyNode["items"] as? [Any])?.count)
 
         let noItemsRequest = AdvancedCommerceSubscriptionChangeMetadataRequestV1(requestInfo: requestInfo, storefront: "USA")
         let node = try JSONSerialization.jsonObject(with: getJsonEncoder().encode(noItemsRequest)) as! [String: Any]
@@ -397,17 +399,18 @@ final class AdvancedCommerceModelsTests: XCTestCase {
         let requestInfo = AdvancedCommerceRequestInfo(requestReferenceId: UUID())
         let item = try AdvancedCommerceSubscriptionReactivateItem(sku: "sku")
 
-        assertValidationError(try AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId", items: []), "items list cannot be empty")
-        var emptyItemsRequest = try AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId", items: [item])
+        // an optional list may be empty (only a required list must be non-empty)
+        _ = AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId", items: [])
+        var emptyItemsRequest = AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId", items: [item])
         emptyItemsRequest.items = []
-        assertValidationError(try getJsonEncoder().encode(emptyItemsRequest), "items list cannot be empty")
+        XCTAssertNoThrow(try getJsonEncoder().encode(emptyItemsRequest))
 
-        let noItemsRequest = try AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId")
+        let noItemsRequest = AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId")
         XCTAssertNil(noItemsRequest.items)
         let noItemsNode = try JSONSerialization.jsonObject(with: getJsonEncoder().encode(noItemsRequest)) as! [String: Any]
         XCTAssertNil(noItemsNode["items"])
 
-        let validRequest = try AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId", items: [item])
+        let validRequest = AdvancedCommerceSubscriptionReactivateInAppRequestV1(requestInfo: requestInfo, transactionId: "transactionId", items: [item])
         XCTAssertEqual([item], validRequest.items)
         let validNode = try JSONSerialization.jsonObject(with: getJsonEncoder().encode(validRequest)) as! [String: Any]
         XCTAssertEqual("sku", ((validNode["items"] as! [[String: Any]])[0])["SKU"] as? String)
@@ -661,7 +664,9 @@ final class AdvancedCommerceModelsTests: XCTestCase {
         let requestInfo = AdvancedCommerceRequestInfo(requestReferenceId: UUID())
         let tier = try AdvancedCommerceSeatPriceTier(price: 1000, maximumSeatQuantity: 5)
         XCTAssertThrowsError(try AdvancedCommerceSeatPriceTier(price: 1000, maximumSeatQuantity: 0))
-        assertValidationError(try AdvancedCommerceSubscriptionPriceChangeItem(sku: "sku", price: 1000, seatPriceTiers: []), "seatPriceTiers list cannot be empty")
+        XCTAssertThrowsError(try AdvancedCommerceSubscriptionPriceChangeItem(sku: "sku", price: 1000, seatPriceTiers: [])) { error in
+            XCTAssertEqual(AdvancedCommerceSubscriptionPriceChangeItem.ValidationError.tooFewSeatPriceTiers, error as? AdvancedCommerceSubscriptionPriceChangeItem.ValidationError)
+        }
         XCTAssertThrowsError(try AdvancedCommerceSubscriptionPriceChangeItem(sku: "sku", price: 1000, seatPriceTiers: Array(repeating: tier, count: 6))) { error in
             XCTAssertEqual(AdvancedCommerceSubscriptionPriceChangeItem.ValidationError.tooManySeatPriceTiers, error as? AdvancedCommerceSubscriptionPriceChangeItem.ValidationError)
         }
@@ -671,13 +676,9 @@ final class AdvancedCommerceModelsTests: XCTestCase {
         XCTAssertThrowsError(try getJsonEncoder().encode(priceChangeItem))
 
         let bundleItem = try AdvancedCommerceMigrateBundleItem(sku: "sku", description: "description", displayName: "displayName", price: 1000)
-        XCTAssertThrowsError(try AdvancedCommerceSubscriptionMigrateItem(sku: "sku", description: "description", displayName: "displayName", bundleItems: [bundleItem])) { error in
-            XCTAssertEqual(AdvancedCommerceSubscriptionMigrateItem.ValidationError.tooFewBundleItems, error as? AdvancedCommerceSubscriptionMigrateItem.ValidationError)
-        }
-        XCTAssertThrowsError(try AdvancedCommerceSubscriptionMigrateItem(sku: "sku", description: "description", displayName: "displayName", bundleItems: Array(repeating: bundleItem, count: 16))) { error in
-            XCTAssertEqual(AdvancedCommerceSubscriptionMigrateItem.ValidationError.tooManyBundleItems, error as? AdvancedCommerceSubscriptionMigrateItem.ValidationError)
-        }
-        XCTAssertNoThrow(try AdvancedCommerceSubscriptionMigrateItem(sku: "sku", description: "description", displayName: "displayName", bundleItems: [bundleItem, bundleItem]))
+        // the published pages give bundleItems no item count: any number of items
+        XCTAssertNoThrow(try AdvancedCommerceSubscriptionMigrateItem(sku: "sku", description: "description", displayName: "displayName", bundleItems: [bundleItem]))
+        XCTAssertNoThrow(try AdvancedCommerceSubscriptionMigrateItem(sku: "sku", description: "description", displayName: "displayName", bundleItems: Array(repeating: bundleItem, count: 16)))
 
         XCTAssertThrowsError(try AdvancedCommerceSubscriptionRevokeRequest(requestInfo: requestInfo, refundReason: .legal, refundRiskingPreference: true, refundType: .full, revokeSeatQuantity: 0)) { error in
             XCTAssertEqual(AdvancedCommerceSubscriptionRevokeRequest.ValidationError.revokeSeatQuantityOutOfRange, error as? AdvancedCommerceSubscriptionRevokeRequest.ValidationError)
@@ -731,7 +732,7 @@ final class AdvancedCommerceModelsTests: XCTestCase {
         var offerV1 = try AdvancedCommerceOfferV1(period: .p1M, periodCount: 12, price: 1000, reason: .acquisition)
         offerV1.periodCount = 13
         let addItem = try AdvancedCommerceSubscriptionModifyAddItem(sku: "sku", description: "description", displayName: "displayName", price: 2000, offer: offerV1)
-        let modifyRequest = try AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), retainBillingCycle: true, transactionId: "transactionId", addItems: [addItem])
+        let modifyRequest = AdvancedCommerceSubscriptionModifyInAppRequestV1(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), retainBillingCycle: true, transactionId: "transactionId", addItems: [addItem])
         assertValidationError(try getJsonEncoder().encode(modifyRequest), "periodCount must be between 1 and 12")
         let item = try AdvancedCommerceSubscriptionCreateItemV1(sku: "sku", description: "description", displayName: "displayName", price: 2000)
         let createRequest = try AdvancedCommerceSubscriptionCreateRequestV1(requestInfo: AdvancedCommerceRequestInfo(requestReferenceId: UUID()), currency: "USD", descriptors: tooLong, items: [item], period: .p1M, taxCode: "taxCode")

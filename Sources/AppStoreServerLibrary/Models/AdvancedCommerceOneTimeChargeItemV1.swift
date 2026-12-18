@@ -8,7 +8,7 @@ public struct AdvancedCommerceOneTimeChargeItemV1: Decodable, Encodable, Hashabl
         self.description = try HelperValidationUtils.validateDescription(description)
         self.displayName = try HelperValidationUtils.validateDisplayName(displayName)
         self.price = price
-        self.partners = try partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }
+        self.partners = partners
     }
 
     ///The product identifier of an Apple In-App Purchase product you manage in your own system.
@@ -49,7 +49,7 @@ public struct AdvancedCommerceOneTimeChargeItemV1: Decodable, Encodable, Hashabl
         try container.encode(HelperValidationUtils.validateSku(self.sku), forKey: .sku)
         try container.encode(HelperValidationUtils.validateDescription(self.description), forKey: .description)
         try container.encode(HelperValidationUtils.validateDisplayName(self.displayName), forKey: .displayName)
-        try container.encodeIfPresent(self.partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }, forKey: .partners)
+        try container.encodeIfPresent(self.partners, forKey: .partners)
         try container.encode(self.price, forKey: .price)
     }
 }

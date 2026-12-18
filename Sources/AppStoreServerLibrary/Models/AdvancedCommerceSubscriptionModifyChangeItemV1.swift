@@ -15,7 +15,7 @@ public struct AdvancedCommerceSubscriptionModifyChangeItemV1: Decodable, Encodab
         self.rawEffective = rawEffective
         self.rawReason = rawReason
         self.offer = offer
-        self.partners = try partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }
+        self.partners = partners
         self.price = price
         self.proratedPrice = proratedPrice
     }
@@ -121,7 +121,7 @@ public struct AdvancedCommerceSubscriptionModifyChangeItemV1: Decodable, Encodab
         try container.encode(HelperValidationUtils.validateSku(self.currentSku, fieldName: "currentSKU"), forKey: .currentSku)
         try container.encode(self.rawEffective, forKey: .effective)
         try container.encodeIfPresent(self.offer, forKey: .offer)
-        try container.encodeIfPresent(self.partners.map { try HelperValidationUtils.validateItems($0, fieldName: "partners") }, forKey: .partners)
+        try container.encodeIfPresent(self.partners, forKey: .partners)
         try container.encodeIfPresent(self.price, forKey: .price)
         try container.encodeIfPresent(self.proratedPrice, forKey: .proratedPrice)
         try container.encode(self.rawReason, forKey: .reason)

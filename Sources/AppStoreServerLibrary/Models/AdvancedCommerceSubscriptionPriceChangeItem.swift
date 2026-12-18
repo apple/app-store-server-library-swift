@@ -5,13 +5,20 @@
 ///[SubscriptionPriceChangeItem](https://developer.apple.com/documentation/advancedcommerceapi/subscriptionpricechangeitem)
 public struct AdvancedCommerceSubscriptionPriceChangeItem: Decodable, Encodable, Hashable, Sendable {
 
+    private static let minimumSeatPriceTiersCount = 1
     private static let maximumSeatPriceTiersCount = 5
 
     public enum ValidationError: Error {
+        case tooFewSeatPriceTiers
         case tooManySeatPriceTiers
     }
 
     public init(sku: String, price: Int64? = nil, seatPriceTiers: [AdvancedCommerceSeatPriceTier]? = nil) throws {
+        if let seatPriceTiers = seatPriceTiers {
+            guard seatPriceTiers.count >= Self.minimumSeatPriceTiersCount else {
+                throw ValidationError.tooFewSeatPriceTiers
+            }
+        }
         if let seatPriceTiers = seatPriceTiers {
             guard seatPriceTiers.count <= Self.maximumSeatPriceTiersCount else {
                 throw ValidationError.tooManySeatPriceTiers
@@ -19,7 +26,7 @@ public struct AdvancedCommerceSubscriptionPriceChangeItem: Decodable, Encodable,
         }
         self.sku = try HelperValidationUtils.validateSku(sku)
         self.price = price
-        self.seatPriceTiers = try seatPriceTiers.map { try HelperValidationUtils.validateItems($0, fieldName: "seatPriceTiers") }
+        self.seatPriceTiers = seatPriceTiers
     }
 
     ///The product identifier of an Apple In-App Purchase product you manage in your own system.
@@ -45,6 +52,11 @@ public struct AdvancedCommerceSubscriptionPriceChangeItem: Decodable, Encodable,
 
     public func encode(to encoder: any Encoder) throws {
         if let seatPriceTiers = seatPriceTiers {
+            guard seatPriceTiers.count >= Self.minimumSeatPriceTiersCount else {
+                throw ValidationError.tooFewSeatPriceTiers
+            }
+        }
+        if let seatPriceTiers = seatPriceTiers {
             guard seatPriceTiers.count <= Self.maximumSeatPriceTiersCount else {
                 throw ValidationError.tooManySeatPriceTiers
             }
@@ -52,6 +64,6 @@ public struct AdvancedCommerceSubscriptionPriceChangeItem: Decodable, Encodable,
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(HelperValidationUtils.validateSku(self.sku), forKey: .sku)
         try container.encodeIfPresent(self.price, forKey: .price)
-        try container.encodeIfPresent(self.seatPriceTiers.map { try HelperValidationUtils.validateItems($0, fieldName: "seatPriceTiers") }, forKey: .seatPriceTiers)
+        try container.encodeIfPresent(self.seatPriceTiers, forKey: .seatPriceTiers)
     }
 }

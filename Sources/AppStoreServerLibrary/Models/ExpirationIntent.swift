@@ -18,4 +18,7 @@ public enum ExpirationIntent: Int32, Decodable, Encodable, Hashable, Sendable {
 
     ///The subscription expired for some other reason.
     case other = 5
+
+    ///The customer left the subscription bundle that includes this product, and the subscription renews as a standalone subscription.
+    case leftSubscriptionBundle = 6
 }

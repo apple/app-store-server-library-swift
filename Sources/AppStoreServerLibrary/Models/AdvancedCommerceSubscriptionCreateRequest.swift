@@ -53,7 +53,7 @@ public struct AdvancedCommerceSubscriptionCreateRequest: AdvancedCommerceInAppRe
     ///[SubscriptionCreateItem](https://developer.apple.com/documentation/advancedcommerceapi/subscriptioncreateitem)
     public var items: [AdvancedCommerceSubscriptionCreateItem]
 
-    ///The duration of a single cycle of an auto-renewable subscription.
+    ///The renewal period of the subscription.
     ///
     ///[period](https://developer.apple.com/documentation/advancedcommerceapi/period)
     public var period: AdvancedCommercePeriod? {
@@ -76,7 +76,7 @@ public struct AdvancedCommerceSubscriptionCreateRequest: AdvancedCommerceInAppRe
     ///[storefront](https://developer.apple.com/documentation/advancedcommerceapi/storefront)
     public var storefront: String?
 
-    ///A tax code that applies to a SKU.
+    ///The tax code for the subscription.
     ///
     ///[taxCode](https://developer.apple.com/documentation/advancedcommerceapi/taxcode)
     public var taxCode: String?
