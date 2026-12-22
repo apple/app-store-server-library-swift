@@ -1,6 +1,7 @@
 // Copyright (c) 2023 Apple Inc. Licensed under MIT License.
 
-import XCTest
+import Foundation
+import Testing
 @testable import AppStoreServerLibrary
 
 import X509
@@ -9,7 +10,7 @@ import Crypto
 import AsyncHTTPClient
 import NIOHTTP1
 
-final class SignedDataVerifierTests: XCTestCase {
+struct SignedDataVerifierTests {
 
     private var ROOT_CA_BASE64_ENCODED = "MIIBgjCCASmgAwIBAgIJALUc5ALiH5pbMAoGCCqGSM49BAMDMDYxCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMRIwEAYDVQQHDAlDdXBlcnRpbm8wHhcNMjMwMTA1MjEzMDIyWhcNMzMwMTAyMjEzMDIyWjA2MQswCQYDVQQGEwJVUzETMBEGA1UECAwKQ2FsaWZvcm5pYTESMBAGA1UEBwwJQ3VwZXJ0aW5vMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEc+/Bl+gospo6tf9Z7io5tdKdrlN1YdVnqEhEDXDShzdAJPQijamXIMHf8xWWTa1zgoYTxOKpbuJtDplz1XriTaMgMB4wDAYDVR0TBAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwCgYIKoZIzj0EAwMDRwAwRAIgemWQXnMAdTad2JDJWng9U4uBBL5mA7WI05H7oH7c6iQCIHiRqMjNfzUAyiu9h6rOU/K+iTR0I/3Y/NSWsXHX+acc"
     private var INTERMEDIATE_CA_BASE64_ENCODED = "MIIBnzCCAUWgAwIBAgIBCzAKBggqhkjOPQQDAzA2MQswCQYDVQQGEwJVUzETMBEGA1UECAwKQ2FsaWZvcm5pYTESMBAGA1UEBwwJQ3VwZXJ0aW5vMB4XDTIzMDEwNTIxMzEwNVoXDTMzMDEwMTIxMzEwNVowRTELMAkGA1UEBhMCVVMxCzAJBgNVBAgMAkNBMRIwEAYDVQQHDAlDdXBlcnRpbm8xFTATBgNVBAoMDEludGVybWVkaWF0ZTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABBUN5V9rKjfRiMAIojEA0Av5Mp0oF+O0cL4gzrTF178inUHugj7Et46NrkQ7hKgMVnjogq45Q1rMs+cMHVNILWqjNTAzMA8GA1UdEwQIMAYBAf8CAQAwDgYDVR0PAQH/BAQDAgEGMBAGCiqGSIb3Y2QGAgEEAgUAMAoGCCqGSM49BAMDA0gAMEUCIQCmsIKYs41ullssHX4rVveUT0Z7Is5/hLK1lFPTtun3hAIgc2+2RG5+gNcFVcs+XJeEl4GZ+ojl3ROOmll+ye7dynQ="
@@ -28,42 +29,42 @@ final class SignedDataVerifierTests: XCTestCase {
     private var EFFECTIVE_DATE: Date = Date(timeIntervalSince1970: TimeInterval(1761962975)) // October 2025
     private let CLOCK_DATE: Int64 = 41231
 
-    func testValidChainWithoutOCSP() async throws {
+    @Test func validChainWithoutOCSP() async throws {
         let verifier: ChainVerifier = getChainVerifier(base64EncodedRootCertificate: ROOT_CA_BASE64_ENCODED)
         let leaf = try! Certificate(derEncoded: Array(Data(base64Encoded: LEAF_CERT_BASE64_ENCODED)!))
         let intermediate = try! Certificate(derEncoded: Array(Data(base64Encoded: INTERMEDIATE_CA_BASE64_ENCODED)!))
         let root = try! Certificate(derEncoded: Array(Data(base64Encoded: ROOT_CA_BASE64_ENCODED)!))
         let result: X509.VerificationResult = await verifier.verifyChain(leaf: leaf, intermediate: intermediate, online: false, validationTime: EFFECTIVE_DATE)
-        XCTAssertEqual(result, .validCertificate([leaf, intermediate, root]))
+        #expect(result == .validCertificate([leaf, intermediate, root]))
     }
     
-    func testValidChainInvalidIntermediateOIDWithoutOCSP() async throws {
+    @Test func validChainInvalidIntermediateOIDWithoutOCSP() async throws {
         let verifier: ChainVerifier = getChainVerifier(base64EncodedRootCertificate: ROOT_CA_BASE64_ENCODED)
         let leaf = try! Certificate(derEncoded: Array(Data(base64Encoded: LEAF_CERT_BASE64_ENCODED)!))
         let intermediate = try! Certificate(derEncoded: Array(Data(base64Encoded: INTERMEDIATE_CA_INVALID_OID_BASE64_ENCODED)!))
         let result: X509.VerificationResult = await verifier.verifyChain(leaf: leaf, intermediate: intermediate, online: false, validationTime: EFFECTIVE_DATE)
         switch result {
         case .validCertificate(_):
-            XCTAssert(false)
+            Issue.record()
         case .couldNotValidate(_):
             break
         }
     }
     
-    func testValidChainInvalidLeafOIDWithoutOCSP() async throws {
+    @Test func validChainInvalidLeafOIDWithoutOCSP() async throws {
         let verifier: ChainVerifier = getChainVerifier(base64EncodedRootCertificate: ROOT_CA_BASE64_ENCODED)
         let leaf = try! Certificate(derEncoded: Array(Data(base64Encoded: LEAF_CERT_INVALID_OID_BASE64_ENCODED)!))
         let intermediate = try! Certificate(derEncoded: Array(Data(base64Encoded: INTERMEDIATE_CA_BASE64_ENCODED)!))
         let result: X509.VerificationResult = await verifier.verifyChain(leaf: leaf, intermediate: intermediate, online: false, validationTime: EFFECTIVE_DATE)
         switch result {
         case .validCertificate(_):
-            XCTAssert(false)
+            Issue.record()
         case .couldNotValidate(_):
             break
         }
     }
 
-    func testValidChainExpired() async throws {
+    @Test func validChainExpired() async throws {
         let EXPIRED_DATE: Date = Date(timeIntervalSince1970: TimeInterval(2280946846))
         let verifier: ChainVerifier = getChainVerifier(base64EncodedRootCertificate: ROOT_CA_BASE64_ENCODED)
         let leaf = try! Certificate(derEncoded: Array(Data(base64Encoded: LEAF_CERT_BASE64_ENCODED)!))
@@ -71,26 +72,26 @@ final class SignedDataVerifierTests: XCTestCase {
         let result: X509.VerificationResult = await verifier.verifyChain(leaf: leaf, intermediate: intermediate, online: false, validationTime: EXPIRED_DATE)
         switch result {
         case .validCertificate(_):
-            XCTAssert(false)
+            Issue.record()
         case .couldNotValidate(_):
             break
         }
     }
     
-    func testChainDifferentThanRootCertificate() async throws {
+    @Test func chainDifferentThanRootCertificate() async throws {
         let verifier: ChainVerifier = getChainVerifier(base64EncodedRootCertificate: REAL_APPLE_ROOT_BASE64_ENCODED)
         let leaf = try! Certificate(derEncoded: Array(Data(base64Encoded: LEAF_CERT_BASE64_ENCODED)!))
         let intermediate = try! Certificate(derEncoded: Array(Data(base64Encoded: INTERMEDIATE_CA_BASE64_ENCODED)!))
         let result: X509.VerificationResult = await verifier.verifyChain(leaf: leaf, intermediate: intermediate, online: false, validationTime: EFFECTIVE_DATE)
         switch result {
         case .validCertificate(_):
-            XCTAssert(false)
+            Issue.record()
         case .couldNotValidate(_):
             break
         }
     }
     
-    func testOcspResponseCaching() async throws {
+    @Test func ocspResponseCaching() async throws {
         var verifier: DateOverrideChainVerifier = await DateOverrideChainVerifier(currentDate: CLOCK_DATE, base64EncodedRootCertificate: ROOT_CA_BASE64_ENCODED)!
         let leaf = try! Certificate(derEncoded: Array(Data(base64Encoded: LEAF_CERT_BASE64_ENCODED)!))
         let intermediate = try! Certificate(derEncoded: Array(Data(base64Encoded: INTERMEDIATE_CA_BASE64_ENCODED)!))
@@ -98,10 +99,10 @@ final class SignedDataVerifierTests: XCTestCase {
         verifier.setDate(newDate: CLOCK_DATE + 1) // 1 second
         let _ = await verifier.verifyChain(leaf: leaf, intermediate: intermediate, online: true, validationTime: EFFECTIVE_DATE)
         let calls = await verifier.callCounter.count
-        XCTAssertEqual(1, calls)
+        #expect(1 == calls)
     }
     
-    func testOcspResponseCachingHasExpiration() async throws {
+    @Test func ocspResponseCachingHasExpiration() async throws {
         var verifier: DateOverrideChainVerifier = await DateOverrideChainVerifier(currentDate: CLOCK_DATE, base64EncodedRootCertificate: ROOT_CA_BASE64_ENCODED)!
         let leaf = try! Certificate(derEncoded: Array(Data(base64Encoded: LEAF_CERT_BASE64_ENCODED)!))
         let intermediate = try! Certificate(derEncoded: Array(Data(base64Encoded: INTERMEDIATE_CA_BASE64_ENCODED)!))
@@ -109,10 +110,10 @@ final class SignedDataVerifierTests: XCTestCase {
         verifier.setDate(newDate: CLOCK_DATE + 900) // 15 minutes
         let _ = await verifier.verifyChain(leaf: leaf, intermediate: intermediate, online: true, validationTime: EFFECTIVE_DATE)
         let calls = await verifier.callCounter.count
-        XCTAssertEqual(2, calls)
+        #expect(2 == calls)
     }
     
-    func testOcspResponseCachingWithDifferentChains() async throws {
+    @Test func ocspResponseCachingWithDifferentChains() async throws {
         let verifier: DateOverrideChainVerifier = await DateOverrideChainVerifier(currentDate: CLOCK_DATE, base64EncodedRootCertificate: ROOT_CA_BASE64_ENCODED)!
         let leaf = try! Certificate(derEncoded: Array(Data(base64Encoded: LEAF_CERT_BASE64_ENCODED)!))
         let intermediate = try! Certificate(derEncoded: Array(Data(base64Encoded: INTERMEDIATE_CA_BASE64_ENCODED)!))
@@ -121,10 +122,10 @@ final class SignedDataVerifierTests: XCTestCase {
         let _ = await verifier.verifyChain(leaf: leaf, intermediate: intermediate, online: true, validationTime: EFFECTIVE_DATE)
         let _ = await verifier.verifyChain(leaf: altLeaf, intermediate: altIntermediate, online: true, validationTime: EFFECTIVE_DATE)
         let calls = await verifier.callCounter.count
-        XCTAssertEqual(2, calls)
+        #expect(2 == calls)
     }
     
-    func testOcspResponseCachingWithSlightlyDifferentChains() async throws {
+    @Test func ocspResponseCachingWithSlightlyDifferentChains() async throws {
         let verifier: DateOverrideChainVerifier = await DateOverrideChainVerifier(currentDate: CLOCK_DATE, base64EncodedRootCertificate: ROOT_CA_BASE64_ENCODED)!
         let leaf = try! Certificate(derEncoded: Array(Data(base64Encoded: LEAF_CERT_BASE64_ENCODED)!))
         let intermediate = try! Certificate(derEncoded: Array(Data(base64Encoded: INTERMEDIATE_CA_BASE64_ENCODED)!))
@@ -132,22 +133,22 @@ final class SignedDataVerifierTests: XCTestCase {
         let _ = await verifier.verifyChain(leaf: leaf, intermediate: intermediate, online: true, validationTime: EFFECTIVE_DATE)
         let _ = await verifier.verifyChain(leaf: leaf, intermediate: altIntermediate, online: true, validationTime: EFFECTIVE_DATE)
         let calls = await verifier.callCounter.count
-        XCTAssertEqual(2, calls)
+        #expect(2 == calls)
     }
     
-    func testNoCachingWithoutOcsp() async throws {
+    @Test func noCachingWithoutOcsp() async throws {
         let verifier: DateOverrideChainVerifier = await DateOverrideChainVerifier(currentDate: CLOCK_DATE, base64EncodedRootCertificate: ROOT_CA_BASE64_ENCODED)!
         let leaf = try! Certificate(derEncoded: Array(Data(base64Encoded: LEAF_CERT_BASE64_ENCODED)!))
         let intermediate = try! Certificate(derEncoded: Array(Data(base64Encoded: INTERMEDIATE_CA_BASE64_ENCODED)!))
         let _ = await verifier.verifyChain(leaf: leaf, intermediate: intermediate, online: false, validationTime: EFFECTIVE_DATE)
         let _ = await verifier.verifyChain(leaf: leaf, intermediate: intermediate, online: false, validationTime: EFFECTIVE_DATE)
         let calls = await verifier.callCounter.count
-        XCTAssertEqual(2, calls)
+        #expect(2 == calls)
         let cacheSize = await verifier.chainVerifier.verifiedPublicKeyCache.count
-        XCTAssertEqual(0, cacheSize)
+        #expect(0 == cacheSize)
     }
     
-    func testOcspResponseCacheEvictsExpiredEntries() async throws {
+    @Test func ocspResponseCacheEvictsExpiredEntries() async throws {
         var verifier: DateOverrideChainVerifier = await DateOverrideChainVerifier(currentDate: CLOCK_DATE, base64EncodedRootCertificate: ROOT_CA_BASE64_ENCODED)!
         let certificates = [LEAF_CERT_BASE64_ENCODED, LEAF_CERT_INVALID_OID_BASE64_ENCODED, LEAF_CERT_FOR_INTERMEDIATE_CA_INVALID_OID_BASE64_ENCODED, INTERMEDIATE_CA_BASE64_ENCODED, INTERMEDIATE_CA_INVALID_OID_BASE64_ENCODED, REAL_APPLE_INTERMEDIATE_BASE64_ENCODED].map {
             try! Certificate(derEncoded: Array(Data(base64Encoded: $0)!))
@@ -157,144 +158,144 @@ final class SignedDataVerifierTests: XCTestCase {
             let _ = await verifier.verifyChain(leaf: leaf, intermediate: intermediate, online: true, validationTime: EFFECTIVE_DATE)
         }
         var cacheSize = await verifier.chainVerifier.verifiedPublicKeyCache.count
-        XCTAssertEqual(33, cacheSize)
+        #expect(33 == cacheSize)
         verifier.setDate(newDate: CLOCK_DATE + 901)
         let _ = await verifier.verifyChain(leaf: chains[33].0, intermediate: chains[33].1, online: true, validationTime: EFFECTIVE_DATE)
         cacheSize = await verifier.chainVerifier.verifiedPublicKeyCache.count
-        XCTAssertEqual(1, cacheSize)
+        #expect(1 == cacheSize)
         let calls = await verifier.callCounter.count
-        XCTAssertEqual(34, calls)
+        #expect(34 == calls)
     }
     
     // The following test will communicate with Apple's OCSP servers, disable this test for offline testing
-    func testAppleChainIsValidWithOCSP() async throws {
-        var verifier: ChainVerifier = getChainVerifier(base64EncodedRootCertificate: REAL_APPLE_ROOT_BASE64_ENCODED)
+    @Test func appleChainIsValidWithOCSP() async throws {
+        let verifier: ChainVerifier = getChainVerifier(base64EncodedRootCertificate: REAL_APPLE_ROOT_BASE64_ENCODED)
         let leaf = try! Certificate(derEncoded: Array(Data(base64Encoded: REAL_APPLE_SIGNING_CERTIFICATE_BASE64_ENCODED)!))
         let intermediate = try! Certificate(derEncoded: Array(Data(base64Encoded: REAL_APPLE_INTERMEDIATE_BASE64_ENCODED)!))
         let root = try! Certificate(derEncoded: Array(Data(base64Encoded: REAL_APPLE_ROOT_BASE64_ENCODED)!))
         let result: X509.VerificationResult = await verifier.verifyChain(leaf: leaf, intermediate: intermediate, online: true, validationTime: EFFECTIVE_DATE)
-        XCTAssertEqual(result, .validCertificate([leaf, intermediate, root]))
+        #expect(result == .validCertificate([leaf, intermediate, root]))
     }
 
-    public func testAppStoreServerNotificationDecoding() async {
+    @Test func appStoreServerNotificationDecoding() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.sandbox, "com.example")
         let testNotification = TestingUtility.readFile("resources/mock_signed_data/testNotification")
         let notificationResult = await verifier.verifyAndDecodeNotification(signedPayload: testNotification)
         switch notificationResult {
         case .valid(let responseBody):
-            XCTAssertEqual(NotificationTypeV2.test, responseBody.notificationType)
+            #expect(NotificationTypeV2.test == responseBody.notificationType)
         case .invalid(_):
-            XCTAssert(false)
+            Issue.record()
         }
     }
     
-    public func testMissingX5CHeader() async {
+    @Test func missingX5CHeader() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.sandbox, "com.example")
         let missingX5CHeaderClaim = TestingUtility.readFile("resources/mock_signed_data/missingX5CHeaderClaim")
         let notificationResult = await verifier.verifyAndDecodeNotification(signedPayload: missingX5CHeaderClaim)
         switch notificationResult {
         case .valid(_):
-            XCTAssert(false)
+            Issue.record()
         case .invalid(let error):
-            XCTAssertEqual(VerificationError.INVALID_JWT_FORMAT, error)
+            #expect(VerificationError.INVALID_JWT_FORMAT == error)
         }
     }
     
-    public func testWrongBundleIdForServerNotification() async {
+    @Test func wrongBundleIdForServerNotification() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.sandbox, "com.example")
         let wrongBundleId = TestingUtility.readFile("resources/mock_signed_data/wrongBundleId")
         let notificationResult = await verifier.verifyAndDecodeNotification(signedPayload: wrongBundleId)
         switch notificationResult {
         case .valid(_):
-            XCTAssert(false)
+            Issue.record()
         case .invalid(let error):
-            XCTAssertEqual(VerificationError.INVALID_APP_IDENTIFIER, error)
+            #expect(VerificationError.INVALID_APP_IDENTIFIER == error)
         }
     }
     
-    public func testWrongAppAppleIdForNotification() async {
+    @Test func wrongAppAppleIdForNotification() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.sandbox, "com.example", 1235)
         let testNotification = TestingUtility.readFile("resources/mock_signed_data/testNotification")
         let transactionResult = await verifier.verifyAndDecodeTransaction(signedTransaction: testNotification)
         switch transactionResult {
         case .valid(_):
-            XCTAssert(false)
+            Issue.record()
         case .invalid(let error):
-            XCTAssertEqual(VerificationError.INVALID_APP_IDENTIFIER, error)
+            #expect(VerificationError.INVALID_APP_IDENTIFIER == error)
         }
     }
     
-    public func testWrongBundleIdForTransaction() async {
+    @Test func wrongBundleIdForTransaction() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.sandbox, "com.example.x")
         let transactionInfo = TestingUtility.readFile("resources/mock_signed_data/transactionInfo")
         let transactionResult = await verifier.verifyAndDecodeTransaction(signedTransaction: transactionInfo)
         switch transactionResult {
         case .valid(_):
-            XCTAssert(false)
+            Issue.record()
         case .invalid(let error):
-            XCTAssertEqual(VerificationError.INVALID_APP_IDENTIFIER, error)
+            #expect(VerificationError.INVALID_APP_IDENTIFIER == error)
         }
     }
     
-    public func testWrongEnvironmentForServerNotification() async {
+    @Test func wrongEnvironmentForServerNotification() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.production, "com.example")
         let testNotification = TestingUtility.readFile("resources/mock_signed_data/testNotification")
         let notificationResult = await verifier.verifyAndDecodeNotification(signedPayload: testNotification)
         switch notificationResult {
         case .valid(_):
-            XCTAssert(false)
+            Issue.record()
         case .invalid(let error):
-            XCTAssertEqual(VerificationError.INVALID_ENVIRONMENT, error)
+            #expect(VerificationError.INVALID_ENVIRONMENT == error)
         }
     }
 
-    public func testRenewalInfoDecoding() async {
+    @Test func renewalInfoDecoding() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.sandbox, "com.example")
         let renewalInfo = TestingUtility.readFile("resources/mock_signed_data/renewalInfo")
         let renewalInfoResult = await verifier.verifyAndDecodeRenewalInfo(signedRenewalInfo: renewalInfo)
         switch renewalInfoResult {
         case .valid(let renewalInfo):
-            XCTAssertEqual(AppStoreEnvironment.sandbox, renewalInfo.environment)
+            #expect(AppStoreEnvironment.sandbox == renewalInfo.environment)
         case .invalid(_):
-            XCTAssert(false)
+            Issue.record()
         }
     }
     
-    public func testTransactionInfoDecoding() async {
+    @Test func transactionInfoDecoding() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.sandbox, "com.example")
         let transactionInfo = TestingUtility.readFile("resources/mock_signed_data/transactionInfo")
         let transactionInfoResult = await verifier.verifyAndDecodeTransaction(signedTransaction: transactionInfo)
         switch transactionInfoResult {
         case .valid(let transactionInfo):
-            XCTAssertEqual(AppStoreEnvironment.sandbox, transactionInfo.environment)
+            #expect(AppStoreEnvironment.sandbox == transactionInfo.environment)
         case .invalid(_):
-            XCTAssert(false)
+            Issue.record()
         }
     }
     
-    public func testMalformedJWTWithTooManyParts() async {
+    @Test func malformedJWTWithTooManyParts() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier()
         let notificationResult = await verifier.verifyAndDecodeNotification(signedPayload: "a.b.c.d")
         switch notificationResult {
         case .valid(_):
-            XCTAssert(false)
+            Issue.record()
         case .invalid(let error):
-            XCTAssertEqual(VerificationError.INVALID_JWT_FORMAT, error)
+            #expect(VerificationError.INVALID_JWT_FORMAT == error)
         }
     }
     
-    public func testMalformedJWTWithMalformedData() async {
+    @Test func malformedJWTWithMalformedData() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier()
         let notificationResult = await verifier.verifyAndDecodeNotification(signedPayload: "a.b.c")
         switch notificationResult {
         case .valid(_):
-            XCTAssert(false)
+            Issue.record()
         case .invalid(let error):
-            XCTAssertEqual(VerificationError.INVALID_JWT_FORMAT, error)
+            #expect(VerificationError.INVALID_JWT_FORMAT == error)
         }
     }
     
-    public func testTamperedPayloadFailsVerification() async {
+    @Test func tamperedPayloadFailsVerification() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.sandbox, "com.example")
         let transactionInfo = TestingUtility.readFile("resources/mock_signed_data/transactionInfo")
         let components = transactionInfo.components(separatedBy: ".")
@@ -303,144 +304,142 @@ final class SignedDataVerifierTests: XCTestCase {
         let tamperedPayload = base64ToBase64URL(try! JSONSerialization.data(withJSONObject: payload).base64EncodedString())
         let tamperedTransactionInfo = [components[0], tamperedPayload, components[2]].joined(separator: ".")
         let transactionResult = await verifier.verifyAndDecodeTransaction(signedTransaction: tamperedTransactionInfo)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.VERIFICATION_FAILURE), transactionResult)
+        #expect(VerificationResult.invalid(VerificationError.VERIFICATION_FAILURE) == transactionResult)
     }
     
-    public func testInvalidChainLength() async {
+    @Test func invalidChainLength() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.sandbox, "com.example")
         let signedData = replaceX5CHeader(TestingUtility.readFile("resources/mock_signed_data/transactionInfo"), [LEAF_CERT_BASE64_ENCODED, INTERMEDIATE_CA_BASE64_ENCODED])
         let transactionResult = await verifier.verifyAndDecodeTransaction(signedTransaction: signedData)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.INVALID_JWT_FORMAT), transactionResult)
+        #expect(VerificationResult.invalid(VerificationError.INVALID_JWT_FORMAT) == transactionResult)
     }
     
-    public func testMalformedBase64InCertificateList() async {
+    @Test func malformedBase64InCertificateList() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.sandbox, "com.example")
         let signedData = replaceX5CHeader(TestingUtility.readFile("resources/mock_signed_data/transactionInfo"), ["abc", INTERMEDIATE_CA_BASE64_ENCODED, ROOT_CA_BASE64_ENCODED])
         let transactionResult = await verifier.verifyAndDecodeTransaction(signedTransaction: signedData)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.INVALID_CERTIFICATE), transactionResult)
+        #expect(VerificationResult.invalid(VerificationError.INVALID_CERTIFICATE) == transactionResult)
     }
     
-    public func testMalformedCertificateList() async {
+    @Test func malformedCertificateList() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.sandbox, "com.example")
         let signedData = replaceX5CHeader(TestingUtility.readFile("resources/mock_signed_data/transactionInfo"), [Data("abc".utf8).base64EncodedString(), INTERMEDIATE_CA_BASE64_ENCODED, ROOT_CA_BASE64_ENCODED])
         let transactionResult = await verifier.verifyAndDecodeTransaction(signedTransaction: signedData)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.INVALID_CERTIFICATE), transactionResult)
+        #expect(VerificationResult.invalid(VerificationError.INVALID_CERTIFICATE) == transactionResult)
     }
     
-    public func testMalformedRootCertificates() {
-        XCTAssertThrowsError(try SignedDataVerifier(rootCertificates: [Data("abc".utf8)], bundleId: "com.example", appAppleId: 1234, environment: .sandbox, enableOnlineChecks: false))
+    @Test func malformedRootCertificates() {
+        #expect(throws: (any Error).self) { try SignedDataVerifier(rootCertificates: [Data("abc".utf8)], bundleId: "com.example", appAppleId: 1234, environment: .sandbox, enableOnlineChecks: false) }
     }
     
-    public func testEmptyRootCertificateList() async throws {
+    @Test func emptyRootCertificateList() async throws {
         let verifier = try SignedDataVerifier(rootCertificates: [], bundleId: "com.example", appAppleId: 1234, environment: .sandbox, enableOnlineChecks: false)
         let transactionInfo = TestingUtility.readFile("resources/mock_signed_data/transactionInfo")
         let transactionResult = await verifier.verifyAndDecodeTransaction(signedTransaction: transactionInfo)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.VERIFICATION_FAILURE), transactionResult)
+        #expect(VerificationResult.invalid(VerificationError.VERIFICATION_FAILURE) == transactionResult)
     }
     
-    public func testProductionEnvironmentRequiresAppAppleId() {
-        XCTAssertThrowsError(try SignedDataVerifier(rootCertificates: [TestingUtility.readBytes("resources/certs/testCA.der")], bundleId: "com.example", appAppleId: nil, environment: .production, enableOnlineChecks: false)) { error in
-            XCTAssertEqual(SignedDataVerifier.ConfigurationError.INVALID_APP_APPLE_ID, error as? SignedDataVerifier.ConfigurationError)
-        }
+    @Test func productionEnvironmentRequiresAppAppleId() {
+        #expect(throws: SignedDataVerifier.ConfigurationError.INVALID_APP_APPLE_ID) { try SignedDataVerifier(rootCertificates: [TestingUtility.readBytes("resources/certs/testCA.der")], bundleId: "com.example", appAppleId: nil, environment: .production, enableOnlineChecks: false) }
     }
     
-    public func testOcspNetworkFailureIsRetryable() async {
+    @Test func ocspNetworkFailureIsRetryable() async {
         let verifier = getChainVerifier(base64EncodedRootCertificate: REAL_APPLE_ROOT_BASE64_ENCODED, requester: Requester(executeRequestOverride: { _ in
             throw TestNetworkError()
         }))
         let result = await verifier.verify(signedData: createSignedDataWithRealAppleChain(), type: JWSTransactionDecodedPayload.self, onlineVerification: true, environment: .production, currentTime: EFFECTIVE_DATE)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.RETRYABLE_VERIFICATION_FAILURE), result)
+        #expect(VerificationResult.invalid(VerificationError.RETRYABLE_VERIFICATION_FAILURE) == result)
     }
     
-    public func testOcspHttpErrorIsRetryable() async {
+    @Test func ocspHttpErrorIsRetryable() async {
         let verifier = getChainVerifier(base64EncodedRootCertificate: REAL_APPLE_ROOT_BASE64_ENCODED, requester: Requester(executeRequestOverride: { _ in
             return HTTPClientResponse(status: .serviceUnavailable)
         }))
         let result = await verifier.verify(signedData: createSignedDataWithRealAppleChain(), type: JWSTransactionDecodedPayload.self, onlineVerification: true, environment: .production, currentTime: EFFECTIVE_DATE)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.RETRYABLE_VERIFICATION_FAILURE), result)
+        #expect(VerificationResult.invalid(VerificationError.RETRYABLE_VERIFICATION_FAILURE) == result)
     }
     
-    public func testInvalidOcspResponseIsNotRetryable() async {
+    @Test func invalidOcspResponseIsNotRetryable() async {
         let verifier = getChainVerifier(base64EncodedRootCertificate: REAL_APPLE_ROOT_BASE64_ENCODED, requester: Requester(executeRequestOverride: { _ in
             return HTTPClientResponse(status: .ok, body: .bytes(.init(string: "Not an OCSP response")))
         }))
         let result = await verifier.verify(signedData: createSignedDataWithRealAppleChain(), type: JWSTransactionDecodedPayload.self, onlineVerification: true, environment: .production, currentTime: EFFECTIVE_DATE)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.VERIFICATION_FAILURE), result)
+        #expect(VerificationResult.invalid(VerificationError.VERIFICATION_FAILURE) == result)
     }
     
-    public func testWrongEnvironmentForRenewalInfo() async {
+    @Test func wrongEnvironmentForRenewalInfo() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.production, "com.example")
         let renewalInfo = TestingUtility.readFile("resources/mock_signed_data/renewalInfo")
         let renewalInfoResult = await verifier.verifyAndDecodeRenewalInfo(signedRenewalInfo: renewalInfo)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.INVALID_ENVIRONMENT), renewalInfoResult)
+        #expect(VerificationResult.invalid(VerificationError.INVALID_ENVIRONMENT) == renewalInfoResult)
     }
     
-    public func testWrongEnvironmentForTransaction() async {
+    @Test func wrongEnvironmentForTransaction() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.production, "com.example")
         let transactionInfo = TestingUtility.readFile("resources/mock_signed_data/transactionInfo")
         let transactionResult = await verifier.verifyAndDecodeTransaction(signedTransaction: transactionInfo)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.INVALID_ENVIRONMENT), transactionResult)
+        #expect(VerificationResult.invalid(VerificationError.INVALID_ENVIRONMENT) == transactionResult)
     }
     
-    public func testWrongBundleIdForAppTransaction() async {
+    @Test func wrongBundleIdForAppTransaction() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.localTesting, "com.example.x")
         let signedAppTransaction = TestingUtility.createSignedDataFromJson("resources/models/appTransaction.json")
         let appTransactionResult = await verifier.verifyAndDecodeAppTransaction(signedAppTransaction: signedAppTransaction)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.INVALID_APP_IDENTIFIER), appTransactionResult)
+        #expect(VerificationResult.invalid(VerificationError.INVALID_APP_IDENTIFIER) == appTransactionResult)
     }
     
-    public func testWrongEnvironmentForAppTransaction() async {
+    @Test func wrongEnvironmentForAppTransaction() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.xcode, "com.example")
         let signedAppTransaction = TestingUtility.createSignedDataFromJson("resources/models/appTransaction.json")
         let appTransactionResult = await verifier.verifyAndDecodeAppTransaction(signedAppTransaction: signedAppTransaction)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.INVALID_ENVIRONMENT), appTransactionResult)
+        #expect(VerificationResult.invalid(VerificationError.INVALID_ENVIRONMENT) == appTransactionResult)
     }
     
-    public func testProductionAppTransaction() async throws {
+    @Test func productionAppTransaction() async throws {
         let (rootCertificate, signedAppTransaction) = try createSignedDataWithTestChain(payload: TestingUtility.readFile("resources/models/appTransaction.json").replacingOccurrences(of: "\"LocalTesting\"", with: "\"Production\""))
         let verifier = try SignedDataVerifier(rootCertificates: [rootCertificate], bundleId: "com.example", appAppleId: 531412, environment: .production, enableOnlineChecks: false)
         let appTransactionResult = await verifier.verifyAndDecodeAppTransaction(signedAppTransaction: signedAppTransaction)
         switch appTransactionResult {
         case .valid(let appTransaction):
-            XCTAssertEqual(AppStoreEnvironment.production, appTransaction.receiptType)
-            XCTAssertEqual(531412, appTransaction.appAppleId)
+            #expect(AppStoreEnvironment.production == appTransaction.receiptType)
+            #expect(531412 == appTransaction.appAppleId)
         case .invalid(_):
-            XCTAssert(false)
+            Issue.record()
         }
     }
     
-    public func testWrongAppAppleIdForAppTransaction() async throws {
+    @Test func wrongAppAppleIdForAppTransaction() async throws {
         let (rootCertificate, signedAppTransaction) = try createSignedDataWithTestChain(payload: TestingUtility.readFile("resources/models/appTransaction.json").replacingOccurrences(of: "\"LocalTesting\"", with: "\"Production\""))
         let verifier = try SignedDataVerifier(rootCertificates: [rootCertificate], bundleId: "com.example", appAppleId: 1234, environment: .production, enableOnlineChecks: false)
         let appTransactionResult = await verifier.verifyAndDecodeAppTransaction(signedAppTransaction: signedAppTransaction)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.INVALID_APP_IDENTIFIER), appTransactionResult)
+        #expect(VerificationResult.invalid(VerificationError.INVALID_APP_IDENTIFIER) == appTransactionResult)
     }
     
-    public func testProductionRealtimeRequest() async throws {
+    @Test func productionRealtimeRequest() async throws {
         let (rootCertificate, signedPayload) = try createSignedDataWithTestChain(payload: TestingUtility.readFile("resources/models/decodedRealtimeRequest.json").replacingOccurrences(of: "\"LocalTesting\"", with: "\"Production\""))
         let verifier = try SignedDataVerifier(rootCertificates: [rootCertificate], bundleId: "com.example", appAppleId: 531412, environment: .production, enableOnlineChecks: false)
         let realtimeRequestResult = await verifier.verifyAndDecodeRealtimeRequest(signedPayload: signedPayload)
         switch realtimeRequestResult {
         case .valid(let realtimeRequest):
-            XCTAssertEqual(AppStoreEnvironment.production, realtimeRequest.environment)
-            XCTAssertEqual(531412, realtimeRequest.appAppleId)
+            #expect(AppStoreEnvironment.production == realtimeRequest.environment)
+            #expect(531412 == realtimeRequest.appAppleId)
         case .invalid(_):
-            XCTAssert(false)
+            Issue.record()
         }
     }
     
-    public func testWrongAppAppleIdForRealtimeRequest() async throws {
+    @Test func wrongAppAppleIdForRealtimeRequest() async throws {
         let (rootCertificate, signedPayload) = try createSignedDataWithTestChain(payload: TestingUtility.readFile("resources/models/decodedRealtimeRequest.json").replacingOccurrences(of: "\"LocalTesting\"", with: "\"Production\""))
         let verifier = try SignedDataVerifier(rootCertificates: [rootCertificate], bundleId: "com.example", appAppleId: 1234, environment: .production, enableOnlineChecks: false)
         let realtimeRequestResult = await verifier.verifyAndDecodeRealtimeRequest(signedPayload: signedPayload)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.INVALID_APP_IDENTIFIER), realtimeRequestResult)
+        #expect(VerificationResult.invalid(VerificationError.INVALID_APP_IDENTIFIER) == realtimeRequestResult)
     }
     
-    public func testWrongEnvironmentForRealtimeRequest() async {
+    @Test func wrongEnvironmentForRealtimeRequest() async {
         let verifier: SignedDataVerifier = TestingUtility.getSignedDataVerifier(.xcode, "com.example")
         let signedPayload = TestingUtility.createSignedDataFromJson("resources/models/decodedRealtimeRequest.json")
         let realtimeRequestResult = await verifier.verifyAndDecodeRealtimeRequest(signedPayload: signedPayload)
-        XCTAssertEqual(VerificationResult.invalid(VerificationError.INVALID_ENVIRONMENT), realtimeRequestResult)
+        #expect(VerificationResult.invalid(VerificationError.INVALID_ENVIRONMENT) == realtimeRequestResult)
     }
     
     private func getChainVerifier(base64EncodedRootCertificate: String, requester: Requester) -> ChainVerifier {

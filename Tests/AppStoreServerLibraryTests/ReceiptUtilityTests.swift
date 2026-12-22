@@ -1,41 +1,42 @@
 // Copyright (c) 2023 Apple Inc. Licensed under MIT License.
 
-import XCTest
+import Foundation
+import Testing
 @testable import AppStoreServerLibrary
 
 import X509
 import SwiftASN1
 
-final class ReceiptUtilityTests: XCTestCase {
+struct ReceiptUtilityTests {
     
     private let APP_RECEIPT_EXPECTED_TRANSACTION_ID = "0"
     private let TRANSACTION_RECEIPT_EXPECTED_TRANSACTION_ID = "33993399"
 
-    public func testXcodeAppReceiptExtractionWithNoTransactions() throws {
+    @Test func xcodeAppReceiptExtractionWithNoTransactions() throws {
         let receipt = TestingUtility.readFile("resources/xcode/xcode-app-receipt-empty")
 
         let extractedTransactionId = try ReceiptUtility.extractTransactionId(appReceipt: receipt)
 
-        XCTAssertNil(extractedTransactionId)
+        #expect(extractedTransactionId == nil)
     }
 
-    public func testXcodeAppReceiptExtractionWithTransactions() throws {
+    @Test func xcodeAppReceiptExtractionWithTransactions() throws {
         let receipt = TestingUtility.readFile("resources/xcode/xcode-app-receipt-with-transaction")
 
         let extractedTransactionId = try ReceiptUtility.extractTransactionId(appReceipt: receipt)
 
-        XCTAssertEqual(APP_RECEIPT_EXPECTED_TRANSACTION_ID, extractedTransactionId)
+        #expect(APP_RECEIPT_EXPECTED_TRANSACTION_ID == extractedTransactionId)
     }
 
-    public func testTransactionReceiptExtraction() throws {
+    @Test func transactionReceiptExtraction() throws {
         let receipt = TestingUtility.readFile("resources/mock_signed_data/legacyTransaction")
 
         let extractedTransactionId = try ReceiptUtility.extractTransactionId(transactionReceipt: receipt)
 
-        XCTAssertEqual(TRANSACTION_RECEIPT_EXPECTED_TRANSACTION_ID, extractedTransactionId)
+        #expect(TRANSACTION_RECEIPT_EXPECTED_TRANSACTION_ID == extractedTransactionId)
     }
     
-    public func testAppReceiptExtractionReturnsFirstTransactionId() throws {
+    @Test func appReceiptExtractionReturnsFirstTransactionId() throws {
         let receipt = try createAppReceipt(inAppPurchases: [
             [(1703, "1111"), (1705, "9999")],
             [(1703, "2222"), (1705, "9999")],
@@ -43,10 +44,10 @@ final class ReceiptUtilityTests: XCTestCase {
 
         let extractedTransactionId = try ReceiptUtility.extractTransactionId(appReceipt: receipt)
 
-        XCTAssertEqual("1111", extractedTransactionId)
+        #expect("1111" == extractedTransactionId)
     }
     
-    public func testAppReceiptExtractionSkipsInAppPurchasesWithoutTransactionId() throws {
+    @Test func appReceiptExtractionSkipsInAppPurchasesWithoutTransactionId() throws {
         let receipt = try createAppReceipt(inAppPurchases: [
             [(1702, "com.example.product")],
             [(1703, "3333")],
@@ -55,16 +56,16 @@ final class ReceiptUtilityTests: XCTestCase {
 
         let extractedTransactionId = try ReceiptUtility.extractTransactionId(appReceipt: receipt)
 
-        XCTAssertEqual("3333", extractedTransactionId)
+        #expect("3333" == extractedTransactionId)
     }
     
-    public func testAppReceiptWithoutInAppPurchasesReturnsNil() throws {
+    @Test func appReceiptWithoutInAppPurchasesReturnsNil() throws {
         let receipt = try createAppReceipt(content: serializeReceiptAttributes([(2, utf8StringBytes("com.example"))]))
 
-        XCTAssertNil(try ReceiptUtility.extractTransactionId(appReceipt: receipt))
+        #expect(try ReceiptUtility.extractTransactionId(appReceipt: receipt) == nil)
     }
 
-    public func testMalformedAppReceiptThrows() throws {
+    @Test func malformedAppReceiptThrows() throws {
         assertThrows(try ReceiptUtility.extractTransactionId(appReceipt: "Not a receipt"), .invalidAppReceipt)
         assertThrows(try ReceiptUtility.extractTransactionId(appReceipt: Data("Not a receipt".utf8).base64EncodedString()), .invalidAppReceipt)
         let receiptContent = try serializeReceiptAttributes([(17, serializeReceiptAttributes([(1703, utf8StringBytes("1111"))]))])
@@ -77,22 +78,20 @@ final class ReceiptUtilityTests: XCTestCase {
         assertThrows(try ReceiptUtility.extractTransactionId(appReceipt: createAppReceipt(content: integerTransactionId)), .invalidAppReceipt)
     }
 
-    public func testTransactionReceiptWithoutTransactionIdReturnsNil() throws {
+    @Test func transactionReceiptWithoutTransactionIdReturnsNil() throws {
         let receipt = createTransactionReceipt(purchaseInfo: Data("{\n\t\"product-id\" = \"com.example\";\n}".utf8).base64EncodedString())
 
-        XCTAssertNil(try ReceiptUtility.extractTransactionId(transactionReceipt: receipt))
+        #expect(try ReceiptUtility.extractTransactionId(transactionReceipt: receipt) == nil)
     }
 
-    public func testMalformedTransactionReceiptThrows() throws {
+    @Test func malformedTransactionReceiptThrows() throws {
         assertThrows(try ReceiptUtility.extractTransactionId(transactionReceipt: "Not a receipt"), .invalidTransactionReceipt)
         assertThrows(try ReceiptUtility.extractTransactionId(transactionReceipt: Data("Not a receipt".utf8).base64EncodedString()), .invalidTransactionReceipt)
         assertThrows(try ReceiptUtility.extractTransactionId(transactionReceipt: createTransactionReceipt(purchaseInfo: "abc")), .invalidTransactionReceipt)
     }
 
-    private func assertThrows<T>(_ expression: @autoclosure () throws -> T, _ expectedError: ReceiptUtility.ReceiptError, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertThrowsError(try expression(), file: file, line: line) { error in
-            XCTAssertEqual(expectedError, error as? ReceiptUtility.ReceiptError, file: file, line: line)
-        }
+    private func assertThrows<T>(_ expression: @autoclosure () throws -> T, _ expectedError: ReceiptUtility.ReceiptError, sourceLocation: SourceLocation = #_sourceLocation) {
+        #expect(throws: expectedError, sourceLocation: sourceLocation) { try expression() }
     }
 
     private func createTransactionReceipt(purchaseInfo: String) -> String {

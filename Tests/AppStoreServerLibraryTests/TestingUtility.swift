@@ -5,7 +5,7 @@ import Foundation
 
 import JWTKit
 import Crypto
-import XCTest
+import Testing
 
 public class TestingUtility {
 
@@ -38,24 +38,25 @@ public class TestingUtility {
     public static func confirmCodableInternallyConsistent<T>(_ codable: T) where T : Codable, T : Equatable {
         let type = type(of: codable)
         let parsedValue = try! getJsonDecoder().decode(type, from: getJsonEncoder().encode(codable))
-        XCTAssertEqual(parsedValue, codable)
+        #expect(parsedValue == codable)
     }
     
-    public static func confirmRequiredKeys<T>(_ type: T.Type, _ json: [String: Any], requiredKeys: [String], file: StaticString = #filePath, line: UInt = #line) where T : Decodable {
-        XCTAssertNoThrow(try getJsonDecoder().decode(type, from: JSONSerialization.data(withJSONObject: json)), file: file, line: line)
+    public static func confirmRequiredKeys<T>(_ type: T.Type, _ json: [String: Any], requiredKeys: [String], sourceLocation: SourceLocation = #_sourceLocation) where T : Decodable {
+        #expect(throws: Never.self, sourceLocation: sourceLocation) { try getJsonDecoder().decode(type, from: JSONSerialization.data(withJSONObject: json)) }
         let requiredOnly = json.filter { requiredKeys.contains($0.key) }
-        XCTAssertEqual(requiredKeys.count, requiredOnly.count, file: file, line: line)
-        XCTAssertNoThrow(try getJsonDecoder().decode(type, from: JSONSerialization.data(withJSONObject: requiredOnly)), file: file, line: line)
+        #expect(requiredKeys.count == requiredOnly.count, sourceLocation: sourceLocation)
+        #expect(throws: Never.self, sourceLocation: sourceLocation) { try getJsonDecoder().decode(type, from: JSONSerialization.data(withJSONObject: requiredOnly)) }
         for key in requiredKeys {
             var missingKey = json
             missingKey.removeValue(forKey: key)
-            XCTAssertThrowsError(try getJsonDecoder().decode(type, from: JSONSerialization.data(withJSONObject: missingKey)), file: file, line: line) { error in
-                guard case DecodingError.keyNotFound(let codingKey, _) = error else {
-                    XCTFail(file: file, line: line)
-                    return
-                }
-                XCTAssertEqual(key, codingKey.stringValue, file: file, line: line)
+            guard let error = #expect(throws: DecodingError.self, sourceLocation: sourceLocation, performing: { try getJsonDecoder().decode(type, from: JSONSerialization.data(withJSONObject: missingKey)) }) else {
+                continue
             }
+            guard case .keyNotFound(let codingKey, _) = error else {
+                Issue.record("Expected DecodingError.keyNotFound for \(key), got \(error)", sourceLocation: sourceLocation)
+                continue
+            }
+            #expect(key == codingKey.stringValue, sourceLocation: sourceLocation)
         }
     }
 
