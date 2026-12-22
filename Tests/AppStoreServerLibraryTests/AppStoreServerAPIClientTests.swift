@@ -1,6 +1,7 @@
 // Copyright (c) 2023 Apple Inc. Licensed under MIT License.
 
-import XCTest
+import Foundation
+import Testing
 @testable import AppStoreServerLibrary
 
 import AsyncHTTPClient
@@ -8,20 +9,20 @@ import NIOHTTP1
 import NIOFoundationCompat
 import JWTKit
 
-final class AppStoreServerAPIClientTests: XCTestCase {
+struct AppStoreServerAPIClientTests {
 
     typealias RequestVerifier = @Sendable (HTTPClientRequest, Data?) throws -> ()
     
-    public func testExtendRenewalDateForAllActiveSubscribers() async throws {
+    @Test func extendRenewalDateForAllActiveSubscribers() async throws {
         let client = try await getClientWithBody("resources/models/extendRenewalDateForAllActiveSubscribersResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/subscriptions/extend/mass", request.url)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/subscriptions/extend/mass" == request.url)
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual(45, decodedJson["extendByDays"] as! Int)
-            XCTAssertEqual(1, decodedJson["extendReasonCode"] as! Int)
-            XCTAssertEqual("fdf964a4-233b-486c-aac1-97d8d52688ac", decodedJson["requestIdentifier"] as! String)
-            XCTAssertEqual(["USA", "MEX"], decodedJson["storefrontCountryCodes"] as! [String])
-            XCTAssertEqual("com.example.productId", decodedJson["productId"] as! String)
+            #expect(45 == decodedJson["extendByDays"] as! Int)
+            #expect(1 == decodedJson["extendReasonCode"] as! Int)
+            #expect("fdf964a4-233b-486c-aac1-97d8d52688ac" == decodedJson["requestIdentifier"] as! String)
+            #expect(["USA", "MEX"] == decodedJson["storefrontCountryCodes"] as! [String])
+            #expect("com.example.productId" == decodedJson["productId"] as! String)
         }
         
         let extendRenewalDateRequest = try MassExtendRenewalDateRequest(
@@ -37,21 +38,21 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.extendRenewalDateForAllActiveSubscribers(massExtendRenewalDateRequest: extendRenewalDateRequest)
         
         guard case .success(let massExtendRenewalDateResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("758883e8-151b-47b7-abd0-60c4d804c2f5", massExtendRenewalDateResponse.requestIdentifier)
+        #expect("758883e8-151b-47b7-abd0-60c4d804c2f5" == massExtendRenewalDateResponse.requestIdentifier)
         TestingUtility.confirmCodableInternallyConsistent(massExtendRenewalDateResponse)
     }
     
-    public func testExtendSubscriptionRenewalDate() async throws {
+    @Test func extendSubscriptionRenewalDate() async throws {
         let client = try await getClientWithBody("resources/models/extendSubscriptionRenewalDateResponse.json") { request, body in
-            XCTAssertEqual(.PUT, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/subscriptions/extend/4124214", request.url)
+            #expect(.PUT == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/subscriptions/extend/4124214" == request.url)
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual(45, decodedJson["extendByDays"] as! Int)
-            XCTAssertEqual(1, decodedJson["extendReasonCode"] as! Int)
-            XCTAssertEqual("fdf964a4-233b-486c-aac1-97d8d52688ac", decodedJson["requestIdentifier"] as! String)
+            #expect(45 == decodedJson["extendByDays"] as! Int)
+            #expect(1 == decodedJson["extendReasonCode"] as! Int)
+            #expect("fdf964a4-233b-486c-aac1-97d8d52688ac" == decodedJson["requestIdentifier"] as! String)
         }
         
         let extendRenewalDateRequest = try ExtendRenewalDateRequest(
@@ -64,20 +65,20 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.extendSubscriptionRenewalDate(originalTransactionId: "4124214", extendRenewalDateRequest: extendRenewalDateRequest)
         
         guard case .success(let extendRenewalDateResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("2312412", extendRenewalDateResponse.originalTransactionId)
-        XCTAssertEqual("9993", extendRenewalDateResponse.webOrderLineItemId)
-        XCTAssertEqual(true, extendRenewalDateResponse.success)
-        XCTAssertEqual(Date(timeIntervalSince1970: 1698148900), extendRenewalDateResponse.effectiveDate)
+        #expect("2312412" == extendRenewalDateResponse.originalTransactionId)
+        #expect("9993" == extendRenewalDateResponse.webOrderLineItemId)
+        #expect(true == extendRenewalDateResponse.success)
+        #expect(Date(timeIntervalSince1970: 1698148900) == extendRenewalDateResponse.effectiveDate)
         TestingUtility.confirmCodableInternallyConsistent(extendRenewalDateResponse)
     }
 
-    public func testExtendSubscriptionRenewalDateWithUnknownExtendReasonCode() async throws {
+    @Test func extendSubscriptionRenewalDateWithUnknownExtendReasonCode() async throws {
         let client = try await getClientWithBody("resources/models/extendSubscriptionRenewalDateResponse.json") { request, body in
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual(99, decodedJson["extendReasonCode"] as! Int)
+            #expect(99 == decodedJson["extendReasonCode"] as! Int)
         }
 
         let extendRenewalDateRequest = try ExtendRenewalDateRequest(
@@ -88,28 +89,28 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.extendSubscriptionRenewalDate(originalTransactionId: "4124214", extendRenewalDateRequest: extendRenewalDateRequest)
 
         guard case .success = response else {
-            XCTFail()
+            Issue.record()
             return
         }
     }
     
-    public func testGetAllSubscriptionStatuses() async throws {
+    @Test func getAllSubscriptionStatuses() async throws {
         let client = try await getClientWithBody("resources/models/getAllSubscriptionStatusesResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/subscriptions/4321?status=2&status=1", request.url)
-            XCTAssertNil(request.body)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/subscriptions/4321?status=2&status=1" == request.url)
+            #expect(request.body == nil)
         }
         
         let response = await client.getAllSubscriptionStatuses(anyTransactionId: "4321", status: [Status.expired, Status.active])
         
         guard case .success(let statusResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(AppStoreEnvironment.localTesting, statusResponse.environment)
-        XCTAssertEqual("LocalTesting", statusResponse.rawEnvironment)
-        XCTAssertEqual("com.example", statusResponse.bundleId)
-        XCTAssertEqual(5454545, statusResponse.appAppleId)
+        #expect(AppStoreEnvironment.localTesting == statusResponse.environment)
+        #expect("LocalTesting" == statusResponse.rawEnvironment)
+        #expect("com.example" == statusResponse.bundleId)
+        #expect(5454545 == statusResponse.appAppleId)
         
         let item = SubscriptionGroupIdentifierItem(
             subscriptionGroupIdentifier: "sub_group_one",
@@ -135,64 +136,64 @@ final class AppStoreServerAPIClientTests: XCTestCase {
                     signedRenewalInfo: "signed_renewal_three",
                     signedTransactionInfo: "signed_transaction_three"
                 )])
-        XCTAssertEqual([item, secondItem], statusResponse.data)
+        #expect([item, secondItem] == statusResponse.data)
         TestingUtility.confirmCodableInternallyConsistent(statusResponse)
     }
     
-    public func testGetRefundHistory() async throws {
+    @Test func getRefundHistory() async throws {
         let client = try await getClientWithBody("resources/models/getRefundHistoryResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v2/refund/lookup/555555?revision=revision_input", request.url)
-            XCTAssertNil(request.body)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v2/refund/lookup/555555?revision=revision_input" == request.url)
+            #expect(request.body == nil)
         }
         
         let response = await client.getRefundHistory(anyTransactionId: "555555", revision: "revision_input")
         
         guard case .success(let refundHistoryResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(["signed_transaction_one", "signed_transaction_two"], refundHistoryResponse.signedTransactions)
-        XCTAssertEqual("revision_output", refundHistoryResponse.revision)
-        XCTAssertEqual(true, refundHistoryResponse.hasMore)
+        #expect(["signed_transaction_one", "signed_transaction_two"] == refundHistoryResponse.signedTransactions)
+        #expect("revision_output" == refundHistoryResponse.revision)
+        #expect(true == refundHistoryResponse.hasMore)
         TestingUtility.confirmCodableInternallyConsistent(refundHistoryResponse)
     }
     
-    public func testGetStatusOfSubscriptionRenewalDateExtensions() async throws {
+    @Test func getStatusOfSubscriptionRenewalDateExtensions() async throws {
         let client = try await getClientWithBody("resources/models/getStatusOfSubscriptionRenewalDateExtensionsResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/subscriptions/extend/mass/20fba8a0-2b80-4a7d-a17f-85c1854727f8/com.example.product", request.url)
-            XCTAssertNil(request.body)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/subscriptions/extend/mass/20fba8a0-2b80-4a7d-a17f-85c1854727f8/com.example.product" == request.url)
+            #expect(request.body == nil)
         }
         
         let response = await client.getStatusOfSubscriptionRenewalDateExtensions(requestIdentifier: "com.example.product", productId: "20fba8a0-2b80-4a7d-a17f-85c1854727f8")
         
         guard case .success(let massExtendRenewalDateStatusResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("20fba8a0-2b80-4a7d-a17f-85c1854727f8", massExtendRenewalDateStatusResponse.requestIdentifier)
-        XCTAssertEqual(true, massExtendRenewalDateStatusResponse.complete)
-        XCTAssertEqual(Date(timeIntervalSince1970: 1698148900), massExtendRenewalDateStatusResponse.completeDate)
-        XCTAssertEqual(30, massExtendRenewalDateStatusResponse.succeededCount)
-        XCTAssertEqual(2, massExtendRenewalDateStatusResponse.failedCount)
+        #expect("20fba8a0-2b80-4a7d-a17f-85c1854727f8" == massExtendRenewalDateStatusResponse.requestIdentifier)
+        #expect(true == massExtendRenewalDateStatusResponse.complete)
+        #expect(Date(timeIntervalSince1970: 1698148900) == massExtendRenewalDateStatusResponse.completeDate)
+        #expect(30 == massExtendRenewalDateStatusResponse.succeededCount)
+        #expect(2 == massExtendRenewalDateStatusResponse.failedCount)
         TestingUtility.confirmCodableInternallyConsistent(massExtendRenewalDateStatusResponse)
     }
     
-    public func testGetTestNotificationStatus() async throws {
+    @Test func getTestNotificationStatus() async throws {
         let client = try await getClientWithBody("resources/models/getTestNotificationStatusResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/notifications/test/8cd2974c-f905-492a-bf9a-b2f47c791d19", request.url)
-            XCTAssertNil(request.body)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/notifications/test/8cd2974c-f905-492a-bf9a-b2f47c791d19" == request.url)
+            #expect(request.body == nil)
         }
         
         let response = await client.getTestNotificationStatus(testNotificationToken: "8cd2974c-f905-492a-bf9a-b2f47c791d19")
         
         guard case .success(let checkTestNotificationResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("signed_payload", checkTestNotificationResponse.signedPayload)
+        #expect("signed_payload" == checkTestNotificationResponse.signedPayload)
         let sendAttemptItems = [
             SendAttemptItem(
                 attemptDate: Date(timeIntervalSince1970: 1698148900),
@@ -202,22 +203,22 @@ final class AppStoreServerAPIClientTests: XCTestCase {
                 sendAttemptResult: SendAttemptResult.success
             )
         ]
-        XCTAssertEqual(sendAttemptItems, checkTestNotificationResponse.sendAttempts)
+        #expect(sendAttemptItems == checkTestNotificationResponse.sendAttempts)
         TestingUtility.confirmCodableInternallyConsistent(checkTestNotificationResponse)
     }
     
-    public func testGetNotificationHistory() async throws {
+    @Test func getNotificationHistory() async throws {
         let client = try await getClientWithBody("resources/models/getNotificationHistoryResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/notifications/history?paginationToken=a036bc0e-52b8-4bee-82fc-8c24cb6715d6", request.url)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/notifications/history?paginationToken=a036bc0e-52b8-4bee-82fc-8c24cb6715d6" == request.url)
             
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual(1698148900000, decodedJson["startDate"] as! Int)
-            XCTAssertEqual(1698148950000, decodedJson["endDate"] as! Int)
-            XCTAssertEqual("SUBSCRIBED", decodedJson["notificationType"] as! String)
-            XCTAssertEqual("INITIAL_BUY", decodedJson["notificationSubtype"] as! String)
-            XCTAssertEqual("999733843", decodedJson["transactionId"] as! String)
-            XCTAssertEqual(true, decodedJson["onlyFailures"] as! Bool)
+            #expect(1698148900000 == decodedJson["startDate"] as! Int)
+            #expect(1698148950000 == decodedJson["endDate"] as! Int)
+            #expect("SUBSCRIBED" == decodedJson["notificationType"] as! String)
+            #expect("INITIAL_BUY" == decodedJson["notificationSubtype"] as! String)
+            #expect("999733843" == decodedJson["transactionId"] as! String)
+            #expect(true == decodedJson["onlyFailures"] as! Bool)
         }
         
         let notificationHistoryRequest = NotificationHistoryRequest(
@@ -234,11 +235,11 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.getNotificationHistory(paginationToken: "a036bc0e-52b8-4bee-82fc-8c24cb6715d6", notificationHistoryRequest: notificationHistoryRequest)
         
         guard case .success(let notificationHistoryResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("57715481-805a-4283-8499-1c19b5d6b20a", notificationHistoryResponse.paginationToken)
-        XCTAssertEqual(true, notificationHistoryResponse.hasMore)
+        #expect("57715481-805a-4283-8499-1c19b5d6b20a" == notificationHistoryResponse.paginationToken)
+        #expect(true == notificationHistoryResponse.hasMore)
         let expectedNotificationHistory = [
             NotificationHistoryResponseItem(
                 sendAttempts: [
@@ -261,15 +262,15 @@ final class AppStoreServerAPIClientTests: XCTestCase {
                 ], signedPayload: "signed_payload_two"
             )
         ]
-        XCTAssertEqual(expectedNotificationHistory, notificationHistoryResponse.notificationHistory)
+        #expect(expectedNotificationHistory == notificationHistoryResponse.notificationHistory)
         TestingUtility.confirmCodableInternallyConsistent(notificationHistoryResponse)
     }
     
-    public func testGetNotificationHistoryWithMicrosecondValues() async throws {
+    @Test func getNotificationHistoryWithMicrosecondValues() async throws {
         let client = try await getClientWithBody("resources/models/getNotificationHistoryResponse.json") { request, body in
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual(1698148900000, decodedJson["startDate"] as! Int)
-            XCTAssertEqual(1698148950000, decodedJson["endDate"] as! Int)
+            #expect(1698148900000 == decodedJson["startDate"] as! Int)
+            #expect(1698148950000 == decodedJson["endDate"] as! Int)
         }
 
         let notificationHistoryRequest = NotificationHistoryRequest(
@@ -284,11 +285,11 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let _ = await client.getNotificationHistory(paginationToken: "a036bc0e-52b8-4bee-82fc-8c24cb6715d6", notificationHistoryRequest: notificationHistoryRequest)
     }
 
-    public func testGetNotificationHistoryWithUnknownNotificationTypeAndSubtype() async throws {
+    @Test func getNotificationHistoryWithUnknownNotificationTypeAndSubtype() async throws {
         let client = try await getClientWithBody("resources/models/getNotificationHistoryResponse.json") { request, body in
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("NEW_NOTIFICATION_TYPE", decodedJson["notificationType"] as! String)
-            XCTAssertEqual("NEW_SUBTYPE", decodedJson["notificationSubtype"] as! String)
+            #expect("NEW_NOTIFICATION_TYPE" == decodedJson["notificationType"] as! String)
+            #expect("NEW_SUBTYPE" == decodedJson["notificationSubtype"] as! String)
         }
 
         let notificationHistoryRequest = NotificationHistoryRequest(
@@ -301,30 +302,31 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.getNotificationHistory(paginationToken: nil, notificationHistoryRequest: notificationHistoryRequest)
 
         guard case .success = response else {
-            XCTFail()
+            Issue.record()
             return
         }
     }
     
-    public func testGetTransactionHistoryV1() async throws {
+    @available(*, deprecated, message: "Covers deprecated API")
+    @Test func getTransactionHistoryV1() async throws {
         let client = try await getClientWithBody("resources/models/transactionHistoryResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
+            #expect(.GET == request.method)
             let url = request.url
             let urlComponents = URLComponents(string: url)
-            XCTAssertEqual("/inApps/v1/history/1234", urlComponents?.path)
+            #expect("/inApps/v1/history/1234" == urlComponents?.path)
             let params: [String: [String]] = (urlComponents?.queryItems?.reduce(into: [String:[String]](), { dict, item in
                 dict[item.name, default: []].append(item.value!)
             }))!
-            XCTAssertEqual(["revision_input"], params["revision"])
-            XCTAssertEqual(["123455"], params["startDate"])
-            XCTAssertEqual(["123456"], params["endDate"])
-            XCTAssertEqual(["com.example.1", "com.example.2"], params["productId"])
-            XCTAssertEqual(["CONSUMABLE", "AUTO_RENEWABLE"], params["productType"])
-            XCTAssertEqual(["ASCENDING"], params["sort"])
-            XCTAssertEqual(["sub_group_id", "sub_group_id_2"], params["subscriptionGroupIdentifier"])
-            XCTAssertEqual(["FAMILY_SHARED"], params["inAppOwnershipType"])
-            XCTAssertEqual(["false"], params["revoked"])
-            XCTAssertNil(request.body)
+            #expect(["revision_input"] == params["revision"])
+            #expect(["123455"] == params["startDate"])
+            #expect(["123456"] == params["endDate"])
+            #expect(["com.example.1", "com.example.2"] == params["productId"])
+            #expect(["CONSUMABLE", "AUTO_RENEWABLE"] == params["productType"])
+            #expect(["ASCENDING"] == params["sort"])
+            #expect(["sub_group_id", "sub_group_id_2"] == params["subscriptionGroupIdentifier"])
+            #expect(["FAMILY_SHARED"] == params["inAppOwnershipType"])
+            #expect(["false"] == params["revoked"])
+            #expect(request.body == nil)
         }
         
         let request = TransactionHistoryRequest(
@@ -341,38 +343,38 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.getTransactionHistory(anyTransactionId: "1234", revision: "revision_input", transactionHistoryRequest: request)
         
         guard case .success(let historyResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("revision_output", historyResponse.revision)
-        XCTAssertEqual(true, historyResponse.hasMore)
-        XCTAssertEqual("com.example", historyResponse.bundleId)
-        XCTAssertEqual(323232, historyResponse.appAppleId)
-        XCTAssertEqual(AppStoreEnvironment.localTesting, historyResponse.environment)
-        XCTAssertEqual("LocalTesting", historyResponse.rawEnvironment)
-        XCTAssertEqual(["signed_transaction_value", "signed_transaction_value2"], historyResponse.signedTransactions)
+        #expect("revision_output" == historyResponse.revision)
+        #expect(true == historyResponse.hasMore)
+        #expect("com.example" == historyResponse.bundleId)
+        #expect(323232 == historyResponse.appAppleId)
+        #expect(AppStoreEnvironment.localTesting == historyResponse.environment)
+        #expect("LocalTesting" == historyResponse.rawEnvironment)
+        #expect(["signed_transaction_value", "signed_transaction_value2"] == historyResponse.signedTransactions)
         TestingUtility.confirmCodableInternallyConsistent(historyResponse)
     }
     
-    public func testGetTransactionHistoryV2() async throws {
+    @Test func getTransactionHistoryV2() async throws {
         let client = try await getClientWithBody("resources/models/transactionHistoryResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
+            #expect(.GET == request.method)
             let url = request.url
             let urlComponents = URLComponents(string: url)
-            XCTAssertEqual("/inApps/v2/history/1234", urlComponents?.path)
+            #expect("/inApps/v2/history/1234" == urlComponents?.path)
             let params: [String: [String]] = (urlComponents?.queryItems?.reduce(into: [String:[String]](), { dict, item in
                 dict[item.name, default: []].append(item.value!)
             }))!
-            XCTAssertEqual(["revision_input"], params["revision"])
-            XCTAssertEqual(["123455"], params["startDate"])
-            XCTAssertEqual(["123456"], params["endDate"])
-            XCTAssertEqual(["com.example.1", "com.example.2"], params["productId"])
-            XCTAssertEqual(["CONSUMABLE", "AUTO_RENEWABLE"], params["productType"])
-            XCTAssertEqual(["ASCENDING"], params["sort"])
-            XCTAssertEqual(["sub_group_id", "sub_group_id_2"], params["subscriptionGroupIdentifier"])
-            XCTAssertEqual(["FAMILY_SHARED"], params["inAppOwnershipType"])
-            XCTAssertEqual(["false"], params["revoked"])
-            XCTAssertNil(request.body)
+            #expect(["revision_input"] == params["revision"])
+            #expect(["123455"] == params["startDate"])
+            #expect(["123456"] == params["endDate"])
+            #expect(["com.example.1", "com.example.2"] == params["productId"])
+            #expect(["CONSUMABLE", "AUTO_RENEWABLE"] == params["productType"])
+            #expect(["ASCENDING"] == params["sort"])
+            #expect(["sub_group_id", "sub_group_id_2"] == params["subscriptionGroupIdentifier"])
+            #expect(["FAMILY_SHARED"] == params["inAppOwnershipType"])
+            #expect(["false"] == params["revoked"])
+            #expect(request.body == nil)
         }
         
         let request = TransactionHistoryRequest(
@@ -389,136 +391,137 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.getTransactionHistory(anyTransactionId: "1234", revision: "revision_input", transactionHistoryRequest: request, version: .v2)
         
         guard case .success(let historyResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("revision_output", historyResponse.revision)
-        XCTAssertEqual(true, historyResponse.hasMore)
-        XCTAssertEqual("com.example", historyResponse.bundleId)
-        XCTAssertEqual(323232, historyResponse.appAppleId)
-        XCTAssertEqual(AppStoreEnvironment.localTesting, historyResponse.environment)
-        XCTAssertEqual("LocalTesting", historyResponse.rawEnvironment)
-        XCTAssertEqual(["signed_transaction_value", "signed_transaction_value2"], historyResponse.signedTransactions)
+        #expect("revision_output" == historyResponse.revision)
+        #expect(true == historyResponse.hasMore)
+        #expect("com.example" == historyResponse.bundleId)
+        #expect(323232 == historyResponse.appAppleId)
+        #expect(AppStoreEnvironment.localTesting == historyResponse.environment)
+        #expect("LocalTesting" == historyResponse.rawEnvironment)
+        #expect(["signed_transaction_value", "signed_transaction_value2"] == historyResponse.signedTransactions)
         TestingUtility.confirmCodableInternallyConsistent(historyResponse)
     }
     
-    public func testGetTransactionInfo() async throws {
+    @Test func getTransactionInfo() async throws {
         let client = try await getClientWithBody("resources/models/transactionInfoResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/transactions/1234", request.url)
-            XCTAssertNil(request.body)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/transactions/1234" == request.url)
+            #expect(request.body == nil)
         }
         
         let response = await client.getTransactionInfo(transactionId: "1234")
         
         guard case .success(let transactionInfoResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("signed_transaction_info_value", transactionInfoResponse.signedTransactionInfo)
+        #expect("signed_transaction_info_value" == transactionInfoResponse.signedTransactionInfo)
         TestingUtility.confirmCodableInternallyConsistent(transactionInfoResponse)
     }
     
-    public func testPathParametersArePercentEncoded() async throws {
+    @Test func pathParametersArePercentEncoded() async throws {
         let client = try await getClientWithBody("resources/models/transactionInfoResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/transactions/..%2F..%2Fv1%2Fnotifications%2Ftest%3Ffoo%3Dbar%23fragment", request.url)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/transactions/..%2F..%2Fv1%2Fnotifications%2Ftest%3Ffoo%3Dbar%23fragment" == request.url)
         }
 
         let response = await client.getTransactionInfo(transactionId: "../../v1/notifications/test?foo=bar#fragment")
 
         guard case .success = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testMultiplePathParametersArePercentEncoded() async throws {
+    @Test func multiplePathParametersArePercentEncoded() async throws {
         let client = try await getClientWithBody("resources/models/getDefaultMessageResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/default/com.example%2Fproduct/en%20US", request.url)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/default/com.example%2Fproduct/en%20US" == request.url)
         }
 
         let response = await client.getDefaultMessage(productId: "com.example/product", locale: "en US")
 
         guard case .success = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testDotAndEmptyPathParametersAreRejected() async throws {
+    @Test func dotAndEmptyPathParametersAreRejected() async throws {
         let client = try await getClientWithBody("resources/models/transactionInfoResponse.json") { request, body in
-            XCTAssertTrue(false)
+            Issue.record()
         }
 
         for pathParameter in ["..", ".", ""] {
             guard case .failure(let failure) = await client.getTransactionInfo(transactionId: pathParameter) else {
-                XCTAssertTrue(false)
+                Issue.record()
                 return
             }
-            XCTAssertNil(failure.statusCode)
+            #expect(failure.statusCode == nil)
             guard case .failure = await client.getDefaultMessage(productId: "com.example", locale: pathParameter) else {
-                XCTAssertTrue(false)
+                Issue.record()
                 return
             }
         }
     }
 
-    public func testLookUpOrderId() async throws {
+    @Test func lookUpOrderId() async throws {
         let client = try await getClientWithBody("resources/models/lookupOrderIdResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/lookup/W002182", request.url)
-            XCTAssertNil(request.body)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/lookup/W002182" == request.url)
+            #expect(request.body == nil)
         }
         
         let response = await client.lookUpOrderId(orderId: "W002182")
         
         guard case .success(let orderLookupResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(OrderLookupStatus.invalid, orderLookupResponse.status)
-        XCTAssertEqual(1, orderLookupResponse.rawStatus)
-        XCTAssertEqual(["signed_transaction_one", "signed_transaction_two"], orderLookupResponse.signedTransactions)
+        #expect(OrderLookupStatus.invalid == orderLookupResponse.status)
+        #expect(1 == orderLookupResponse.rawStatus)
+        #expect(["signed_transaction_one", "signed_transaction_two"] == orderLookupResponse.signedTransactions)
         TestingUtility.confirmCodableInternallyConsistent(orderLookupResponse)
     }
     
-    public func testRequestTestNotification() async throws {
+    @Test func requestTestNotification() async throws {
         let client = try await getClientWithBody("resources/models/requestTestNotificationResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/notifications/test", request.url)
-            XCTAssertNil(request.body)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/notifications/test" == request.url)
+            #expect(request.body == nil)
         }
         
         let response = await client.requestTestNotification()
         
         guard case .success(let sendTestNotificationResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("ce3af791-365e-4c60-841b-1674b43c1609", sendTestNotificationResponse.testNotificationToken)
+        #expect("ce3af791-365e-4c60-841b-1674b43c1609" == sendTestNotificationResponse.testNotificationToken)
         TestingUtility.confirmCodableInternallyConsistent(sendTestNotificationResponse)
     }
     
-    public func testSendConsumptionData() async throws {
+    @available(*, deprecated, message: "Covers deprecated API")
+    @Test func sendConsumptionData() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.PUT, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/transactions/consumption/49571273", request.url)
-            XCTAssertEqual(["application/json"], request.headers["Content-Type"])
+            #expect(.PUT == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/transactions/consumption/49571273" == request.url)
+            #expect(["application/json"] == request.headers["Content-Type"])
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual(true, decodedJson["customerConsented"] as! Bool)
-            XCTAssertEqual(1, decodedJson["consumptionStatus"] as! Int)
-            XCTAssertEqual(2, decodedJson["platform"] as! Int)
-            XCTAssertEqual(false, decodedJson["sampleContentProvided"] as! Bool)
-            XCTAssertEqual(3, decodedJson["deliveryStatus"] as! Int)
-            XCTAssertEqual("7389a31a-fb6d-4569-a2a6-db7d85d84813", decodedJson["appAccountToken"] as! String)
-            XCTAssertEqual(4, decodedJson["accountTenure"] as! Int)
-            XCTAssertEqual(5, decodedJson["playTime"] as! Int)
-            XCTAssertEqual(6, decodedJson["lifetimeDollarsRefunded"] as! Int)
-            XCTAssertEqual(7, decodedJson["lifetimeDollarsPurchased"] as! Int)
-            XCTAssertEqual(4, decodedJson["userStatus"] as! Int)
-            XCTAssertEqual(3, decodedJson["refundPreference"] as! Int)
+            #expect(true == decodedJson["customerConsented"] as! Bool)
+            #expect(1 == decodedJson["consumptionStatus"] as! Int)
+            #expect(2 == decodedJson["platform"] as! Int)
+            #expect(false == decodedJson["sampleContentProvided"] as! Bool)
+            #expect(3 == decodedJson["deliveryStatus"] as! Int)
+            #expect("7389a31a-fb6d-4569-a2a6-db7d85d84813" == decodedJson["appAccountToken"] as! String)
+            #expect(4 == decodedJson["accountTenure"] as! Int)
+            #expect(5 == decodedJson["playTime"] as! Int)
+            #expect(6 == decodedJson["lifetimeDollarsRefunded"] as! Int)
+            #expect(7 == decodedJson["lifetimeDollarsPurchased"] as! Int)
+            #expect(4 == decodedJson["userStatus"] as! Int)
+            #expect(3 == decodedJson["refundPreference"] as! Int)
         }
 
         let consumptionRequest = ConsumptionRequestV1(
@@ -539,28 +542,29 @@ final class AppStoreServerAPIClientTests: XCTestCase {
 
         let response = await client.sendConsumptionData(transactionId: "49571273", consumptionRequest: consumptionRequest)
         guard case .success(_) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
     
-    public func testSendConsumptionDataWithNullAppAccountToken() async throws {
+    @available(*, deprecated, message: "Covers deprecated API")
+    @Test func sendConsumptionDataWithNullAppAccountToken() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.PUT, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/transactions/consumption/49571273", request.url)
-            XCTAssertEqual(["application/json"], request.headers["Content-Type"])
+            #expect(.PUT == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/transactions/consumption/49571273" == request.url)
+            #expect(["application/json"] == request.headers["Content-Type"])
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual(true, decodedJson["customerConsented"] as! Bool)
-            XCTAssertEqual(1, decodedJson["consumptionStatus"] as! Int)
-            XCTAssertEqual(2, decodedJson["platform"] as! Int)
-            XCTAssertEqual(false, decodedJson["sampleContentProvided"] as! Bool)
-            XCTAssertEqual(3, decodedJson["deliveryStatus"] as! Int)
-            XCTAssertEqual("", decodedJson["appAccountToken"] as! String)
-            XCTAssertEqual(4, decodedJson["accountTenure"] as! Int)
-            XCTAssertEqual(5, decodedJson["playTime"] as! Int)
-            XCTAssertEqual(6, decodedJson["lifetimeDollarsRefunded"] as! Int)
-            XCTAssertEqual(7, decodedJson["lifetimeDollarsPurchased"] as! Int)
-            XCTAssertEqual(4, decodedJson["userStatus"] as! Int)
+            #expect(true == decodedJson["customerConsented"] as! Bool)
+            #expect(1 == decodedJson["consumptionStatus"] as! Int)
+            #expect(2 == decodedJson["platform"] as! Int)
+            #expect(false == decodedJson["sampleContentProvided"] as! Bool)
+            #expect(3 == decodedJson["deliveryStatus"] as! Int)
+            #expect("" == decodedJson["appAccountToken"] as! String)
+            #expect(4 == decodedJson["accountTenure"] as! Int)
+            #expect(5 == decodedJson["playTime"] as! Int)
+            #expect(6 == decodedJson["lifetimeDollarsRefunded"] as! Int)
+            #expect(7 == decodedJson["lifetimeDollarsPurchased"] as! Int)
+            #expect(4 == decodedJson["userStatus"] as! Int)
         }
 
         let consumptionRequest = ConsumptionRequestV1(
@@ -581,22 +585,22 @@ final class AppStoreServerAPIClientTests: XCTestCase {
 
         let response = await client.sendConsumptionData(transactionId: "49571273", consumptionRequest: consumptionRequest)
         guard case .success(_) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testSendConsumptionInformation() async throws {
+    @Test func sendConsumptionInformation() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.PUT, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v2/transactions/consumption/49571273", request.url)
-            XCTAssertEqual(["application/json"], request.headers["Content-Type"])
+            #expect(.PUT == request.method)
+            #expect("https://local-testing-base-url/inApps/v2/transactions/consumption/49571273" == request.url)
+            #expect(["application/json"] == request.headers["Content-Type"])
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual(true, decodedJson["customerConsented"] as! Bool)
-            XCTAssertEqual(false, decodedJson["sampleContentProvided"] as! Bool)
-            XCTAssertEqual("DELIVERED", decodedJson["deliveryStatus"] as! String)
-            XCTAssertEqual(50000, decodedJson["consumptionPercentage"] as! Int)
-            XCTAssertEqual("GRANT_FULL", decodedJson["refundPreference"] as! String)
+            #expect(true == decodedJson["customerConsented"] as! Bool)
+            #expect(false == decodedJson["sampleContentProvided"] as! Bool)
+            #expect("DELIVERED" == decodedJson["deliveryStatus"] as! String)
+            #expect(50000 == decodedJson["consumptionPercentage"] as! Int)
+            #expect("GRANT_FULL" == decodedJson["refundPreference"] as! String)
         }
 
         let consumptionRequest = try ConsumptionRequest(
@@ -610,22 +614,22 @@ final class AppStoreServerAPIClientTests: XCTestCase {
 
         let response = await client.sendConsumptionInformation(transactionId: "49571273", consumptionRequest: consumptionRequest)
         guard case .success(_) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testSendConsumptionInformationWithMinimalFields() async throws {
+    @Test func sendConsumptionInformationWithMinimalFields() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.PUT, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v2/transactions/consumption/49571273", request.url)
-            XCTAssertEqual(["application/json"], request.headers["Content-Type"])
+            #expect(.PUT == request.method)
+            #expect("https://local-testing-base-url/inApps/v2/transactions/consumption/49571273" == request.url)
+            #expect(["application/json"] == request.headers["Content-Type"])
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual(true, decodedJson["customerConsented"] as! Bool)
-            XCTAssertEqual(false, decodedJson["sampleContentProvided"] as! Bool)
-            XCTAssertEqual("UNDELIVERED_QUALITY_ISSUE", decodedJson["deliveryStatus"] as! String)
-            XCTAssertNil(decodedJson["consumptionPercentage"])
-            XCTAssertNil(decodedJson["refundPreference"])
+            #expect(true == decodedJson["customerConsented"] as! Bool)
+            #expect(false == decodedJson["sampleContentProvided"] as! Bool)
+            #expect("UNDELIVERED_QUALITY_ISSUE" == decodedJson["deliveryStatus"] as! String)
+            #expect(decodedJson["consumptionPercentage"] == nil)
+            #expect(decodedJson["refundPreference"] == nil)
         }
 
         let consumptionRequest = try ConsumptionRequest(
@@ -637,12 +641,12 @@ final class AppStoreServerAPIClientTests: XCTestCase {
 
         let response = await client.sendConsumptionInformation(transactionId: "49571273", consumptionRequest: consumptionRequest)
         guard case .success(_) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testSendConsumptionInformationConsumptionPercentageOutOfRangeError() async throws {
+    @Test func sendConsumptionInformationConsumptionPercentageOutOfRangeError() async throws {
         let body = TestingUtility.readFile("resources/models/consumptionPercentageOutOfRangeError.json")
         let client = try await getAppStoreServerAPIClient(body, .badRequest, nil)
         let consumptionRequest = try ConsumptionRequest(
@@ -653,97 +657,97 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         )
         let result = await client.sendConsumptionInformation(transactionId: "49571273", consumptionRequest: consumptionRequest)
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(400, failure.statusCode)
-        XCTAssertEqual(APIError.consumptionPercentageOutOfRange, failure.apiError)
-        XCTAssertEqual(4000207, failure.rawApiError)
-        XCTAssertEqual("Invalid request. The consumption percentage is outside the valid range.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(400 == failure.statusCode)
+        #expect(APIError.consumptionPercentageOutOfRange == failure.apiError)
+        #expect(4000207 == failure.rawApiError)
+        #expect("Invalid request. The consumption percentage is outside the valid range." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
     }
 
     
-    public func testHeaders() async throws {
+    @Test func headers() async throws {
         let client = try await getClientWithBody("resources/models/transactionInfoResponse.json") { request, body in
             let headers = request.headers
-            XCTAssertTrue(headers.first(name: "User-Agent")!.starts(with: "app-store-server-library/swift"))
-            XCTAssertEqual("application/json", headers.first(name: "Accept"))
+            #expect(headers.first(name: "User-Agent")!.starts(with: "app-store-server-library/swift"))
+            #expect("application/json" == headers.first(name: "Accept"))
             let authorization = headers.first(name: "Authorization")!
-            XCTAssertTrue(authorization.starts(with: "Bearer "))
+            #expect(authorization.starts(with: "Bearer "))
             let tokenComponents = authorization[authorization.index(authorization.startIndex, offsetBy: 7)...]
                 .components(separatedBy: ".")
             guard let headerData = Data(base64Encoded: base64URLToBase64(tokenComponents[0])),
                   let payloadData = Data(base64Encoded: base64URLToBase64(tokenComponents[1])) else {
-                XCTAssertTrue(false)
+                Issue.record()
                 return
             }
             let header = try JSONSerialization.jsonObject(with: headerData) as! [String: Any]
             let payload = try JSONSerialization.jsonObject(with: payloadData) as! [String: Any]
             
-            XCTAssertEqual("appstoreconnect-v1", payload["aud"] as! String)
-            XCTAssertEqual("issuerId", payload["iss"] as! String)
-            XCTAssertEqual("keyId", header["kid"] as! String)
-            XCTAssertEqual("com.example", payload["bid"] as! String)
-            XCTAssertEqual("ES256", header["alg"] as! String)
+            #expect("appstoreconnect-v1" == payload["aud"] as! String)
+            #expect("issuerId" == payload["iss"] as! String)
+            #expect("keyId" == header["kid"] as! String)
+            #expect("com.example" == payload["bid"] as! String)
+            #expect("ES256" == header["alg"] as! String)
             let payloadString = String(decoding: payloadData, as: UTF8.self)
-            XCTAssertNotNil(payloadString.range(of: #""iat":[0-9]+[,}]"#, options: .regularExpression))
-            XCTAssertNotNil(payloadString.range(of: #""exp":[0-9]+[,}]"#, options: .regularExpression))
+            #expect(payloadString.range(of: #""iat":[0-9]+[,}]"#, options: .regularExpression) != nil)
+            #expect(payloadString.range(of: #""exp":[0-9]+[,}]"#, options: .regularExpression) != nil)
             let issuedAt = (payload["iat"] as! NSNumber).int64Value
             let expiration = (payload["exp"] as! NSNumber).int64Value
-            XCTAssertLessThanOrEqual(abs(issuedAt - Int64(Date().timeIntervalSince1970)), 60)
-            XCTAssertLessThanOrEqual(abs(expiration - issuedAt - 300), 1)
+            #expect(abs(issuedAt - Int64(Date().timeIntervalSince1970)) <= 60)
+            #expect(abs(expiration - issuedAt - 300) <= 1)
         }
         
         let _ = await client.getTransactionInfo(transactionId: "1234")
     }
     
-    public func testAPIError() async throws {
+    @Test func apiError() async throws {
         let body = TestingUtility.readFile("resources/models/apiException.json")
         let client = try await getAppStoreServerAPIClient(body, .internalServerError, nil)
         let result = await client.getTransactionInfo(transactionId: "1234")
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(500, failure.statusCode)
-        XCTAssertEqual(APIError.generalInternal, failure.apiError)
-        XCTAssertEqual(5000000, failure.rawApiError)
-        XCTAssertEqual("An unknown error occurred.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(500 == failure.statusCode)
+        #expect(APIError.generalInternal == failure.apiError)
+        #expect(5000000 == failure.rawApiError)
+        #expect("An unknown error occurred." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
     }
     
-    public func testAPITooManyRequests() async throws {
+    @Test func apiTooManyRequests() async throws {
         let body = TestingUtility.readFile("resources/models/apiTooManyRequestsException.json")
         let client = try await getAppStoreServerAPIClient(body, .tooManyRequests, nil)
         let result = await client.getTransactionInfo(transactionId: "1234")
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(429, failure.statusCode)
-        XCTAssertEqual(APIError.rateLimitExceeded, failure.apiError)
-        XCTAssertEqual(4290000, failure.rawApiError)
-        XCTAssertEqual("Rate limit exceeded.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
-        XCTAssertNil(failure.retryAfter)
+        #expect(429 == failure.statusCode)
+        #expect(APIError.rateLimitExceeded == failure.apiError)
+        #expect(4290000 == failure.rawApiError)
+        #expect("Rate limit exceeded." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
+        #expect(failure.retryAfter == nil)
     }
 
-    public func testAPITooManyRequestsWithRetryAfter() async throws {
+    @Test func apiTooManyRequestsWithRetryAfter() async throws {
         let body = TestingUtility.readFile("resources/models/apiTooManyRequestsException.json")
         let client = try await getAppStoreServerAPIClient(body, .tooManyRequests, nil, [("Retry-After", "1698148900000")])
         let result = await client.getTransactionInfo(transactionId: "1234")
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(429, failure.statusCode)
-        XCTAssertEqual(APIError.rateLimitExceeded, failure.apiError)
-        XCTAssertEqual(Date(timeIntervalSince1970: 1698148900), failure.retryAfter)
-        XCTAssertEqual(["1698148900000"], failure.headers["retry-after"])
+        #expect(429 == failure.statusCode)
+        #expect(APIError.rateLimitExceeded == failure.apiError)
+        #expect(Date(timeIntervalSince1970: 1698148900) == failure.retryAfter)
+        #expect(["1698148900000"] == failure.headers["retry-after"])
     }
 
-    public func testAPITooManyRequestsWithMalformedRetryAfter() async throws {
+    @Test func apiTooManyRequestsWithMalformedRetryAfter() async throws {
         let body = TestingUtility.readFile("resources/models/apiTooManyRequestsException.json")
         let rawRetryAfterValues = ["", " ", "not-a-number", "1698148900000.0", "+1698148900000",
                                    "-1698148900000", "1698148900000abc", "99999999999999999999",
@@ -752,106 +756,106 @@ final class AppStoreServerAPIClientTests: XCTestCase {
             let client = try await getAppStoreServerAPIClient(body, .tooManyRequests, nil, [("Retry-After", rawRetryAfter)])
             let result = await client.getTransactionInfo(transactionId: "1234")
             guard case .failure(let failure) = result else {
-                XCTAssertTrue(false)
+                Issue.record()
                 return
             }
-            XCTAssertEqual(429, failure.statusCode)
-            XCTAssertNil(failure.retryAfter, "Expected no retryAfter for raw value \"\(rawRetryAfter)\"")
+            #expect(429 == failure.statusCode)
+            #expect(failure.retryAfter == nil, "Expected no retryAfter for raw value \"\(rawRetryAfter)\"")
         }
     }
     
-    public func testAPIUnknownError() async throws {
+    @Test func apiUnknownError() async throws {
         let body = TestingUtility.readFile("resources/models/apiUnknownError.json")
         let client = try await getAppStoreServerAPIClient(body, .badRequest, nil)
         let result = await client.getTransactionInfo(transactionId: "1234")
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(400, failure.statusCode)
-        XCTAssertNil(failure.apiError)
-        XCTAssertEqual(9990000, failure.rawApiError)
-        XCTAssertEqual("Testing error.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(400 == failure.statusCode)
+        #expect(failure.apiError == nil)
+        #expect(9990000 == failure.rawApiError)
+        #expect("Testing error." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
     }
 
-    public func testAPIErrorWithoutErrorMessage() async throws {
+    @Test func apiErrorWithoutErrorMessage() async throws {
         let client = try await getAppStoreServerAPIClient("{\"errorCode\": 4000006}", .badRequest, nil)
         let result = await client.getTransactionInfo(transactionId: "1234")
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(400, failure.statusCode)
-        XCTAssertEqual(APIError.invalidTransactionId, failure.apiError)
-        XCTAssertEqual(4000006, failure.rawApiError)
-        XCTAssertNil(failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(400 == failure.statusCode)
+        #expect(APIError.invalidTransactionId == failure.apiError)
+        #expect(4000006 == failure.rawApiError)
+        #expect(failure.errorMessage == nil)
+        #expect(failure.causedBy == nil)
     }
 
-    public func testErrorPayloadInitializer() throws {
+    @Test func errorPayloadInitializer() throws {
         let errorPayload = ErrorPayload(errorCode: 4000006, errorMessage: "Invalid transaction id.")
-        XCTAssertEqual(4000006, errorPayload.errorCode)
-        XCTAssertEqual("Invalid transaction id.", errorPayload.errorMessage)
+        #expect(4000006 == errorPayload.errorCode)
+        #expect("Invalid transaction id." == errorPayload.errorMessage)
         TestingUtility.confirmCodableInternallyConsistent(errorPayload)
         let emptyErrorPayload = ErrorPayload()
-        XCTAssertNil(emptyErrorPayload.errorCode)
-        XCTAssertNil(emptyErrorPayload.errorMessage)
+        #expect(emptyErrorPayload.errorCode == nil)
+        #expect(emptyErrorPayload.errorMessage == nil)
     }
 
-    public func testAPIErrorCodes() async throws {
-        XCTAssertEqual(APIError.invalidRefundPreference, APIError(rawValue: 4000044))
-        XCTAssertEqual(APIError.consumptionPercentageOutOfRange, APIError(rawValue: 4000207))
-        XCTAssertEqual(APIError.undeliveredConsumptionPercentageNonZero, APIError(rawValue: 4000208))
-        XCTAssertEqual(APIError.consumptionPercentageAutoRenewableSubscription, APIError(rawValue: 4000209))
-        XCTAssertEqual(APIError.advancedCommerceTransactionNotSupported, APIError(rawValue: 4000210))
-        XCTAssertEqual(APIError.invalidAssignedTransactionNotSupported, APIError(rawValue: 4000227))
-        XCTAssertEqual(APIError.assignedSubscriptionExtensionIneligible, APIError(rawValue: 4030028))
-        XCTAssertEqual(APIError.invalidCurrency, APIError(rawValue: 4000053))
-        XCTAssertEqual(APIError.nullRequestInfo, APIError(rawValue: 4000079))
-        XCTAssertEqual(APIError.repeatedRequestReferenceId, APIError(rawValue: 4000097))
-        XCTAssertEqual(APIError.removalAllNotAllowed, APIError(rawValue: 4000168))
-        XCTAssertEqual(APIError.freeTrialOfferMustUsePeriodCountOfOne, APIError(rawValue: 4000223))
-        XCTAssertEqual(APIError.unauthorized, APIError(rawValue: 4010000))
-        XCTAssertEqual(APIError.subscriptionDoesNotExist, APIError(rawValue: 4030008))
-        XCTAssertEqual(APIError.migrationNotAllowedWhenPriceIncreaseCommunicated, APIError(rawValue: 4030027))
-        XCTAssertEqual(APIError.productNotFound, APIError(rawValue: 4040016))
+    @Test func apiErrorCodes() async throws {
+        #expect(APIError.invalidRefundPreference == APIError(rawValue: 4000044))
+        #expect(APIError.consumptionPercentageOutOfRange == APIError(rawValue: 4000207))
+        #expect(APIError.undeliveredConsumptionPercentageNonZero == APIError(rawValue: 4000208))
+        #expect(APIError.consumptionPercentageAutoRenewableSubscription == APIError(rawValue: 4000209))
+        #expect(APIError.advancedCommerceTransactionNotSupported == APIError(rawValue: 4000210))
+        #expect(APIError.invalidAssignedTransactionNotSupported == APIError(rawValue: 4000227))
+        #expect(APIError.assignedSubscriptionExtensionIneligible == APIError(rawValue: 4030028))
+        #expect(APIError.invalidCurrency == APIError(rawValue: 4000053))
+        #expect(APIError.nullRequestInfo == APIError(rawValue: 4000079))
+        #expect(APIError.repeatedRequestReferenceId == APIError(rawValue: 4000097))
+        #expect(APIError.removalAllNotAllowed == APIError(rawValue: 4000168))
+        #expect(APIError.freeTrialOfferMustUsePeriodCountOfOne == APIError(rawValue: 4000223))
+        #expect(APIError.unauthorized == APIError(rawValue: 4010000))
+        #expect(APIError.subscriptionDoesNotExist == APIError(rawValue: 4030008))
+        #expect(APIError.migrationNotAllowedWhenPriceIncreaseCommunicated == APIError(rawValue: 4030027))
+        #expect(APIError.productNotFound == APIError(rawValue: 4040016))
     }
 
-    public func testAPIErrorHasOneNamePerErrorCode() async throws {
-        XCTAssertEqual(APIError.appTransactionDoesNotExist, APIError(rawValue: 4040019))
-        XCTAssertEqual(4040019, APIError.appTransactionDoesNotExist.rawValue)
-        XCTAssertEqual(APIError.transactionIdIsNotOriginalTransactionId, APIError(rawValue: 4000187))
-        XCTAssertEqual(4000187, APIError.transactionIdIsNotOriginalTransactionId.rawValue)
+    @Test func apiErrorHasOneNamePerErrorCode() async throws {
+        #expect(APIError.appTransactionDoesNotExist == APIError(rawValue: 4040019))
+        #expect(4040019 == APIError.appTransactionDoesNotExist.rawValue)
+        #expect(APIError.transactionIdIsNotOriginalTransactionId == APIError(rawValue: 4000187))
+        #expect(4000187 == APIError.transactionIdIsNotOriginalTransactionId.rawValue)
         switch APIError(rawValue: 4040019) {
         case .appTransactionDoesNotExist:
             break
         default:
-            XCTFail()
+            Issue.record()
         }
         switch APIError(rawValue: 4000187) {
         case .transactionIdIsNotOriginalTransactionId:
             break
         default:
-            XCTFail()
+            Issue.record()
         }
     }
 
-    public func testQueryParameterWithPlusIsPercentEncoded() async throws {
+    @Test func queryParameterWithPlusIsPercentEncoded() async throws {
         let client = try await getClientWithBody("resources/models/getRefundHistoryResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v2/refund/lookup/555555?revision=revision%2Binput%20with%26symbols%3D", request.url)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v2/refund/lookup/555555?revision=revision%2Binput%20with%26symbols%3D" == request.url)
         }
 
         let response = await client.getRefundHistory(anyTransactionId: "555555", revision: "revision+input with&symbols=")
 
         guard case .success = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
     
-    public func testDecodingWithUnknownEnumValue() async throws {
+    @Test func decodingWithUnknownEnumValue() async throws {
         let client = try await getClientWithBody("resources/models/transactionHistoryResponseWithMalformedEnvironment.json") { request, body in
         }
         
@@ -869,14 +873,15 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.getTransactionHistory(anyTransactionId: "1234", revision: "revision_input", transactionHistoryRequest: request, version: .v2)
         
         guard case .success(let historyResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertNil(historyResponse.environment)
-        XCTAssertEqual("LocalTestingxxx", historyResponse.rawEnvironment)
+        #expect(historyResponse.environment == nil)
+        #expect("LocalTestingxxx" == historyResponse.rawEnvironment)
     }
     
-    public func testDecodingWithMalformedJson() async throws {
+    @available(*, deprecated, message: "Covers deprecated API")
+    @Test func decodingWithMalformedJson() async throws {
         let client = try await getClientWithBody("resources/models/transactionHistoryResponseWithMalformedAppAppleId.json") { request, body in
         }
         
@@ -894,34 +899,30 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.getTransactionHistory(anyTransactionId: "1234", revision: "revision_input", transactionHistoryRequest: request)
         
         guard case .failure(let failure) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertNil(failure.statusCode)
-        XCTAssertNil(failure.rawApiError)
-        XCTAssertNil(failure.apiError)
-        XCTAssertNil(failure.errorMessage)
-        XCTAssertNotNil(failure.causedBy)
+        #expect(failure.statusCode == nil)
+        #expect(failure.rawApiError == nil)
+        #expect(failure.apiError == nil)
+        #expect(failure.errorMessage == nil)
+        #expect(failure.causedBy != nil)
     }
     
-    public func testXcodeEnvironmentForAppStoreServerAPIClient() async throws {
+    @Test func xcodeEnvironmentForAppStoreServerAPIClient() {
         let key = getSigningKey()
-        do {
-            let client = try AppStoreServerAPIClient(signingKey: key, keyId: "keyId", issuerId: "issuerId", bundleId: "com.example", environment: AppStoreEnvironment.xcode)
-            XCTAssertTrue(false)
-            return
-        } catch (let e) {
-            XCTAssertEqual(AppStoreServerAPIClient.ConfigurationError.invalidEnvironment, e as! AppStoreServerAPIClient.ConfigurationError)
+        #expect(throws: AppStoreServerAPIClient.ConfigurationError.invalidEnvironment) {
+            try AppStoreServerAPIClient(signingKey: key, keyId: "keyId", issuerId: "issuerId", bundleId: "com.example", environment: AppStoreEnvironment.xcode)
         }
     }
 
-    public func testSetAppAccountToken() async throws {
+    @Test func setAppAccountToken() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.PUT, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/transactions/49571273/appAccountToken", request.url)
-            XCTAssertEqual(["application/json"], request.headers["Content-Type"])
+            #expect(.PUT == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/transactions/49571273/appAccountToken" == request.url)
+            #expect(["application/json"] == request.headers["Content-Type"])
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("7389a31a-fb6d-4569-a2a6-db7d85d84813", decodedJson["appAccountToken"] as! String)
+            #expect("7389a31a-fb6d-4569-a2a6-db7d85d84813" == decodedJson["appAccountToken"] as! String)
         }
         
         let updateAppAccountTokenRequest = UpdateAppAccountTokenRequest(
@@ -931,13 +932,13 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         
         let response = await client.setAppAccountToken(originalTransactionId: "49571273", updateAppAccountTokenRequest: updateAppAccountTokenRequest)
         guard case .success(_) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
 
-    public func testInvalidAppAccountTokenUUIDError() async throws {
+    @Test func invalidAppAccountTokenUUIDError() async throws {
         let body = TestingUtility.readFile("resources/models/invalidAppAccountTokenUUIDError.json")
         let client = try await getAppStoreServerAPIClient(body, .badRequest, nil)
         let updateAppAccountTokenRequest = UpdateAppAccountTokenRequest(
@@ -945,17 +946,17 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         )
         let result = await client.setAppAccountToken(originalTransactionId: "1234", updateAppAccountTokenRequest: updateAppAccountTokenRequest)
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(400, failure.statusCode)
-        XCTAssertEqual(APIError.invalidAppAccountTokenUUID, failure.apiError)
-        XCTAssertEqual(4000183, failure.rawApiError)
-        XCTAssertEqual("Invalid request. The app account token field must be a valid UUID.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(400 == failure.statusCode)
+        #expect(APIError.invalidAppAccountTokenUUID == failure.apiError)
+        #expect(4000183 == failure.rawApiError)
+        #expect("Invalid request. The app account token field must be a valid UUID." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
     }
 
-    public func testFamilySharedTransactionNotSupportedError() async throws {
+    @Test func familySharedTransactionNotSupportedError() async throws {
         let body = TestingUtility.readFile("resources/models/familyTransactionNotSupportedError.json")
         let client = try await getAppStoreServerAPIClient(body, .badRequest, nil)
         let updateAppAccountTokenRequest = UpdateAppAccountTokenRequest(
@@ -963,17 +964,17 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         )
         let result = await client.setAppAccountToken(originalTransactionId: "1234", updateAppAccountTokenRequest: updateAppAccountTokenRequest)
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(400, failure.statusCode)
-        XCTAssertEqual(APIError.familyTransactionNotSupported, failure.apiError)
-        XCTAssertEqual(4000185, failure.rawApiError)
-        XCTAssertEqual("Invalid request. Family Sharing transactions aren't supported by this endpoint.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(400 == failure.statusCode)
+        #expect(APIError.familyTransactionNotSupported == failure.apiError)
+        #expect(4000185 == failure.rawApiError)
+        #expect("Invalid request. Family Sharing transactions aren't supported by this endpoint." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
     }
 
-    public func testTransactionIdNotOriginalTransactionIdError() async throws {
+    @Test func transactionIdNotOriginalTransactionIdError() async throws {
         let body = TestingUtility.readFile("resources/models/transactionIdNotOriginalTransactionId.json")
         let client = try await getAppStoreServerAPIClient(body, .badRequest, nil)
         let updateAppAccountTokenRequest = UpdateAppAccountTokenRequest(
@@ -981,326 +982,326 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         )
         let result = await client.setAppAccountToken(originalTransactionId: "1234", updateAppAccountTokenRequest: updateAppAccountTokenRequest)
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(400, failure.statusCode)
-        XCTAssertEqual(APIError.transactionIdIsNotOriginalTransactionId, failure.apiError)
-        XCTAssertEqual(4000187, failure.rawApiError)
-        XCTAssertEqual("Invalid request. The transaction ID provided is not an original transaction ID.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(400 == failure.statusCode)
+        #expect(APIError.transactionIdIsNotOriginalTransactionId == failure.apiError)
+        #expect(4000187 == failure.rawApiError)
+        #expect("Invalid request. The transaction ID provided is not an original transaction ID." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
     }
 
-    public func testUploadImage() async throws {
+    @Test func uploadImage() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.PUT, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/image/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890", request.url)
-            XCTAssertEqual("image/png", request.headers.first(name: "Content-Type"))
-            XCTAssertNotNil(body)
-            XCTAssertEqual(Data([1, 2, 3]), body)
+            #expect(.PUT == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/image/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890" == request.url)
+            #expect("image/png" == request.headers.first(name: "Content-Type"))
+            #expect(body != nil)
+            #expect(Data([1, 2, 3]) == body)
         }
 
         let result = await client.uploadImage(imageIdentifier: UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")!, image: Data([1, 2, 3]))
         guard case .success = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testDeleteImage() async throws {
+    @Test func deleteImage() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.DELETE, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/image/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890", request.url)
+            #expect(.DELETE == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/image/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890" == request.url)
         }
 
         let result = await client.deleteImage(imageIdentifier: UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")!)
         guard case .success = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testGetImageList() async throws {
+    @Test func getImageList() async throws {
         let client = try await getClientWithBody("resources/models/getImageListResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/image/list", request.url)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/image/list" == request.url)
         }
 
         let result = await client.getImageList()
         guard case .success(let response) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(1, response.imageIdentifiers?.count)
-        XCTAssertEqual(UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")!, response.imageIdentifiers?[0].imageIdentifier)
-        XCTAssertEqual(ImageState.approved, response.imageIdentifiers?[0].imageState)
-        XCTAssertEqual(ImageSize.fullSize, response.imageIdentifiers?[0].imageSize)
+        #expect(1 == response.imageIdentifiers?.count)
+        #expect(UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")! == response.imageIdentifiers?[0].imageIdentifier)
+        #expect(ImageState.approved == response.imageIdentifiers?[0].imageState)
+        #expect(ImageSize.fullSize == response.imageIdentifiers?[0].imageSize)
     }
 
-    public func testUploadMessage() async throws {
+    @Test func uploadMessage() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.PUT, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/message/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890", request.url)
+            #expect(.PUT == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/message/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890" == request.url)
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("Header text", decodedJson["header"] as! String)
-            XCTAssertEqual("Body text", decodedJson["body"] as! String)
+            #expect("Header text" == decodedJson["header"] as! String)
+            #expect("Body text" == decodedJson["body"] as! String)
         }
 
         let uploadMessageRequestBody = try UploadMessageRequestBody(header: "Header text", body: "Body text", image: nil, headerPosition: nil)
         let result = await client.uploadMessage(messageIdentifier: UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")!, uploadMessageRequestBody: uploadMessageRequestBody)
         guard case .success = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testUploadMessageWithImage() async throws {
+    @Test func uploadMessageWithImage() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.PUT, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/message/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890", request.url)
+            #expect(.PUT == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/message/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890" == request.url)
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("Header text", decodedJson["header"] as! String)
-            XCTAssertEqual("Body text", decodedJson["body"] as! String)
+            #expect("Header text" == decodedJson["header"] as! String)
+            #expect("Body text" == decodedJson["body"] as! String)
             let image = decodedJson["image"] as! [String: Any]
-            XCTAssertEqual("b2c3d4e5-f6a7-8901-b2c3-d4e5f6a78901", image["imageIdentifier"] as! String)
-            XCTAssertEqual("Alt text", image["altText"] as! String)
+            #expect("b2c3d4e5-f6a7-8901-b2c3-d4e5f6a78901" == image["imageIdentifier"] as! String)
+            #expect("Alt text" == image["altText"] as! String)
         }
 
         let image = try UploadMessageImage(imageIdentifier: UUID(uuidString: "b2c3d4e5-f6a7-8901-b2c3-d4e5f6a78901")!, altText: "Alt text")
         let uploadMessageRequestBody = try UploadMessageRequestBody(header: "Header text", body: "Body text", image: image, headerPosition: nil)
         let result = await client.uploadMessage(messageIdentifier: UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")!, uploadMessageRequestBody: uploadMessageRequestBody)
         guard case .success = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testDeleteMessage() async throws {
+    @Test func deleteMessage() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.DELETE, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/message/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890", request.url)
+            #expect(.DELETE == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/message/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890" == request.url)
         }
 
         let result = await client.deleteMessage(messageIdentifier: UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")!)
         guard case .success = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testGetMessageList() async throws {
+    @Test func getMessageList() async throws {
         let client = try await getClientWithBody("resources/models/getMessageListResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/message/list", request.url)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/message/list" == request.url)
         }
 
         let result = await client.getMessageList()
         guard case .success(let response) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(1, response.messageIdentifiers?.count)
-        XCTAssertEqual(UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")!, response.messageIdentifiers?[0].messageIdentifier)
-        XCTAssertEqual(MessageState.approved, response.messageIdentifiers?[0].messageState)
+        #expect(1 == response.messageIdentifiers?.count)
+        #expect(UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")! == response.messageIdentifiers?[0].messageIdentifier)
+        #expect(MessageState.approved == response.messageIdentifiers?[0].messageState)
     }
 
-    public func testConfigureDefaultMessage() async throws {
+    @Test func configureDefaultMessage() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.PUT, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/default/com.example.product/en-US", request.url)
+            #expect(.PUT == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/default/com.example.product/en-US" == request.url)
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890", decodedJson["messageIdentifier"] as! String)
+            #expect("a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890" == decodedJson["messageIdentifier"] as! String)
         }
 
         let defaultConfigurationRequest = DefaultConfigurationRequest(messageIdentifier: UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")!)
         let result = await client.configureDefaultMessage(productId: "com.example.product", locale: "en-US", defaultConfigurationRequest: defaultConfigurationRequest)
         guard case .success = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testDeleteDefaultMessage() async throws {
+    @Test func deleteDefaultMessage() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.DELETE, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/default/com.example.product/en-US", request.url)
+            #expect(.DELETE == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/default/com.example.product/en-US" == request.url)
         }
 
         let result = await client.deleteDefaultMessage(productId: "com.example.product", locale: "en-US")
         guard case .success = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testGetDefaultMessage() async throws {
+    @Test func getDefaultMessage() async throws {
         let client = try await getClientWithBody("resources/models/getDefaultMessageResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/default/com.example.product/en-US", request.url)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/default/com.example.product/en-US" == request.url)
         }
 
         let result = await client.getDefaultMessage(productId: "com.example.product", locale: "en-US")
         guard case .success(let response) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")!, response.messageIdentifier)
+        #expect(UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")! == response.messageIdentifier)
         TestingUtility.confirmCodableInternallyConsistent(response)
     }
 
-    public func testUploadImageWithImageSize() async throws {
+    @Test func uploadImageWithImageSize() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.PUT, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/image/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890?imageSize=FULL_SIZE", request.url)
-            XCTAssertEqual("image/png", request.headers.first(name: "Content-Type"))
-            XCTAssertNotNil(body)
-            XCTAssertEqual(Data([1, 2, 3]), body)
+            #expect(.PUT == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/image/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890?imageSize=FULL_SIZE" == request.url)
+            #expect("image/png" == request.headers.first(name: "Content-Type"))
+            #expect(body != nil)
+            #expect(Data([1, 2, 3]) == body)
         }
 
         let result = await client.uploadImage(imageIdentifier: UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")!, image: Data([1, 2, 3]), imageSize: ImageSize.fullSize)
         guard case .success = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testConfigureRealtimeURL() async throws {
+    @Test func configureRealtimeURL() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.PUT, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/realtime/url", request.url)
+            #expect(.PUT == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/realtime/url" == request.url)
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("https://example.com/realtime", decodedJson["realtimeURL"] as! String)
+            #expect("https://example.com/realtime" == decodedJson["realtimeURL"] as! String)
         }
 
         let realtimeUrlRequest = try RealtimeUrlRequest(realtimeURL: "https://example.com/realtime")
         TestingUtility.confirmCodableInternallyConsistent(realtimeUrlRequest)
         let result = await client.configureRealtimeURL(realtimeUrlRequest: realtimeUrlRequest)
         guard case .success = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testDeleteRealtimeURL() async throws {
+    @Test func deleteRealtimeURL() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.DELETE, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/realtime/url", request.url)
+            #expect(.DELETE == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/realtime/url" == request.url)
         }
 
         let result = await client.deleteRealtimeURL()
         guard case .success = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testGetRealtimeURL() async throws {
+    @Test func getRealtimeURL() async throws {
         let client = try await getClientWithBody("resources/models/getRealtimeUrlResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/realtime/url", request.url)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/realtime/url" == request.url)
         }
 
         let result = await client.getRealtimeURL()
         guard case .success(let response) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("https://example.com/realtime", response.realtimeURL)
+        #expect("https://example.com/realtime" == response.realtimeURL)
         TestingUtility.confirmCodableInternallyConsistent(response)
     }
 
-    public func testInitiatePerformanceTest() async throws {
+    @Test func initiatePerformanceTest() async throws {
         let client = try await getClientWithBody("resources/models/performanceTestResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/performanceTest", request.url)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/performanceTest" == request.url)
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("70000500092808", decodedJson["originalTransactionId"] as! String)
+            #expect("70000500092808" == decodedJson["originalTransactionId"] as! String)
         }
 
         let performanceTestRequest = PerformanceTestRequest(originalTransactionId: "70000500092808")
         TestingUtility.confirmCodableInternallyConsistent(performanceTestRequest)
         let result = await client.initiatePerformanceTest(performanceTestRequest: performanceTestRequest)
         guard case .success(let response) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(10, response.config.maxConcurrentRequests)
-        XCTAssertEqual(100, response.config.totalRequests)
-        XCTAssertEqual(60000, response.config.totalDuration)
-        XCTAssertEqual(500, response.config.responseTimeThreshold)
-        XCTAssertEqual(95, response.config.successRateThreshold)
-        XCTAssertEqual(UUID(uuidString: "c4b87a1d-2e3f-4a5b-9c6d-7e8f9a0b1c2d"), response.requestId)
+        #expect(10 == response.config.maxConcurrentRequests)
+        #expect(100 == response.config.totalRequests)
+        #expect(60000 == response.config.totalDuration)
+        #expect(500 == response.config.responseTimeThreshold)
+        #expect(95 == response.config.successRateThreshold)
+        #expect(UUID(uuidString: "c4b87a1d-2e3f-4a5b-9c6d-7e8f9a0b1c2d") == response.requestId)
         TestingUtility.confirmCodableInternallyConsistent(response)
     }
 
-    public func testGetPerformanceTestResults() async throws {
+    @Test func getPerformanceTestResults() async throws {
         let client = try await getClientWithBody("resources/models/performanceTestResultResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/performanceTest/result/c4b87a1d-2e3f-4a5b-9c6d-7e8f9a0b1c2d", request.url)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/performanceTest/result/c4b87a1d-2e3f-4a5b-9c6d-7e8f9a0b1c2d" == request.url)
         }
 
         let result = await client.getPerformanceTestResults(requestId: UUID(uuidString: "C4B87A1D-2E3F-4A5B-9C6D-7E8F9A0B1C2D")!)
         guard case .success(let response) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(10, response.config.maxConcurrentRequests)
-        XCTAssertEqual(100, response.config.totalRequests)
-        XCTAssertEqual(60000, response.config.totalDuration)
-        XCTAssertEqual(500, response.config.responseTimeThreshold)
-        XCTAssertEqual(95, response.config.successRateThreshold)
-        XCTAssertEqual("https://example.com/retention", response.target)
-        XCTAssertEqual(PerformanceTestStatus.pass, response.result)
-        XCTAssertEqual("PASS", response.rawResult)
-        XCTAssertEqual(98, response.successRate)
-        XCTAssertEqual(0, response.numPending)
-        XCTAssertEqual(120, response.responseTimes.average)
-        XCTAssertEqual(100, response.responseTimes.p50)
-        XCTAssertEqual(200, response.responseTimes.p90)
-        XCTAssertEqual(250, response.responseTimes.p95)
-        XCTAssertEqual(400, response.responseTimes.p99)
-        XCTAssertEqual([SendAttemptResult.timedOut: Int32(1), SendAttemptResult.noResponse: Int32(1)], response.failures)
-        XCTAssertEqual(["TIMED_OUT": Int32(1), "NO_RESPONSE": Int32(1)], response.rawFailures)
+        #expect(10 == response.config.maxConcurrentRequests)
+        #expect(100 == response.config.totalRequests)
+        #expect(60000 == response.config.totalDuration)
+        #expect(500 == response.config.responseTimeThreshold)
+        #expect(95 == response.config.successRateThreshold)
+        #expect("https://example.com/retention" == response.target)
+        #expect(PerformanceTestStatus.pass == response.result)
+        #expect("PASS" == response.rawResult)
+        #expect(98 == response.successRate)
+        #expect(0 == response.numPending)
+        #expect(120 == response.responseTimes.average)
+        #expect(100 == response.responseTimes.p50)
+        #expect(200 == response.responseTimes.p90)
+        #expect(250 == response.responseTimes.p95)
+        #expect(400 == response.responseTimes.p99)
+        #expect([SendAttemptResult.timedOut: Int32(1), SendAttemptResult.noResponse: Int32(1)] == response.failures)
+        #expect(["TIMED_OUT": Int32(1), "NO_RESPONSE": Int32(1)] == response.rawFailures)
         TestingUtility.confirmCodableInternallyConsistent(response)
     }
 
-    public func testGetPerformanceTestResultsWithoutRequiredFieldFails() async throws {
+    @Test func getPerformanceTestResultsWithoutRequiredFieldFails() async throws {
         var body = TestingUtility.readJsonObject("resources/models/performanceTestResultResponse.json")
         body.removeValue(forKey: "result")
         let client = try await getAppStoreServerAPIClient(String(decoding: try JSONSerialization.data(withJSONObject: body), as: UTF8.self)) { request, body in
-            XCTAssertEqual(.GET, request.method)
+            #expect(.GET == request.method)
         }
 
         let result = await client.getPerformanceTestResults(requestId: UUID(uuidString: "C4B87A1D-2E3F-4A5B-9C6D-7E8F9A0B1C2D")!)
         guard case .failure(let failure) = result else {
-            XCTFail()
+            Issue.record()
             return
         }
-        XCTAssertNil(failure.statusCode)
-        XCTAssertNil(failure.apiError)
+        #expect(failure.statusCode == nil)
+        #expect(failure.apiError == nil)
         guard case DecodingError.keyNotFound(let key, _) = failure.causedBy! else {
-            XCTFail()
+            Issue.record()
             return
         }
-        XCTAssertEqual("result", key.stringValue)
+        #expect("result" == key.stringValue)
     }
 
-    public func testUploadMessageWithBulletPoints() async throws {
+    @Test func uploadMessageWithBulletPoints() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.PUT, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/messaging/message/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890", request.url)
+            #expect(.PUT == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/messaging/message/a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890" == request.url)
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("Header text", decodedJson["header"] as! String)
-            XCTAssertEqual("Body text", decodedJson["body"] as! String)
-            XCTAssertEqual("ABOVE_IMAGE", decodedJson["headerPosition"] as! String)
+            #expect("Header text" == decodedJson["header"] as! String)
+            #expect("Body text" == decodedJson["body"] as! String)
+            #expect("ABOVE_IMAGE" == decodedJson["headerPosition"] as! String)
             let image = decodedJson["image"] as! [String: Any]
-            XCTAssertEqual("b2c3d4e5-f6a7-8901-b2c3-d4e5f6a78901", image["imageIdentifier"] as! String)
-            XCTAssertEqual("Alt text", image["altText"] as! String)
+            #expect("b2c3d4e5-f6a7-8901-b2c3-d4e5f6a78901" == image["imageIdentifier"] as! String)
+            #expect("Alt text" == image["altText"] as! String)
             let bulletPoints = decodedJson["bulletPoints"] as! [[String: Any]]
-            XCTAssertEqual(1, bulletPoints.count)
-            XCTAssertEqual("Bullet text", bulletPoints[0]["text"] as! String)
-            XCTAssertEqual("c3d4e5f6-a7b8-9012-c3d4-e5f6a7b89012", bulletPoints[0]["imageIdentifier"] as! String)
-            XCTAssertEqual("Bullet alt text", bulletPoints[0]["altText"] as! String)
+            #expect(1 == bulletPoints.count)
+            #expect("Bullet text" == bulletPoints[0]["text"] as! String)
+            #expect("c3d4e5f6-a7b8-9012-c3d4-e5f6a7b89012" == bulletPoints[0]["imageIdentifier"] as! String)
+            #expect("Bullet alt text" == bulletPoints[0]["altText"] as! String)
         }
 
         let image = try UploadMessageImage(imageIdentifier: UUID(uuidString: "b2c3d4e5-f6a7-8901-b2c3-d4e5f6a78901")!, altText: "Alt text")
@@ -1309,100 +1310,100 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         TestingUtility.confirmCodableInternallyConsistent(uploadMessageRequestBody)
         let result = await client.uploadMessage(messageIdentifier: UUID(uuidString: "a1b2c3d4-e5f6-7890-a1b2-c3d4e5f67890")!, uploadMessageRequestBody: uploadMessageRequestBody)
         guard case .success = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testGetAppTransactionInfo() async throws {
+    @Test func getAppTransactionInfo() async throws {
          let client = try await getClientWithBody("resources/models/appTransactionInfoResponse.json") { request, body in
-             XCTAssertEqual(.GET, request.method)
-             XCTAssertEqual("https://local-testing-base-url/inApps/v1/transactions/appTransactions/1234", request.url)
-             XCTAssertNil(request.body)
+             #expect(.GET == request.method)
+             #expect("https://local-testing-base-url/inApps/v1/transactions/appTransactions/1234" == request.url)
+             #expect(request.body == nil)
          }
 
          let response = await client.getAppTransactionInfo(anyTransactionId: "1234")
 
          guard case .success(let appTransactionInfoResponse) = response else {
-             XCTAssertTrue(false)
+             Issue.record()
              return
          }
-         XCTAssertEqual("signed_app_transaction_info_value", appTransactionInfoResponse.signedAppTransactionInfo)
+         #expect("signed_app_transaction_info_value" == appTransactionInfoResponse.signedAppTransactionInfo)
          TestingUtility.confirmCodableInternallyConsistent(appTransactionInfoResponse)
      }
 
-     public func testGetAppTransactionInfoInvalidTransactionId() async throws {
+     @Test func getAppTransactionInfoInvalidTransactionId() async throws {
          let body = TestingUtility.readFile("resources/models/invalidTransactionIdError.json")
          let client = try await getAppStoreServerAPIClient(body, .badRequest, nil)
          let result = await client.getAppTransactionInfo(anyTransactionId: "invalid_id")
          guard case .failure(let failure) = result else {
-             XCTAssertTrue(false)
+             Issue.record()
              return
          }
-         XCTAssertEqual(400, failure.statusCode)
-         XCTAssertEqual(APIError.invalidTransactionId, failure.apiError)
-         XCTAssertEqual(4000006, failure.rawApiError)
-         XCTAssertEqual("Invalid transaction id.", failure.errorMessage)
-         XCTAssertNil(failure.causedBy)
+         #expect(400 == failure.statusCode)
+         #expect(APIError.invalidTransactionId == failure.apiError)
+         #expect(4000006 == failure.rawApiError)
+         #expect("Invalid transaction id." == failure.errorMessage)
+         #expect(failure.causedBy == nil)
      }
 
-     public func testGetAppTransactionInfoTransactionIdNotFound() async throws {
+     @Test func getAppTransactionInfoTransactionIdNotFound() async throws {
          let body = TestingUtility.readFile("resources/models/transactionIdNotFoundError.json")
          let client = try await getAppStoreServerAPIClient(body, .notFound, nil)
          let result = await client.getAppTransactionInfo(anyTransactionId: "not_found_id")
          guard case .failure(let failure) = result else {
-             XCTAssertTrue(false)
+             Issue.record()
              return
          }
-         XCTAssertEqual(404, failure.statusCode)
-         XCTAssertEqual(APIError.transactionIdNotFound, failure.apiError)
-         XCTAssertEqual(4040010, failure.rawApiError)
-         XCTAssertEqual("Transaction id not found.", failure.errorMessage)
-         XCTAssertNil(failure.causedBy)
+         #expect(404 == failure.statusCode)
+         #expect(APIError.transactionIdNotFound == failure.apiError)
+         #expect(4040010 == failure.rawApiError)
+         #expect("Transaction id not found." == failure.errorMessage)
+         #expect(failure.causedBy == nil)
      }
 
-     public func testGetAppTransactionInfoAppTransactionDoesNotExist() async throws {
+     @Test func getAppTransactionInfoAppTransactionDoesNotExist() async throws {
          let body = TestingUtility.readFile("resources/models/appTransactionDoesNotExistError.json")
          let client = try await getAppStoreServerAPIClient(body, .notFound, nil)
          let result = await client.getAppTransactionInfo(anyTransactionId: "no_app_transaction")
          guard case .failure(let failure) = result else {
-             XCTAssertTrue(false)
+             Issue.record()
              return
          }
-         XCTAssertEqual(404, failure.statusCode)
-         XCTAssertEqual(APIError.appTransactionDoesNotExist, failure.apiError)
-         XCTAssertEqual(4040019, failure.rawApiError)
-         XCTAssertEqual("No AppTransaction exists for the customer.", failure.errorMessage)
-         XCTAssertNil(failure.causedBy)
+         #expect(404 == failure.statusCode)
+         #expect(APIError.appTransactionDoesNotExist == failure.apiError)
+         #expect(4040019 == failure.rawApiError)
+         #expect("No AppTransaction exists for the customer." == failure.errorMessage)
+         #expect(failure.causedBy == nil)
      }
 
-    public func testFinishTransaction() async throws {
+    @Test func finishTransaction() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/inApps/v1/transactions/1234/finish", request.url)
-            XCTAssertNil(request.body)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/inApps/v1/transactions/1234/finish" == request.url)
+            #expect(request.body == nil)
         }
 
         let response = await client.finishTransaction(transactionId: "1234")
         guard case .success(_) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testChangeSubscriptionPriceV1() async throws {
+    @Test func changeSubscriptionPriceV1() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceSubscriptionPriceChangeResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v1/subscription/changePrice/4124214", request.url)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/advancedCommerce/v1/subscription/changePrice/4124214" == request.url)
 
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("7c80bb86-f892-4b21-a919-1357811d6c4f", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
-            XCTAssertEqual("USD", decodedJson["currency"] as! String)
-            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
+            #expect("7c80bb86-f892-4b21-a919-1357811d6c4f" == (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            #expect("USD" == decodedJson["currency"] as! String)
+            #expect("USA" == decodedJson["storefront"] as! String)
             let item = (decodedJson["items"] as! [[String: Any]])[0]
-            XCTAssertEqual("AD_FREE_1M", item["SKU"] as! String)
-            XCTAssertEqual(12990, item["price"] as! Int)
-            XCTAssertEqual(["ADVANCED_FEATURES_1M"], item["dependentSKUs"] as! [String])
+            #expect("AD_FREE_1M" == item["SKU"] as! String)
+            #expect(12990 == item["price"] as! Int)
+            #expect(["ADVANCED_FEATURES_1M"] == item["dependentSKUs"] as! [String])
         }
 
         let subscriptionPriceChangeRequest = try AdvancedCommerceSubscriptionPriceChangeRequestV1(
@@ -1417,21 +1418,21 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.changeSubscriptionPriceV1(transactionId: "4124214", subscriptionPriceChangeRequest: subscriptionPriceChangeRequest)
 
         guard case .success(let priceChangeResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("signed_renewal_info", priceChangeResponse.signedRenewalInfo)
-        XCTAssertEqual("signed_transaction_info", priceChangeResponse.signedTransactionInfo)
+        #expect("signed_renewal_info" == priceChangeResponse.signedRenewalInfo)
+        #expect("signed_transaction_info" == priceChangeResponse.signedTransactionInfo)
     }
 
-    public func testCancelSubscription() async throws {
+    @Test func cancelSubscription() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceSubscriptionCancelResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v1/subscription/cancel/4124214", request.url)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/advancedCommerce/v1/subscription/cancel/4124214" == request.url)
 
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("932c6903-0ab8-4469-9f21-015f6fab013c", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
-            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
+            #expect("932c6903-0ab8-4469-9f21-015f6fab013c" == (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            #expect("USA" == decodedJson["storefront"] as! String)
         }
 
         let subscriptionCancelRequest = AdvancedCommerceSubscriptionCancelRequest(
@@ -1444,15 +1445,15 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.cancelSubscription(transactionId: "4124214", subscriptionCancelRequest: subscriptionCancelRequest)
 
         guard case .success(let cancelResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("signed_renewal_info", cancelResponse.signedRenewalInfo)
-        XCTAssertEqual("signed_transaction_info", cancelResponse.signedTransactionInfo)
-        XCTAssertEqual([AdvancedCommerceBundleTransaction(signedRenewalInfo: "signed_renewal_info_1", signedTransactionInfo: "signed_transaction_info_1")], cancelResponse.transactions)
+        #expect("signed_renewal_info" == cancelResponse.signedRenewalInfo)
+        #expect("signed_transaction_info" == cancelResponse.signedTransactionInfo)
+        #expect([AdvancedCommerceBundleTransaction(signedRenewalInfo: "signed_renewal_info_1", signedTransactionInfo: "signed_transaction_info_1")] == cancelResponse.transactions)
     }
 
-    public func testCancelSubscriptionNotEligibleError() async throws {
+    @Test func cancelSubscriptionNotEligibleError() async throws {
         let body = TestingUtility.readFile("resources/models/subscriptionNotEligibleError.json")
         let client = try await getAppStoreServerAPIClient(body, .forbidden, nil)
         let subscriptionCancelRequest = AdvancedCommerceSubscriptionCancelRequest(
@@ -1461,27 +1462,27 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         )
         let result = await client.cancelSubscription(transactionId: "4124214", subscriptionCancelRequest: subscriptionCancelRequest)
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(403, failure.statusCode)
-        XCTAssertEqual(APIError.subscriptionNotEligible, failure.apiError)
-        XCTAssertEqual(4030010, failure.rawApiError)
-        XCTAssertEqual("The subscription isn't eligible for the requested changes.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(403 == failure.statusCode)
+        #expect(APIError.subscriptionNotEligible == failure.apiError)
+        #expect(4030010 == failure.rawApiError)
+        #expect("The subscription isn't eligible for the requested changes." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
     }
 
-    public func testRevokeSubscription() async throws {
+    @Test func revokeSubscription() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceSubscriptionRevokeResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v1/subscription/revoke/4124214", request.url)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/advancedCommerce/v1/subscription/revoke/4124214" == request.url)
 
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("932c6903-0ab8-4469-9f21-015f6fab013c", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
-            XCTAssertEqual("UNINTENDED_PURCHASE", decodedJson["refundReason"] as! String)
-            XCTAssertEqual(true, decodedJson["refundRiskingPreference"] as! Bool)
-            XCTAssertEqual("PRORATED", decodedJson["refundType"] as! String)
-            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
+            #expect("932c6903-0ab8-4469-9f21-015f6fab013c" == (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            #expect("UNINTENDED_PURCHASE" == decodedJson["refundReason"] as! String)
+            #expect(true == decodedJson["refundRiskingPreference"] as! Bool)
+            #expect("PRORATED" == decodedJson["refundType"] as! String)
+            #expect("USA" == decodedJson["storefront"] as! String)
         }
 
         let subscriptionRevokeRequest = try AdvancedCommerceSubscriptionRevokeRequest(
@@ -1497,29 +1498,29 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.revokeSubscription(transactionId: "4124214", subscriptionRevokeRequest: subscriptionRevokeRequest)
 
         guard case .success(let revokeResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("signed_renewal_info", revokeResponse.signedRenewalInfo)
-        XCTAssertEqual("signed_transaction_info", revokeResponse.signedTransactionInfo)
-        XCTAssertEqual([AdvancedCommerceBundleTransaction(signedRenewalInfo: "signed_renewal_info_1", signedTransactionInfo: "signed_transaction_info_1")], revokeResponse.transactions)
+        #expect("signed_renewal_info" == revokeResponse.signedRenewalInfo)
+        #expect("signed_transaction_info" == revokeResponse.signedTransactionInfo)
+        #expect([AdvancedCommerceBundleTransaction(signedRenewalInfo: "signed_renewal_info_1", signedTransactionInfo: "signed_transaction_info_1")] == revokeResponse.transactions)
     }
 
-    public func testRequestTransactionRefundV1() async throws {
+    @Test func requestTransactionRefundV1() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceRequestRefundResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v1/transaction/requestRefund/4124214", request.url)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/advancedCommerce/v1/transaction/requestRefund/4124214" == request.url)
 
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("932c6903-0ab8-4469-9f21-015f6fab013c", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
-            XCTAssertEqual(true, decodedJson["refundRiskingPreference"] as! Bool)
-            XCTAssertEqual("USD", decodedJson["currency"] as! String)
-            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
+            #expect("932c6903-0ab8-4469-9f21-015f6fab013c" == (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            #expect(true == decodedJson["refundRiskingPreference"] as! Bool)
+            #expect("USD" == decodedJson["currency"] as! String)
+            #expect("USA" == decodedJson["storefront"] as! String)
             let item = (decodedJson["items"] as! [[String: Any]])[0]
-            XCTAssertEqual("AD_FREE_1M", item["SKU"] as! String)
-            XCTAssertEqual("UNSATISFIED_WITH_PURCHASE", item["refundReason"] as! String)
-            XCTAssertEqual("FULL", item["refundType"] as! String)
-            XCTAssertEqual(true, item["revoke"] as! Bool)
+            #expect("AD_FREE_1M" == item["SKU"] as! String)
+            #expect("UNSATISFIED_WITH_PURCHASE" == item["refundReason"] as! String)
+            #expect("FULL" == item["refundType"] as! String)
+            #expect(true == item["revoke"] as! Bool)
         }
 
         let requestRefundRequest = try AdvancedCommerceRequestRefundRequestV1(
@@ -1535,29 +1536,29 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.requestTransactionRefundV1(transactionId: "4124214", requestRefundRequest: requestRefundRequest)
 
         guard case .success(let requestRefundResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("signed_transaction_info_value", requestRefundResponse.signedTransactionInfo)
+        #expect("signed_transaction_info_value" == requestRefundResponse.signedTransactionInfo)
     }
 
-    public func testChangeSubscriptionMetadataV1() async throws {
+    @Test func changeSubscriptionMetadataV1() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceSubscriptionChangeMetadataResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v1/subscription/changeMetadata/4124214", request.url)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/advancedCommerce/v1/subscription/changeMetadata/4124214" == request.url)
 
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("932c6903-0ab8-4469-9f21-015f6fab013c", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            #expect("932c6903-0ab8-4469-9f21-015f6fab013c" == (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
             let descriptors = decodedJson["descriptors"] as! [String: Any]
-            XCTAssertEqual("NEXT_BILL_CYCLE", descriptors["effective"] as! String)
-            XCTAssertEqual("Remove ads and unlock advanced features.", descriptors["description"] as! String)
-            XCTAssertEqual("Ad-free package", descriptors["displayName"] as! String)
+            #expect("NEXT_BILL_CYCLE" == descriptors["effective"] as! String)
+            #expect("Remove ads and unlock advanced features." == descriptors["description"] as! String)
+            #expect("Ad-free package" == descriptors["displayName"] as! String)
             let item = (decodedJson["items"] as! [[String: Any]])[0]
-            XCTAssertEqual("AD_FREE_1M", item["currentSKU"] as! String)
-            XCTAssertEqual("NEXT_BILL_CYCLE", item["effective"] as! String)
-            XCTAssertEqual("AD_FREE_1M_V2", item["SKU"] as! String)
-            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
-            XCTAssertEqual("C003-00-1", decodedJson["taxCode"] as! String)
+            #expect("AD_FREE_1M" == item["currentSKU"] as! String)
+            #expect("NEXT_BILL_CYCLE" == item["effective"] as! String)
+            #expect("AD_FREE_1M_V2" == item["SKU"] as! String)
+            #expect("USA" == decodedJson["storefront"] as! String)
+            #expect("C003-00-1" == decodedJson["taxCode"] as! String)
         }
 
         let subscriptionChangeMetadataRequest = AdvancedCommerceSubscriptionChangeMetadataRequestV1(
@@ -1573,30 +1574,30 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.changeSubscriptionMetadataV1(transactionId: "4124214", subscriptionChangeMetadataRequest: subscriptionChangeMetadataRequest)
 
         guard case .success(let changeMetadataResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("signed_renewal_info", changeMetadataResponse.signedRenewalInfo)
-        XCTAssertEqual("signed_transaction_info", changeMetadataResponse.signedTransactionInfo)
+        #expect("signed_renewal_info" == changeMetadataResponse.signedRenewalInfo)
+        #expect("signed_transaction_info" == changeMetadataResponse.signedTransactionInfo)
     }
 
-    public func testMigrateSubscriptionToAdvancedCommerceAPIV1() async throws {
+    @Test func migrateSubscriptionToAdvancedCommerceAPIV1() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceSubscriptionMigrateResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v1/subscription/migrate/4124214", request.url)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/advancedCommerce/v1/subscription/migrate/4124214" == request.url)
 
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("932c6903-0ab8-4469-9f21-015f6fab013c", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            #expect("932c6903-0ab8-4469-9f21-015f6fab013c" == (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
             let descriptors = decodedJson["descriptors"] as! [String: Any]
-            XCTAssertEqual("Remove ads and unlock advanced features.", descriptors["description"] as! String)
-            XCTAssertEqual("Ad-free package", descriptors["displayName"] as! String)
+            #expect("Remove ads and unlock advanced features." == descriptors["description"] as! String)
+            #expect("Ad-free package" == descriptors["displayName"] as! String)
             let item = (decodedJson["items"] as! [[String: Any]])[0]
-            XCTAssertEqual("AD_FREE_1M", item["SKU"] as! String)
-            XCTAssertEqual("Remove ads for the service.", item["description"] as! String)
-            XCTAssertEqual("Ad-free monthly plan", item["displayName"] as! String)
-            XCTAssertEqual("com.example.base", decodedJson["targetProductId"] as! String)
-            XCTAssertEqual("C003-00-1", decodedJson["taxCode"] as! String)
-            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
+            #expect("AD_FREE_1M" == item["SKU"] as! String)
+            #expect("Remove ads for the service." == item["description"] as! String)
+            #expect("Ad-free monthly plan" == item["displayName"] as! String)
+            #expect("com.example.base" == decodedJson["targetProductId"] as! String)
+            #expect("C003-00-1" == decodedJson["taxCode"] as! String)
+            #expect("USA" == decodedJson["storefront"] as! String)
         }
 
         let subscriptionMigrateRequest = try AdvancedCommerceSubscriptionMigrateRequestV1(
@@ -1613,45 +1614,45 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         let response = await client.migrateSubscriptionToAdvancedCommerceAPIV1(transactionId: "4124214", subscriptionMigrateRequest: subscriptionMigrateRequest)
 
         guard case .success(let migrateResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual("signed_renewal_info_value", migrateResponse.signedRenewalInfo)
-        XCTAssertEqual("signed_transaction_info_value", migrateResponse.signedTransactionInfo)
+        #expect("signed_renewal_info_value" == migrateResponse.signedRenewalInfo)
+        #expect("signed_transaction_info_value" == migrateResponse.signedTransactionInfo)
     }
 
-    private func assertTransactionsResponse(_ response: APIResult<AdvancedCommerceTransactionsResponse>, file: StaticString = #filePath, line: UInt = #line) {
+    private func assertTransactionsResponse(_ response: APIResult<AdvancedCommerceTransactionsResponse>, sourceLocation: SourceLocation = #_sourceLocation) {
         guard case .success(let transactionsResponse) = response else {
-            XCTFail(file: file, line: line)
+            Issue.record(sourceLocation: sourceLocation)
             return
         }
-        XCTAssertEqual("signed_transaction_info", transactionsResponse.signedTransactionInfo, file: file, line: line)
-        XCTAssertEqual("signed_renewal_info", transactionsResponse.signedRenewalInfo, file: file, line: line)
-        XCTAssertEqual([
+        #expect("signed_transaction_info" == transactionsResponse.signedTransactionInfo, sourceLocation: sourceLocation)
+        #expect("signed_renewal_info" == transactionsResponse.signedRenewalInfo, sourceLocation: sourceLocation)
+        #expect([
             AdvancedCommerceTransaction(signedTransactionInfo: "signed_transaction_info_1", signedRenewalInfo: "signed_renewal_info_1"),
             AdvancedCommerceTransaction(signedTransactionInfo: "signed_transaction_info_2"),
-        ], transactionsResponse.transactions, file: file, line: line)
+        ] == transactionsResponse.transactions, sourceLocation: sourceLocation)
     }
 
-    public func testChangeSubscriptionPrice() async throws {
+    @Test func changeSubscriptionPrice() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceTransactionsResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v2/subscription/changePrice/4124214", request.url)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/advancedCommerce/v2/subscription/changePrice/4124214" == request.url)
 
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("7c80bb86-f892-4b21-a919-1357811d6c4f", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
-            XCTAssertEqual("USD", decodedJson["currency"] as! String)
-            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
+            #expect("7c80bb86-f892-4b21-a919-1357811d6c4f" == (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            #expect("USD" == decodedJson["currency"] as! String)
+            #expect("USA" == decodedJson["storefront"] as! String)
             let items = decodedJson["items"] as! [[String: Any]]
-            XCTAssertEqual(1, items.count)
-            XCTAssertEqual("AD_FREE_1M", items[0]["SKU"] as! String)
-            XCTAssertEqual(12990, items[0]["price"] as! Int)
+            #expect(1 == items.count)
+            #expect("AD_FREE_1M" == items[0]["SKU"] as! String)
+            #expect(12990 == items[0]["price"] as! Int)
             let seatPriceTiers = items[0]["seatPriceTiers"] as! [[String: Any]]
-            XCTAssertEqual(2, seatPriceTiers.count)
-            XCTAssertEqual(5, seatPriceTiers[0]["maximumSeatQuantity"] as! Int)
-            XCTAssertEqual(12990, seatPriceTiers[0]["price"] as! Int)
-            XCTAssertNil(seatPriceTiers[1]["maximumSeatQuantity"])
-            XCTAssertEqual(9990, seatPriceTiers[1]["price"] as! Int)
+            #expect(2 == seatPriceTiers.count)
+            #expect(5 == seatPriceTiers[0]["maximumSeatQuantity"] as! Int)
+            #expect(12990 == seatPriceTiers[0]["price"] as! Int)
+            #expect(seatPriceTiers[1]["maximumSeatQuantity"] == nil)
+            #expect(9990 == seatPriceTiers[1]["price"] as! Int)
         }
 
         let subscriptionPriceChangeRequest = try AdvancedCommerceSubscriptionPriceChangeRequest(
@@ -1668,23 +1669,23 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         assertTransactionsResponse(response)
     }
 
-    public func testRequestTransactionRefund() async throws {
+    @Test func requestTransactionRefund() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceTransactionsResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v2/transaction/requestRefund/4124214", request.url)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/advancedCommerce/v2/transaction/requestRefund/4124214" == request.url)
 
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("932c6903-0ab8-4469-9f21-015f6fab013c", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
-            XCTAssertEqual(true, decodedJson["refundRiskingPreference"] as! Bool)
-            XCTAssertEqual("USD", decodedJson["currency"] as! String)
-            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
-            XCTAssertNil(decodedJson["items"])
+            #expect("932c6903-0ab8-4469-9f21-015f6fab013c" == (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            #expect(true == decodedJson["refundRiskingPreference"] as! Bool)
+            #expect("USD" == decodedJson["currency"] as! String)
+            #expect("USA" == decodedJson["storefront"] as! String)
+            #expect(decodedJson["items"] == nil)
             let refundItem = decodedJson["refundItem"] as! [String: Any]
-            XCTAssertEqual("AD_FREE_1M", refundItem["SKU"] as! String)
-            XCTAssertEqual("UNSATISFIED_WITH_PURCHASE", refundItem["refundReason"] as! String)
-            XCTAssertEqual("CUSTOM", refundItem["refundType"] as! String)
-            XCTAssertEqual(false, refundItem["revoke"] as! Bool)
-            XCTAssertEqual(500, refundItem["refundAmount"] as! Int)
+            #expect("AD_FREE_1M" == refundItem["SKU"] as! String)
+            #expect("UNSATISFIED_WITH_PURCHASE" == refundItem["refundReason"] as! String)
+            #expect("CUSTOM" == refundItem["refundType"] as! String)
+            #expect(false == refundItem["revoke"] as! Bool)
+            #expect(500 == refundItem["refundAmount"] as! Int)
         }
 
         let requestRefundRequest = AdvancedCommerceRequestRefundRequest(
@@ -1702,28 +1703,28 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         assertTransactionsResponse(response)
     }
 
-    public func testChangeSubscriptionMetadata() async throws {
+    @Test func changeSubscriptionMetadata() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceTransactionsResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v2/subscription/changeMetadata/4124214", request.url)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/advancedCommerce/v2/subscription/changeMetadata/4124214" == request.url)
 
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("932c6903-0ab8-4469-9f21-015f6fab013c", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
-            XCTAssertEqual("NEXT_BILL_CYCLE", decodedJson["effective"] as! String)
-            XCTAssertEqual("Ad-free package", decodedJson["displayName"] as! String)
-            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
-            XCTAssertNil(decodedJson["descriptors"])
+            #expect("932c6903-0ab8-4469-9f21-015f6fab013c" == (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            #expect("NEXT_BILL_CYCLE" == decodedJson["effective"] as! String)
+            #expect("Ad-free package" == decodedJson["displayName"] as! String)
+            #expect("USA" == decodedJson["storefront"] as! String)
+            #expect(decodedJson["descriptors"] == nil)
             let item = (decodedJson["items"] as! [[String: Any]])[0]
-            XCTAssertEqual("AD_FREE_1M", item["currentSKU"] as! String)
-            XCTAssertEqual("AD_FREE_1M_V2", item["SKU"] as! String)
-            XCTAssertEqual("C003-00-1", item["taxCode"] as! String)
-            XCTAssertNil(item["effective"])
+            #expect("AD_FREE_1M" == item["currentSKU"] as! String)
+            #expect("AD_FREE_1M_V2" == item["SKU"] as! String)
+            #expect("C003-00-1" == item["taxCode"] as! String)
+            #expect(item["effective"] == nil)
             let bundleItem = (item["bundleItems"] as! [[String: Any]])[0]
-            XCTAssertEqual("NEWS_1M", bundleItem["currentSKU"] as! String)
-            XCTAssertEqual("News", bundleItem["displayName"] as! String)
+            #expect("NEWS_1M" == bundleItem["currentSKU"] as! String)
+            #expect("News" == bundleItem["displayName"] as! String)
             let partner = (item["partners"] as! [[String: Any]])[0]
-            XCTAssertEqual("partnerId", partner["id"] as! String)
-            XCTAssertEqual("Partner", partner["name"] as! String)
+            #expect("partnerId" == partner["id"] as! String)
+            #expect("Partner" == partner["name"] as! String)
         }
 
         let subscriptionChangeMetadataRequest = try AdvancedCommerceSubscriptionChangeMetadataRequest(
@@ -1747,30 +1748,30 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         assertTransactionsResponse(response)
     }
 
-    public func testMigrateSubscriptionToAdvancedCommerceAPI() async throws {
+    @Test func migrateSubscriptionToAdvancedCommerceAPI() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceTransactionsResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v2/subscription/migrate/4124214", request.url)
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/advancedCommerce/v2/subscription/migrate/4124214" == request.url)
 
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("932c6903-0ab8-4469-9f21-015f6fab013c", (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
-            XCTAssertEqual("Remove ads and unlock advanced features.", decodedJson["description"] as! String)
-            XCTAssertEqual("Ad-free package", decodedJson["displayName"] as! String)
-            XCTAssertNil(decodedJson["descriptors"])
+            #expect("932c6903-0ab8-4469-9f21-015f6fab013c" == (decodedJson["requestInfo"] as! [String: Any])["requestReferenceId"] as! String)
+            #expect("Remove ads and unlock advanced features." == decodedJson["description"] as! String)
+            #expect("Ad-free package" == decodedJson["displayName"] as! String)
+            #expect(decodedJson["descriptors"] == nil)
             let item = (decodedJson["items"] as! [[String: Any]])[0]
-            XCTAssertEqual("BUNDLE_1M", item["SKU"] as! String)
-            XCTAssertEqual("News and sports.", item["description"] as! String)
-            XCTAssertEqual("Bundle", item["displayName"] as! String)
+            #expect("BUNDLE_1M" == item["SKU"] as! String)
+            #expect("News and sports." == item["description"] as! String)
+            #expect("Bundle" == item["displayName"] as! String)
             let bundleItems = item["bundleItems"] as! [[String: Any]]
-            XCTAssertEqual(["NEWS_1M", "SPORTS_1M"], bundleItems.map { $0["SKU"] as! String })
-            XCTAssertEqual(4990, bundleItems[0]["price"] as! Int)
-            XCTAssertEqual(1234567890, bundleItems[0]["appAppleId"] as! Int)
-            XCTAssertEqual("com.example.news", bundleItems[0]["appleProductId"] as! String)
+            #expect(["NEWS_1M", "SPORTS_1M"] == bundleItems.map { $0["SKU"] as! String })
+            #expect(4990 == bundleItems[0]["price"] as! Int)
+            #expect(1234567890 == bundleItems[0]["appAppleId"] as! Int)
+            #expect("com.example.news" == bundleItems[0]["appleProductId"] as! String)
             let renewalItem = (decodedJson["renewalItems"] as! [[String: Any]])[0]
-            XCTAssertEqual("BUNDLE_1M", renewalItem["SKU"] as! String)
-            XCTAssertEqual("com.example.base", decodedJson["targetProductId"] as! String)
-            XCTAssertEqual("C003-00-1", decodedJson["taxCode"] as! String)
-            XCTAssertEqual("USA", decodedJson["storefront"] as! String)
+            #expect("BUNDLE_1M" == renewalItem["SKU"] as! String)
+            #expect("com.example.base" == decodedJson["targetProductId"] as! String)
+            #expect("C003-00-1" == decodedJson["taxCode"] as! String)
+            #expect("USA" == decodedJson["storefront"] as! String)
         }
 
         let bundleItems = [
@@ -1796,42 +1797,42 @@ final class AppStoreServerAPIClientTests: XCTestCase {
         assertTransactionsResponse(response)
     }
 
-    public func testGetBundleItemsDetails() async throws {
+    @Test func getBundleItemsDetails() async throws {
         let client = try await getClientWithBody("resources/models/advancedCommerceBundleItemsDetailsResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/advancedCommerce/v2/bundleItems/details/4124214", request.url)
-            XCTAssertNil(request.body)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/advancedCommerce/v2/bundleItems/details/4124214" == request.url)
+            #expect(request.body == nil)
         }
 
         let response = await client.getBundleItemsDetails(transactionId: "4124214")
 
         guard case .success(let bundleItemsDetailsResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(1, bundleItemsDetailsResponse.items.count)
+        #expect(1 == bundleItemsDetailsResponse.items.count)
         let item = bundleItemsDetailsResponse.items[0]
-        XCTAssertEqual("BUNDLE_1M", item.sku)
-        XCTAssertTrue(item.isUnbundleable)
-        XCTAssertEqual(["NEWS_1M", "SPORTS_1M"], item.bundleItems.map { $0.sku })
-        XCTAssertEqual(4990, item.bundleItems[0].price)
-        XCTAssertEqual("C003-00-1", item.bundleItems[0].taxCode)
-        XCTAssertEqual(1234567890, item.bundleItems[0].appAppleId)
-        XCTAssertEqual("com.example.news", item.bundleItems[0].appleProductId)
-        XCTAssertNil(item.bundleItems[1].appAppleId)
+        #expect("BUNDLE_1M" == item.sku)
+        #expect(item.isUnbundleable)
+        #expect(["NEWS_1M", "SPORTS_1M"] == item.bundleItems.map { $0.sku })
+        #expect(4990 == item.bundleItems[0].price)
+        #expect("C003-00-1" == item.bundleItems[0].taxCode)
+        #expect(1234567890 == item.bundleItems[0].appAppleId)
+        #expect("com.example.news" == item.bundleItems[0].appleProductId)
+        #expect(item.bundleItems[1].appAppleId == nil)
     }
 
-    public func testGetCustomerGroups() async throws {
+    @Test func getCustomerGroups() async throws {
         let client = try await getClientWithBody("resources/models/getCustomerGroupsResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/groups/v1/currentGroups/1234", request.url)
-            XCTAssertNil(request.body)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/groups/v1/currentGroups/1234" == request.url)
+            #expect(request.body == nil)
         }
 
         let response = await client.getCustomerGroups(anyTransactionId: "1234")
 
         guard case .success(let customerGroupsResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
         let expectedGroups = [
@@ -1848,260 +1849,260 @@ final class AppStoreServerAPIClientTests: XCTestCase {
                 groupType: GroupType.consumer
             )
         ]
-        XCTAssertEqual(expectedGroups, customerGroupsResponse.groups)
+        #expect(expectedGroups == customerGroupsResponse.groups)
         let organizationGroup = customerGroupsResponse.groups![0]
-        XCTAssertEqual(GroupType.organization, organizationGroup.groupType)
-        XCTAssertEqual("ORGANIZATION", organizationGroup.rawGroupType)
-        XCTAssertEqual(Role.admin, organizationGroup.roles![0].role)
-        XCTAssertEqual("ADMIN", organizationGroup.roles![0].rawRole)
-        XCTAssertEqual(Role.none, organizationGroup.roles![1].role)
-        XCTAssertEqual("NONE", organizationGroup.roles![1].rawRole)
+        #expect(GroupType.organization == organizationGroup.groupType)
+        #expect("ORGANIZATION" == organizationGroup.rawGroupType)
+        #expect(Role.admin == organizationGroup.roles![0].role)
+        #expect("ADMIN" == organizationGroup.roles![0].rawRole)
+        #expect(Role.none == organizationGroup.roles![1].role)
+        #expect("NONE" == organizationGroup.roles![1].rawRole)
         let consumerGroup = customerGroupsResponse.groups![1]
-        XCTAssertEqual(GroupType.consumer, consumerGroup.groupType)
-        XCTAssertEqual("CONSUMER", consumerGroup.rawGroupType)
-        XCTAssertNil(consumerGroup.roles)
+        #expect(GroupType.consumer == consumerGroup.groupType)
+        #expect("CONSUMER" == consumerGroup.rawGroupType)
+        #expect(consumerGroup.roles == nil)
         TestingUtility.confirmCodableInternallyConsistent(customerGroupsResponse)
     }
 
-    public func testGetCustomerGroupsWithUnknownValues() async throws {
+    @Test func getCustomerGroupsWithUnknownValues() async throws {
         let client = try await getClientWithBody("resources/models/getCustomerGroupsResponseWithUnknownValues.json") { request, body in
         }
 
         let response = await client.getCustomerGroups(anyTransactionId: "1234")
 
         guard case .success(let customerGroupsResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(1, customerGroupsResponse.groups?.count)
+        #expect(1 == customerGroupsResponse.groups?.count)
         let group = customerGroupsResponse.groups![0]
-        XCTAssertEqual("900000000000000002", group.groupId)
-        XCTAssertNil(group.groupType)
-        XCTAssertEqual("UNKNOWN_GROUP_TYPE", group.rawGroupType)
-        XCTAssertEqual(1, group.roles?.count)
+        #expect("900000000000000002" == group.groupId)
+        #expect(group.groupType == nil)
+        #expect("UNKNOWN_GROUP_TYPE" == group.rawGroupType)
+        #expect(1 == group.roles?.count)
         let role = group.roles![0]
-        XCTAssertEqual("example.productId.three", role.productId)
-        XCTAssertNil(role.role)
-        XCTAssertEqual("UNKNOWN_ROLE", role.rawRole)
+        #expect("example.productId.three" == role.productId)
+        #expect(role.role == nil)
+        #expect("UNKNOWN_ROLE" == role.rawRole)
         TestingUtility.confirmCodableInternallyConsistent(customerGroupsResponse)
 
         var updatedGroup = group
         updatedGroup.groupType = GroupType.consumer
-        XCTAssertEqual("CONSUMER", updatedGroup.rawGroupType)
+        #expect("CONSUMER" == updatedGroup.rawGroupType)
         var updatedRole = role
         updatedRole.role = Role.admin
-        XCTAssertEqual("ADMIN", updatedRole.rawRole)
+        #expect("ADMIN" == updatedRole.rawRole)
     }
 
-    public func testGetCustomerGroupsInvalidTransactionId() async throws {
+    @Test func getCustomerGroupsInvalidTransactionId() async throws {
         let body = TestingUtility.readFile("resources/models/invalidTransactionIdError.json")
         let client = try await getAppStoreServerAPIClient(body, .badRequest, nil)
         let result = await client.getCustomerGroups(anyTransactionId: "invalid_id")
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(400, failure.statusCode)
-        XCTAssertEqual(APIError.invalidTransactionId, failure.apiError)
-        XCTAssertEqual(4000006, failure.rawApiError)
-        XCTAssertEqual("Invalid transaction id.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(400 == failure.statusCode)
+        #expect(APIError.invalidTransactionId == failure.apiError)
+        #expect(4000006 == failure.rawApiError)
+        #expect("Invalid transaction id." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
     }
 
-    public func testGetCustomerGroupsTransactionIdNotFound() async throws {
+    @Test func getCustomerGroupsTransactionIdNotFound() async throws {
         let body = TestingUtility.readFile("resources/models/transactionIdNotFoundError.json")
         let client = try await getAppStoreServerAPIClient(body, .notFound, nil)
         let result = await client.getCustomerGroups(anyTransactionId: "not_found_id")
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(404, failure.statusCode)
-        XCTAssertEqual(APIError.transactionIdNotFound, failure.apiError)
-        XCTAssertEqual(4040010, failure.rawApiError)
-        XCTAssertEqual("Transaction id not found.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(404 == failure.statusCode)
+        #expect(APIError.transactionIdNotFound == failure.apiError)
+        #expect(4040010 == failure.rawApiError)
+        #expect("Transaction id not found." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
     }
 
-    public func testGetSeatInfo() async throws {
+    @Test func getSeatInfo() async throws {
         let client = try await getClientWithBody("resources/models/getSeatInfoResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/groups/v1/transactions/1234/seats", request.url)
-            XCTAssertNil(request.body)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/groups/v1/transactions/1234/seats" == request.url)
+            #expect(request.body == nil)
         }
 
         let response = await client.getSeatInfo(originalTransactionId: "1234")
 
         guard case .success(let seatInfoResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(6, seatInfoResponse.totalSeatCount)
-        XCTAssertEqual(2, seatInfoResponse.availableSeatCount)
-        XCTAssertEqual([UUID(uuidString: "8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e")!, UUID(uuidString: "1f0e2d3c-4b5a-4968-8776-655443322110")!], seatInfoResponse.assignedSeatClaimIds)
+        #expect(6 == seatInfoResponse.totalSeatCount)
+        #expect(2 == seatInfoResponse.availableSeatCount)
+        #expect([UUID(uuidString: "8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e")!, UUID(uuidString: "1f0e2d3c-4b5a-4968-8776-655443322110")!] == seatInfoResponse.assignedSeatClaimIds)
         TestingUtility.confirmCodableInternallyConsistent(seatInfoResponse)
     }
 
-    public func testClaimSeat() async throws {
+    @Test func claimSeat() async throws {
         let client = try await getClientWithBody("resources/models/claimSeatResponse.json") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/groups/v1/transactions/1234/seats", request.url)
-            XCTAssertEqual(["application/json"], request.headers["Content-Type"])
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/groups/v1/transactions/1234/seats" == request.url)
+            #expect(["application/json"] == request.headers["Content-Type"])
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("claim-request-1", decodedJson["requestIdentifier"] as! String)
-            XCTAssertEqual("71134", decodedJson["appTransactionId"] as! String)
+            #expect("claim-request-1" == decodedJson["requestIdentifier"] as! String)
+            #expect("71134" == decodedJson["appTransactionId"] as! String)
         }
 
         let claimSeatRequest = try ClaimSeatRequest(requestIdentifier: "claim-request-1", appTransactionId: "71134")
         let response = await client.claimSeat(originalTransactionId: "1234", claimSeatRequest: claimSeatRequest)
 
         guard case .success(let claimSeatResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(UUID(uuidString: "8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e")!, claimSeatResponse.seatClaimId)
+        #expect(UUID(uuidString: "8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e")! == claimSeatResponse.seatClaimId)
         TestingUtility.confirmCodableInternallyConsistent(claimSeatResponse)
     }
 
-    public func testClaimSeatRequestIdentifierTooLong() throws {
-        XCTAssertThrowsError(try ClaimSeatRequest(requestIdentifier: String(repeating: "a", count: 129)))
-        XCTAssertNoThrow(try ClaimSeatRequest(requestIdentifier: String(repeating: "a", count: 128)))
+    @Test func claimSeatRequestIdentifierTooLong() throws {
+        #expect(throws: (any Error).self) { try ClaimSeatRequest(requestIdentifier: String(repeating: "a", count: 129)) }
+        #expect(throws: Never.self) { try ClaimSeatRequest(requestIdentifier: String(repeating: "a", count: 128)) }
     }
 
-    public func testUnclaimSeat() async throws {
+    @Test func unclaimSeat() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.DELETE, request.method)
-            XCTAssertEqual("https://local-testing-base-url/groups/v1/transactions/1234/seats/8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e", request.url)
-            XCTAssertNil(request.body)
+            #expect(.DELETE == request.method)
+            #expect("https://local-testing-base-url/groups/v1/transactions/1234/seats/8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e" == request.url)
+            #expect(request.body == nil)
         }
 
         let result = await client.unclaimSeat(originalTransactionId: "1234", seatClaimId: UUID(uuidString: "8B2C4C4B-3A6F-4E1B-9D8E-6F0A1B2C3D4E")!)
         guard case .success = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testAssociateSeat() async throws {
+    @Test func associateSeat() async throws {
         let client = try await getAppStoreServerAPIClient("") { request, body in
-            XCTAssertEqual(.POST, request.method)
-            XCTAssertEqual("https://local-testing-base-url/groups/v1/transactions/1234/seats/8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e/associate", request.url)
-            XCTAssertEqual(["application/json"], request.headers["Content-Type"])
+            #expect(.POST == request.method)
+            #expect("https://local-testing-base-url/groups/v1/transactions/1234/seats/8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e/associate" == request.url)
+            #expect(["application/json"] == request.headers["Content-Type"])
             let decodedJson = try! JSONSerialization.jsonObject(with: body!) as! [String: Any]
-            XCTAssertEqual("71134", decodedJson["appTransactionId"] as! String)
+            #expect("71134" == decodedJson["appTransactionId"] as! String)
         }
 
         let result = await client.associateSeat(originalTransactionId: "1234", seatClaimId: UUID(uuidString: "8b2c4c4b-3a6f-4e1b-9d8e-6f0a1b2c3d4e")!, associateSeatRequest: AssociateSeatRequest(appTransactionId: "71134"))
         guard case .success = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
     }
 
-    public func testClaimSeatNoAvailableSeats() async throws {
+    @Test func claimSeatNoAvailableSeats() async throws {
         let body = "{\"errorCode\": 4000251, \"errorMessage\": \"Invalid request. No available seats to claim on this subscription.\"}"
         let client = try await getAppStoreServerAPIClient(body, .badRequest, nil)
         let result = await client.claimSeat(originalTransactionId: "1234", claimSeatRequest: try ClaimSeatRequest(requestIdentifier: "claim-request-1"))
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(400, failure.statusCode)
-        XCTAssertEqual(APIError.noAvailableSeats, failure.apiError)
-        XCTAssertEqual(4000251, failure.rawApiError)
-        XCTAssertEqual("Invalid request. No available seats to claim on this subscription.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(400 == failure.statusCode)
+        #expect(APIError.noAvailableSeats == failure.apiError)
+        #expect(4000251 == failure.rawApiError)
+        #expect("Invalid request. No available seats to claim on this subscription." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
     }
 
-    public func testGetGroupMembers() async throws {
+    @Test func getGroupMembers() async throws {
         let client = try await getClientWithBody("resources/models/getGroupMembersResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
+            #expect(.GET == request.method)
             let urlComponents = URLComponents(string: request.url)
-            XCTAssertEqual("/groups/v1/group/900000000000000000", urlComponents?.path)
+            #expect("/groups/v1/group/900000000000000000" == urlComponents?.path)
             let params: [String: [String]] = (urlComponents?.queryItems?.reduce(into: [String:[String]](), { dict, item in
                 dict[item.name, default: []].append(item.value!)
             }))!
-            XCTAssertEqual(["pagination_token_input"], params["paginationToken"])
-            XCTAssertEqual(["50"], params["limit"])
-            XCTAssertEqual(2, params.count)
-            XCTAssertNil(request.body)
+            #expect(["pagination_token_input"] == params["paginationToken"])
+            #expect(["50"] == params["limit"])
+            #expect(2 == params.count)
+            #expect(request.body == nil)
         }
 
         let response = await client.getGroupMembers(groupId: "900000000000000000", paginationToken: "pagination_token_input", limit: 50)
 
         guard case .success(let groupMembersResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
         let expectedMembers = [
             GroupMemberEntry(appTransactionId: "700000000000000000"),
             GroupMemberEntry(appTransactionId: "700000000000000001")
         ]
-        XCTAssertEqual(expectedMembers, groupMembersResponse.members)
-        XCTAssertEqual("pagination_token_output", groupMembersResponse.paginationToken)
-        XCTAssertEqual(true, groupMembersResponse.hasMore)
+        #expect(expectedMembers == groupMembersResponse.members)
+        #expect("pagination_token_output" == groupMembersResponse.paginationToken)
+        #expect(true == groupMembersResponse.hasMore)
         TestingUtility.confirmCodableInternallyConsistent(groupMembersResponse)
     }
 
-    public func testGetGroupMembersWithoutOptionalParameters() async throws {
+    @Test func getGroupMembersWithoutOptionalParameters() async throws {
         let client = try await getClientWithBody("resources/models/getGroupMembersResponse.json") { request, body in
-            XCTAssertEqual(.GET, request.method)
-            XCTAssertEqual("https://local-testing-base-url/groups/v1/group/900000000000000000", request.url)
-            XCTAssertNil(request.body)
+            #expect(.GET == request.method)
+            #expect("https://local-testing-base-url/groups/v1/group/900000000000000000" == request.url)
+            #expect(request.body == nil)
         }
 
         let response = await client.getGroupMembers(groupId: "900000000000000000")
 
         guard case .success(let groupMembersResponse) = response else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(2, groupMembersResponse.members?.count)
+        #expect(2 == groupMembersResponse.members?.count)
     }
 
-    public func testGetGroupMembersInvalidGroupId() async throws {
+    @Test func getGroupMembersInvalidGroupId() async throws {
         let body = TestingUtility.readFile("resources/models/invalidGroupIdError.json")
         let client = try await getAppStoreServerAPIClient(body, .badRequest, nil)
         let result = await client.getGroupMembers(groupId: "invalid_group_id")
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(400, failure.statusCode)
-        XCTAssertEqual(APIError.invalidGroupId, failure.apiError)
-        XCTAssertEqual(4000225, failure.rawApiError)
-        XCTAssertEqual("Invalid request. The group ID is invalid.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(400 == failure.statusCode)
+        #expect(APIError.invalidGroupId == failure.apiError)
+        #expect(4000225 == failure.rawApiError)
+        #expect("Invalid request. The group ID is invalid." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
     }
 
-    public func testGetGroupMembersInvalidLimit() async throws {
+    @Test func getGroupMembersInvalidLimit() async throws {
         let body = TestingUtility.readFile("resources/models/invalidLimitError.json")
         let client = try await getAppStoreServerAPIClient(body, .badRequest, nil)
         let result = await client.getGroupMembers(groupId: "900000000000000000", limit: 101)
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(400, failure.statusCode)
-        XCTAssertEqual(APIError.invalidLimit, failure.apiError)
-        XCTAssertEqual(4000004, failure.rawApiError)
-        XCTAssertEqual("Invalid request limit.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(400 == failure.statusCode)
+        #expect(APIError.invalidLimit == failure.apiError)
+        #expect(4000004 == failure.rawApiError)
+        #expect("Invalid request limit." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
     }
 
-    public func testGetGroupMembersGroupNotFound() async throws {
+    @Test func getGroupMembersGroupNotFound() async throws {
         let body = TestingUtility.readFile("resources/models/groupNotFoundError.json")
         let client = try await getAppStoreServerAPIClient(body, .notFound, nil)
         let result = await client.getGroupMembers(groupId: "900000000000000009")
         guard case .failure(let failure) = result else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
-        XCTAssertEqual(404, failure.statusCode)
-        XCTAssertEqual(APIError.groupNotFound, failure.apiError)
-        XCTAssertEqual(4040022, failure.rawApiError)
-        XCTAssertEqual("Group not found.", failure.errorMessage)
-        XCTAssertNil(failure.causedBy)
+        #expect(404 == failure.statusCode)
+        #expect(APIError.groupNotFound == failure.apiError)
+        #expect(4040022 == failure.rawApiError)
+        #expect("Group not found." == failure.errorMessage)
+        #expect(failure.causedBy == nil)
     }
 
     public func getClientWithBody(_ path: String, _ requestVerifier: @escaping RequestVerifier) async throws -> AppStoreServerAPIClient {

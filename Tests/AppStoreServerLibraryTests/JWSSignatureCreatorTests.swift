@@ -1,13 +1,14 @@
 // Copyright (c) 2025 Apple Inc. Licensed under MIT License.
 
-import XCTest
+import Foundation
+import Testing
 @testable import AppStoreServerLibrary
 
 import X509
 
-final class JWSSignatureCreatorTests: XCTestCase {
+struct JWSSignatureCreatorTests {
 
-    public func testPromotionalOfferV2SignatureCreator() async throws {
+    @Test func promotionalOfferV2SignatureCreator() async throws {
         let key = TestingUtility.readFile("resources/certs/testSigningKey.p8")
         
         let signatureCreator = try PromotionalOfferV2SignatureCreator(signingKey: key, keyId: "keyId", issuerId: "issuerId", bundleId: "bundleId")
@@ -15,43 +16,43 @@ final class JWSSignatureCreatorTests: XCTestCase {
         let tokenComponents = signature.components(separatedBy: ".")
         guard let headerData = Foundation.Data(base64Encoded: base64URLToBase64(tokenComponents[0])),
               let payloadData = Foundation.Data(base64Encoded: base64URLToBase64(tokenComponents[1])) else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
         let header = try JSONSerialization.jsonObject(with: headerData) as! [String: Any]
         let payload = try JSONSerialization.jsonObject(with: payloadData) as! [String: Any]
         
         // Header
-        XCTAssertEqual("JWT", header["typ"] as! String)
-        XCTAssertEqual("ES256", header["alg"] as! String)
-        XCTAssertEqual("keyId", header["kid"] as! String)
+        #expect("JWT" == header["typ"] as! String)
+        #expect("ES256" == header["alg"] as! String)
+        #expect("keyId" == header["kid"] as! String)
         // Payload
-        XCTAssertEqual("issuerId", payload["iss"] as! String)
+        #expect("issuerId" == payload["iss"] as! String)
         assertIssuedAtIsIntegerSeconds(payloadData)
-        XCTAssertNil(payload["exp"])
-        XCTAssertEqual("promotional-offer", payload["aud"] as! String)
-        XCTAssertEqual("bundleId", payload["bid"] as! String)
+        #expect(payload["exp"] == nil)
+        #expect("promotional-offer" == payload["aud"] as! String)
+        #expect("bundleId" == payload["bid"] as! String)
         assertNonceIsLowercaseUUID(payload["nonce"])
-        XCTAssertEqual("productId", payload["productId"] as! String)
-        XCTAssertEqual("offerIdentifier", payload["offerIdentifier"] as! String)
-        XCTAssertEqual("transactionId", payload["transactionId"] as! String)
+        #expect("productId" == payload["productId"] as! String)
+        #expect("offerIdentifier" == payload["offerIdentifier"] as! String)
+        #expect("transactionId" == payload["transactionId"] as! String)
     }
     
-    public func testPromotionalOfferV2SignatureCreatorWithoutTransactionId() async throws {
+    @Test func promotionalOfferV2SignatureCreatorWithoutTransactionId() async throws {
         let key = TestingUtility.readFile("resources/certs/testSigningKey.p8")
         
         let signatureCreator = try PromotionalOfferV2SignatureCreator(signingKey: key, keyId: "keyId", issuerId: "issuerId", bundleId: "bundleId")
         let signature = try await signatureCreator.createSignature(productId: "productId", offerIdentifier: "offerIdentifier", transactionId: nil)
         let tokenComponents = signature.components(separatedBy: ".")
         guard let payloadData = Foundation.Data(base64Encoded: base64URLToBase64(tokenComponents[1])) else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
         let payload = try JSONSerialization.jsonObject(with: payloadData) as! [String: Any]
-        XCTAssertNil(payload["transactionId"])
+        #expect(payload["transactionId"] == nil)
     }
     
-    public func testIntroductoryOfferEligibilitySignatureCreator() async throws {
+    @Test func introductoryOfferEligibilitySignatureCreator() async throws {
         let key = TestingUtility.readFile("resources/certs/testSigningKey.p8")
         
         let signatureCreator = try IntroductoryOfferEligibilitySignatureCreator(signingKey: key, keyId: "keyId", issuerId: "issuerId", bundleId: "bundleId")
@@ -59,29 +60,29 @@ final class JWSSignatureCreatorTests: XCTestCase {
         let tokenComponents = signature.components(separatedBy: ".")
         guard let headerData = Foundation.Data(base64Encoded: base64URLToBase64(tokenComponents[0])),
               let payloadData = Foundation.Data(base64Encoded: base64URLToBase64(tokenComponents[1])) else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
         let header = try JSONSerialization.jsonObject(with: headerData) as! [String: Any]
         let payload = try JSONSerialization.jsonObject(with: payloadData) as! [String: Any]
         
         // Header
-        XCTAssertEqual("JWT", header["typ"] as! String)
-        XCTAssertEqual("ES256", header["alg"] as! String)
-        XCTAssertEqual("keyId", header["kid"] as! String)
+        #expect("JWT" == header["typ"] as! String)
+        #expect("ES256" == header["alg"] as! String)
+        #expect("keyId" == header["kid"] as! String)
         // Payload
-        XCTAssertEqual("issuerId", payload["iss"] as! String)
+        #expect("issuerId" == payload["iss"] as! String)
         assertIssuedAtIsIntegerSeconds(payloadData)
-        XCTAssertNil(payload["exp"])
-        XCTAssertEqual("introductory-offer-eligibility", payload["aud"] as! String)
-        XCTAssertEqual("bundleId", payload["bid"] as! String)
+        #expect(payload["exp"] == nil)
+        #expect("introductory-offer-eligibility" == payload["aud"] as! String)
+        #expect("bundleId" == payload["bid"] as! String)
         assertNonceIsLowercaseUUID(payload["nonce"])
-        XCTAssertEqual("productId", payload["productId"] as! String)
-        XCTAssertEqual(true, payload["allowIntroductoryOffer"] as! Bool)
-        XCTAssertEqual("transactionId", payload["transactionId"] as! String)
+        #expect("productId" == payload["productId"] as! String)
+        #expect(true == payload["allowIntroductoryOffer"] as! Bool)
+        #expect("transactionId" == payload["transactionId"] as! String)
     }
     
-    public func testAdvancedCommerceInAppSignatureCreator() async throws {
+    @Test func advancedCommerceInAppSignatureCreator() async throws {
         let key = TestingUtility.readFile("resources/certs/testSigningKey.p8")
         
         let signatureCreator = try AdvancedCommerceInAppSignatureCreator(signingKey: key, keyId: "keyId", issuerId: "issuerId", bundleId: "bundleId")
@@ -90,33 +91,33 @@ final class JWSSignatureCreatorTests: XCTestCase {
         let tokenComponents = signature.components(separatedBy: ".")
         guard let headerData = Foundation.Data(base64Encoded: base64URLToBase64(tokenComponents[0])),
               let payloadData = Foundation.Data(base64Encoded: base64URLToBase64(tokenComponents[1])) else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
         let header = try JSONSerialization.jsonObject(with: headerData) as! [String: Any]
         let payload = try JSONSerialization.jsonObject(with: payloadData) as! [String: Any]
         
         // Header
-        XCTAssertEqual("JWT", header["typ"] as! String)
-        XCTAssertEqual("ES256", header["alg"] as! String)
-        XCTAssertEqual("keyId", header["kid"] as! String)
+        #expect("JWT" == header["typ"] as! String)
+        #expect("ES256" == header["alg"] as! String)
+        #expect("keyId" == header["kid"] as! String)
         // Payload
-        XCTAssertEqual("issuerId", payload["iss"] as! String)
+        #expect("issuerId" == payload["iss"] as! String)
         assertIssuedAtIsIntegerSeconds(payloadData)
-        XCTAssertNil(payload["exp"])
-        XCTAssertEqual("advanced-commerce-api", payload["aud"] as! String)
-        XCTAssertEqual("bundleId", payload["bid"] as! String)
+        #expect(payload["exp"] == nil)
+        #expect("advanced-commerce-api" == payload["aud"] as! String)
+        #expect("bundleId" == payload["bid"] as! String)
         assertNonceIsLowercaseUUID(payload["nonce"])
         let base64EncodedRequest = payload["request"] as! String
         guard let requestData = Foundation.Data(base64Encoded: base64EncodedRequest) else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
         let decodedRequest = try JSONSerialization.jsonObject(with: requestData) as! [String: Any]
-        XCTAssertEqual("testData", decodedRequest["testData"] as! String)
+        #expect("testData" == decodedRequest["testData"] as! String)
     }
     
-    public func testAdvancedCommerceInAppSignatureCreatorWithAdvancedCommerceRequest() async throws {
+    @Test func advancedCommerceInAppSignatureCreatorWithAdvancedCommerceRequest() async throws {
         let key = TestingUtility.readFile("resources/certs/testSigningKey.p8")
         
         let signatureCreator = try AdvancedCommerceInAppSignatureCreator(signingKey: key, keyId: "keyId", issuerId: "issuerId", bundleId: "bundleId")
@@ -125,47 +126,47 @@ final class JWSSignatureCreatorTests: XCTestCase {
         let signature = try await signatureCreator.createSignature(advancedCommerceInAppRequest: inAppRequest)
         let tokenComponents = signature.components(separatedBy: ".")
         guard let payloadData = Foundation.Data(base64Encoded: base64URLToBase64(tokenComponents[1])) else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
         let payload = try JSONSerialization.jsonObject(with: payloadData) as! [String: Any]
-        XCTAssertEqual("advanced-commerce-api", payload["aud"] as! String)
+        #expect("advanced-commerce-api" == payload["aud"] as! String)
         guard let requestData = Foundation.Data(base64Encoded: payload["request"] as! String) else {
-            XCTAssertTrue(false)
+            Issue.record()
             return
         }
         let decodedRequest = try JSONSerialization.jsonObject(with: requestData) as! [String: Any]
-        XCTAssertEqual("REACTIVATE_SUBSCRIPTION", decodedRequest["operation"] as! String)
-        XCTAssertEqual("1", decodedRequest["version"] as! String)
-        XCTAssertEqual("transactionId", decodedRequest["transactionId"] as! String)
-        XCTAssertEqual("USA", decodedRequest["storefront"] as! String)
+        #expect("REACTIVATE_SUBSCRIPTION" == decodedRequest["operation"] as! String)
+        #expect("1" == decodedRequest["version"] as! String)
+        #expect("transactionId" == decodedRequest["transactionId"] as! String)
+        #expect("USA" == decodedRequest["storefront"] as! String)
         let decodedRequestInfo = decodedRequest["requestInfo"] as! [String: Any]
-        XCTAssertEqual("f55df048-4cd8-4261-b404-b6f813ff70e5", decodedRequestInfo["requestReferenceId"] as! String)
-        XCTAssertEqual("7e3fb20b-4cdb-47cc-936d-99d65f608138", decodedRequestInfo["appAccountToken"] as! String)
-        XCTAssertEqual("consistencyToken", decodedRequestInfo["consistencyToken"] as! String)
+        #expect("f55df048-4cd8-4261-b404-b6f813ff70e5" == decodedRequestInfo["requestReferenceId"] as! String)
+        #expect("7e3fb20b-4cdb-47cc-936d-99d65f608138" == decodedRequestInfo["appAccountToken"] as! String)
+        #expect("consistencyToken" == decodedRequestInfo["consistencyToken"] as! String)
         let decodedItems = decodedRequest["items"] as! [[String: Any]]
-        XCTAssertEqual(1, decodedItems.count)
-        XCTAssertEqual("sku", decodedItems[0]["SKU"] as! String)
-        XCTAssertEqual(inAppRequest, try getJsonDecoder().decode(AdvancedCommerceSubscriptionReactivateInAppRequestV1.self, from: requestData))
+        #expect(1 == decodedItems.count)
+        #expect("sku" == decodedItems[0]["SKU"] as! String)
+        #expect(try inAppRequest == getJsonDecoder().decode(AdvancedCommerceSubscriptionReactivateInAppRequestV1.self, from: requestData))
     }
     
-    private func assertIssuedAtIsIntegerSeconds(_ payloadData: Foundation.Data, file: StaticString = #filePath, line: UInt = #line) {
+    private func assertIssuedAtIsIntegerSeconds(_ payloadData: Foundation.Data, sourceLocation: SourceLocation = #_sourceLocation) {
         let payloadString = String(decoding: payloadData, as: UTF8.self)
         guard let range = payloadString.range(of: #""iat":[0-9]+[,}]"#, options: .regularExpression) else {
-            XCTFail(file: file, line: line)
+            Issue.record(sourceLocation: sourceLocation)
             return
         }
         let iat = Int64(payloadString[range].dropFirst(6).dropLast())!
-        XCTAssertLessThanOrEqual(abs(iat - Int64(Date().timeIntervalSince1970)), 60, file: file, line: line)
+        #expect(abs(iat - Int64(Date().timeIntervalSince1970)) <= 60, sourceLocation: sourceLocation)
     }
     
-    private func assertNonceIsLowercaseUUID(_ nonce: Any?, file: StaticString = #filePath, line: UInt = #line) {
+    private func assertNonceIsLowercaseUUID(_ nonce: Any?, sourceLocation: SourceLocation = #_sourceLocation) {
         guard let nonce = nonce as? String else {
-            XCTFail(file: file, line: line)
+            Issue.record(sourceLocation: sourceLocation)
             return
         }
-        XCTAssertNotNil(UUID(uuidString: nonce), file: file, line: line)
-        XCTAssertEqual(nonce.lowercased(), nonce, file: file, line: line)
+        #expect(UUID(uuidString: nonce) != nil, sourceLocation: sourceLocation)
+        #expect(nonce.lowercased() == nonce, sourceLocation: sourceLocation)
     }
     
     struct TestInAppRequest: AdvancedCommerceInAppRequest {
